@@ -11,7 +11,7 @@ if (!GAS || !KEY) { console.log('GAS_URL / DGN_INGEST_KEY 없음'); process.exit
 const pick = (a) => ({ originalId: a.originalId, region: a.region, trades: a.trades, salesTypeV3: a.salesTypeV3, salesType: a.salesType,
   area: a.area, floor: a.floor, topFloor: a.topFloor, publicCoordinate: a.publicCoordinate, writerTypeV2: a.writerTypeV2,
   writer: { nickname: (a.writer || {}).nickname }, buildingName: a.buildingName, complex: a.complex ? { name: a.complex.name } : null, addressInfo: a.addressInfo });
-let after = null; const all = [];
+let after = null; const all = []; let KEYS0 = '';
 for (let p = 0; p < MAX_PAGES; p++) {
   const body = { variables: { first: 50, after, input: {
     locationFilter: { neCoordinate: { lat: '33.60', lon: '127.00' }, swCoordinate: { lat: '33.20', lon: '126.10' } },
@@ -22,7 +22,7 @@ for (let p = 0; p < MAX_PAGES; p++) {
   if (!r.ok) { console.log('당근 HTTP', r.status); break; }
   const j = await r.json(); const f = j && j.data && j.data.articleFeed;
   if (!f) { console.log('당근 목록 없음', JSON.stringify(j.errors || '').slice(0, 300)); break; }
-  for (const e of f.edges || []) { const a = e && e.node && e.node.article; if (a && a.originalId) all.push(pick(a)); }
+  for (const e of f.edges || []) { const a = e && e.node && e.node.article; if (a && a.originalId) { const x = pick(a); x._t = String(a.title || a.name || ''); x._c = String(a.content || a.description || ''); if (!KEYS0) KEYS0 = Object.keys(a).join(','); all.push(x); } }
   if (!f.pageInfo || !f.pageInfo.hasNextPage || !f.pageInfo.endCursor) break;
   after = f.pageInfo.endCursor; await new Promise((ok) => setTimeout(ok, 250));
 }
@@ -32,6 +32,33 @@ console.log('당근 받은 글', all.length, '쪽', JSON.stringify(kinds));
 const jeju = all.filter((a) => ((a.region || {}).name2 || '') === '제주시');
 console.log('제주시', jeju.length);
 if (!all.length) process.exit(1);
+// 2026-11-29 대표 지시 — 버린 글 표본(MODE=sample). 시트는 바꾸지 않는다. 로그가 공개라 번호·이름은 찍지 않는다(숫자는 #, 제목 40자까지)
+if ((process.env.MODE || '') === 'sample') {
+  const OK = new Set(['OPEN_ONE_ROOM', 'SPLIT_ONE_ROOM', 'ONE_ROOM', 'TWO_ROOM', 'OFFICETEL', 'HOUSE', 'DETACHED_HOUSE', 'SINGLE_HOUSE']);
+  const kt = (a) => String((a.salesTypeV3 || {}).type || a.salesType || '');
+  const okKind = (t) => OK.has(t) || /OFFICETEL/.test(t) || (/HOUSE/.test(t) && !/APART/.test(t));
+  const WORD = /원룸|투룸|쓰리룸|1\.5룸|분리형|오피스텔|월세|연세/;
+  const drop = jeju.filter((a) => !okKind(kt(a)));
+  const dk = {}; drop.forEach((a) => { const k = kt(a) || '?'; dk[k] = (dk[k] || 0) + 1; });
+  console.log('목록 칸 이름', KEYS0);
+  console.log('제주시 버린 글', drop.length, JSON.stringify(dk));
+  const mask = (t) => String(t || '').replace(/\d/g, '#').replace(/\s+/g, ' ').slice(0, 40);
+  const listHit = drop.filter((a) => WORD.test(a._t + ' ' + a._c)); const lk = {}; listHit.forEach((a) => { const k = kt(a); lk[k] = (lk[k] || 0) + 1; });
+  console.log('목록 제목·본문만으로 낱말 걸린 버린 글', listHit.length, JSON.stringify(lk));
+  const sm = drop.map((a) => [Math.random(), a]).sort((x, y) => x[0] - y[0]).slice(0, Number(process.env.N || 30)).map((x) => x[1]);
+  let hit = 0;
+  for (let i = 0; i < sm.length; i++) {
+    const a = sm[i]; let t = a._t, c = a._c, st = 'list';
+    if (!t) { try { const r = await fetch('https://realty.daangn.com/articles/' + a.originalId, { headers: { 'accept-language': 'ko-KR', 'user-agent': 'Mozilla/5.0' } }); st = String(r.status);
+      const h = await r.text(); const m1 = h.match(/property="og:title" content="([^"]*)"/); const m2 = h.match(/property="og:description" content="([^"]*)"/); t = m1 ? m1[1] : ''; c = m2 ? m2[1] : ''; } catch (e) { st = 'err'; }
+      await new Promise((ok) => setTimeout(ok, 2000 + Math.random() * 2000)); }
+    const w = (String(t) + ' ' + String(c)).match(WORD); if (w) hit++;
+    console.log(String(i + 1).padStart(2), kt(a) || '?', ((a.trades || [])[0] || {}).type || '', 'floor', a.floor || '', st, w ? '낱말:' + w[0] : '-', '|', mask(t));
+  }
+  console.log('표본', sm.length, '중 낱말 걸림', hit);
+  process.exit(0);
+}
+jeju.forEach((a) => { delete a._t; delete a._c; });
 const MODE = process.env.MODE || 'plan', MAX = Number(process.env.MAX || 100), RIDS = String(process.env.RESTORE_IDS || '').split(/[\s,]+/).filter(Boolean);
 // 2026-11-27 — MODE 는 쉼표로 여러 개(예: markUncertain,rematchPlan). apply 는 LOOP=1 이면 100줄씩 끝날 때까지(매번 글번호 수 확인, 다르면 멈춤)
 const LOOP = process.env.LOOP === '1';
