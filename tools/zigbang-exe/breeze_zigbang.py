@@ -137,6 +137,15 @@ class ERP:
             json.dump({'token': j['token'], 'account': account}, f, ensure_ascii=False)
 
     def load(self):
+        # 2026-11-29 대표 지시 — 2분마다 매물장 전체(약 200KB)를 받지 말고 '바뀌었는지'(열쇠)만 먼저 묻는다. 같으면 받지 않는다(30분에 한 번은 새로 받음)
+        try:
+            qk = up.urlencode({'action': 'getAll', 'type': 'listings', 'compact': '1', 'keyOnly': '1', 'token': self.conf.get('token', '')})
+            with ur.urlopen(self.conf['gas_url'] + '?' + qk, timeout=60) as rk:
+                key = ((json.loads(rk.read().decode('utf-8')) or {}).get('result') or {}).get('key') or ''
+        except Exception:
+            key = ''
+        if key and key == getattr(self, '_ls_key', '') and getattr(self, 'rows', None) and time.time() - getattr(self, '_ls_at', 0) < 1800:
+            return len(self.rows)
         q = up.urlencode({'action': 'getAll', 'type': 'listings', 'compact': '1', 'token': self.conf.get('token', '')})
         with ur.urlopen(self.conf['gas_url'] + '?' + q, timeout=180) as r:
             j = json.loads(r.read().decode('utf-8'))
@@ -147,6 +156,7 @@ class ERP:
             self.rows = [{cols[i]: (row[i] if i < len(row) else '') for i in range(len(cols))} for row in j['rows']]
         else:
             self.rows = j.get('data') or []
+        self._ls_key, self._ls_at = key, time.time()
         return len(self.rows)
 
     def set_zb_no(self, r, no, off=False):
