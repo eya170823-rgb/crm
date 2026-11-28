@@ -69,6 +69,34 @@ if ((process.env.MODE || '') === 'sample') {
   console.log('표본', sm.length, '중 제목·본문 낱말(월세·연세 포함) 걸림', hit, '/ 본문 방 낱말 걸림', hit2);
   process.exit(0);
 }
+// 2026-11-29 대표 결정 — MODE=scan: 버린 글 중 본문에 방 낱말(원룸·투룸·1.5룸·분리형·오피스텔)이 있는 글이 몇 건인지 센다(시트 변경 없음).
+//   공장·토지는 빼고, 면적 66㎡ 넘는 글은 뺀다(방 매물이 아님). 글마다 1.2~2.4초 쉬며 천천히 연다. 로그가 공개라 숫자는 #, 40자까지
+if ((process.env.MODE || '') === 'scan') {
+  const OK = new Set(['OPEN_ONE_ROOM', 'SPLIT_ONE_ROOM', 'ONE_ROOM', 'TWO_ROOM', 'OFFICETEL', 'HOUSE', 'DETACHED_HOUSE', 'SINGLE_HOUSE']);
+  const kt = (a) => String((a.salesTypeV3 || {}).type || a.salesType || '');
+  const okKind = (t) => OK.has(t) || /OFFICETEL/.test(t) || (/HOUSE/.test(t) && !/APART/.test(t));
+  const ROOM = /원룸|투룸|1\.5룸|분리형|오피스텔/;
+  const ar = (a) => { const v = a.area; const n = Number(v && typeof v === 'object' ? (v.value ?? v.exclusive ?? v.supply) : v); return isFinite(n) && n > 0 ? n : null; };
+  const drop = jeju.filter((a) => !okKind(kt(a)));
+  console.log('면적 값 예', JSON.stringify(drop.slice(0, 3).map((a) => a.area)));
+  const cand = drop.filter((a) => !/FACTORY|LAND/.test(kt(a)) && !(ar(a) > 66));
+  const ck = {}; cand.forEach((a) => { const k = kt(a); ck[k] = (ck[k] || 0) + 1; });
+  console.log('버린 글', drop.length, '→ 열어 볼 글(공장·토지·66㎡ 초과 제외)', cand.length, JSON.stringify(ck));
+  const N = Math.min(cand.length, Number(process.env.MAX || 1500)); const hk = {}, samples = []; let hit = 0, bad = 0;
+  const mask = (t) => String(t || '').replace(/\d/g, '#').replace(/\s+/g, ' ').slice(0, 40);
+  for (let i = 0; i < N; i++) {
+    const a = cand[i]; let c = '';
+    try { const r = await fetch('https://realty.daangn.com/articles/' + a.originalId, { headers: { 'accept-language': 'ko-KR', 'user-agent': 'Mozilla/5.0' } });
+      if (r.status !== 200) bad++; const h = await r.text(); const m2 = h.match(/property="og:description" content="([^"]*)"/); c = m2 ? m2[1] : ''; } catch (e) { bad++; }
+    const w = c.match(ROOM);
+    if (w) { hit++; const k = kt(a); hk[k] = (hk[k] || 0) + 1; if (samples.length < 10) { const at = Math.max(0, c.indexOf(w[0]) - 15); samples.push([k, ((a.region || {}).name3 || ''), 'floor ' + (a.floor || ''), w[0], mask(c.slice(at, at + 40))].join(' | ')); } }
+    if ((i + 1) % 100 === 0) console.log('진행', i + 1, '/', N, '걸림', hit);
+    await new Promise((ok) => setTimeout(ok, 1200 + Math.random() * 1200));
+  }
+  console.log('열어 본 글', N, '/ 실패', bad, '/ 본문 방 낱말 걸림', hit, JSON.stringify(hk));
+  samples.forEach((x, i) => console.log('표본', i + 1, x));
+  process.exit(0);
+}
 jeju.forEach((a) => { delete a._t; delete a._c; });
 const MODE = process.env.MODE || 'plan', MAX = Number(process.env.MAX || 100), RIDS = String(process.env.RESTORE_IDS || '').split(/[\s,]+/).filter(Boolean);
 // 2026-11-27 — MODE 는 쉼표로 여러 개(예: markUncertain,rematchPlan). apply 는 LOOP=1 이면 100줄씩 끝날 때까지(매번 글번호 수 확인, 다르면 멈춤)
