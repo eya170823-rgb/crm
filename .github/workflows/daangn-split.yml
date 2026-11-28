@@ -21,7 +21,7 @@ concurrency:
 jobs:
   split:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 120   # 2026-11-29 scan(버린 글 본문 확인)은 천천히 열어 오래 걸림
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
