@@ -8,6 +8,14 @@ const GQL = 'https://realty.kr.karrotmarket.com/graphql';
 //   12쪽(240건)만 받아서 제주 전체 4천여 건 중 대부분을 못 봤다 → 끝까지 다 받는다(최대 400쪽 = 8천 건)
 const MAX_PAGES = 800;   // 2026-11-27 확인: 제주 전체 1만 건 넘음(500쪽에도 안 끝남) → 800쪽(1만6천 건)까지
 if (!GAS || !KEY) { console.log('GAS_URL / DGN_INGEST_KEY 없음'); process.exit(1); }
+// 2026-11-29 속도 점검(임시) — MODE=tlog: 당근은 안 받고, ERP 서버가 남긴 최근 요청 기록(시각·무엇·ms·글자 수)만 찍는다
+if ((process.env.MODE || '') === 'tlog') {
+  const res = await fetch(GAS, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ action: 'dgnSplit', key: KEY, mode: 'tlog' }), redirect: 'follow' });
+  let j = {}; try { j = JSON.parse(await res.text()); } catch (e) { console.log('응답 해석 실패', res.status); process.exit(1); }
+  const a = ((j.result || {}).tlog) || []; console.log('기록', a.length, '건');
+  for (const x of a) console.log(String(x[0]), String(x[1]).padEnd(22), String(x[2]).padStart(6) + 'ms', String(x[3]).padStart(9) + 'B');
+  process.exit(0);
+}
 const pick = (a) => ({ originalId: a.originalId, region: a.region, trades: a.trades, salesTypeV3: a.salesTypeV3, salesType: a.salesType,
   area: a.area, floor: a.floor, topFloor: a.topFloor, publicCoordinate: a.publicCoordinate, writerTypeV2: a.writerTypeV2,
   writer: { nickname: (a.writer || {}).nickname }, buildingName: a.buildingName, complex: a.complex ? { name: a.complex.name } : null, addressInfo: a.addressInfo });
