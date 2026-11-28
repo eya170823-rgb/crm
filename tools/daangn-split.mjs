@@ -46,16 +46,19 @@ if ((process.env.MODE || '') === 'sample') {
   const listHit = drop.filter((a) => WORD.test(a._t + ' ' + a._c)); const lk = {}; listHit.forEach((a) => { const k = kt(a); lk[k] = (lk[k] || 0) + 1; });
   console.log('목록 제목·본문만으로 낱말 걸린 버린 글', listHit.length, JSON.stringify(lk));
   const sm = drop.map((a) => [Math.random(), a]).sort((x, y) => x[0] - y[0]).slice(0, Number(process.env.N || 30)).map((x) => x[1]);
-  let hit = 0;
+  let hit = 0, hit2 = 0; const ROOM = /원룸|투룸|쓰리룸|1\.5룸|분리형|오피스텔/;
   for (let i = 0; i < sm.length; i++) {
     const a = sm[i]; let t = a._t, c = a._c, st = 'list';
     if (!t) { try { const r = await fetch('https://realty.daangn.com/articles/' + a.originalId, { headers: { 'accept-language': 'ko-KR', 'user-agent': 'Mozilla/5.0' } }); st = String(r.status);
       const h = await r.text(); const m1 = h.match(/property="og:title" content="([^"]*)"/); const m2 = h.match(/property="og:description" content="([^"]*)"/); t = m1 ? m1[1] : ''; c = m2 ? m2[1] : ''; } catch (e) { st = 'err'; }
       await new Promise((ok) => setTimeout(ok, 2000 + Math.random() * 2000)); }
+    /* 2026-11-29 — 당근 제목은 '동 평수 종류 거래 금액'으로 자동으로 붙어 월세·연세가 늘 들어간다 → 방 낱말은 본문(설명)에서만 본다 */
     const w = (String(t) + ' ' + String(c)).match(WORD); if (w) hit++;
-    console.log(String(i + 1).padStart(2), kt(a) || '?', ((a.trades || [])[0] || {}).type || '', 'floor', a.floor || '', st, w ? '낱말:' + w[0] : '-', '|', mask(t));
+    const w2 = String(c).match(ROOM); if (w2) hit2++;
+    const at = w2 ? Math.max(0, String(c).indexOf(w2[0]) - 15) : 0;
+    console.log(String(i + 1).padStart(2), kt(a) || '?', ((a.trades || [])[0] || {}).type || '', 'floor', a.floor || '', st, w ? '제목·본문:' + w[0] : '-', w2 ? '본문 방낱말:' + w2[0] : '본문 방낱말 없음', '|', mask(String(t).split('|')[0]), w2 ? '| 본문…' + mask(String(c).slice(at, at + 40)) : '');
   }
-  console.log('표본', sm.length, '중 낱말 걸림', hit);
+  console.log('표본', sm.length, '중 제목·본문 낱말(월세·연세 포함) 걸림', hit, '/ 본문 방 낱말 걸림', hit2);
   process.exit(0);
 }
 jeju.forEach((a) => { delete a._t; delete a._c; });
