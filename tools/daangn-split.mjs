@@ -13,7 +13,10 @@ if ((process.env.MODE || '') === 'tlog') {
   const res = await fetch(GAS, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ action: 'dgnSplit', key: KEY, mode: 'tlog' }), redirect: 'follow' });
   let j = {}; try { j = JSON.parse(await res.text()); } catch (e) { console.log('응답 해석 실패', res.status); process.exit(1); }
   const a = ((j.result || {}).tlog) || []; console.log('기록', a.length, '건');
-  console.log('수집 목록 탭 건수', JSON.stringify((j.result || {}).gl || {}));
+  const gl_ = (j.result || {}).gl || {}; const kc_ = gl_.kc || []; delete gl_.kc;
+  console.log('수집 목록 탭 건수', JSON.stringify(gl_));
+  const kk_ = {}; kc_.forEach((x) => { kk_[x[0]] = (kk_[x[0]] || 0) + 1; }); console.log('종류 확인 줄', kc_.length, JSON.stringify(kk_));
+  kc_.slice(-10).forEach((x, i) => console.log('종류 확인 표본', i + 1, x.join(' | ')));
   for (const x of a) console.log(String(x[0]), String(x[1]).padEnd(22), String(x[2]).padStart(6) + 'ms', String(x[3]).padStart(9) + 'B');
   process.exit(0);
 }
