@@ -32,6 +32,31 @@ const jeju = all.filter((a) => ((a.region || {}).name2 || '') === '제주시');
 console.log('제주시', jeju.length);
 if (!all.length) { console.log('실패: 받은 글 0건'); process.exit(1); }
 if (!complete) console.log('주의: 끝까지 받지 못함(' + (fail || '쪽 상한 도달') + ') — 이번 회차는 거래완료 판정 안 함');
+// 2026-11-29 대표 결정 — 종류가 상가·아파트·사무실·건물이어도 본문에 원룸·투룸·1.5룸·분리형·오피스텔이 있으면 받는다(서버가 '종류 확인' 표시).
+//   본문은 목록에 없어서 글을 하나씩 연다 → 한 번 본 글은 .dgn-cache 에 기억(깃허브 캐시)하고 새 글만, 한 번에 400건까지, 1.2~2.4초 쉬며 연다.
+{
+  const fs = await import('node:fs');
+  const CF = '.dgn-cache/body-checked.json'; let memo = {};
+  try { memo = JSON.parse(fs.readFileSync(CF, 'utf8')) || {}; } catch (e) { memo = {}; }
+  const OK = new Set(['OPEN_ONE_ROOM', 'SPLIT_ONE_ROOM', 'ONE_ROOM', 'TWO_ROOM', 'OFFICETEL', 'HOUSE', 'DETACHED_HOUSE', 'SINGLE_HOUSE']);
+  const kt = (a) => String((a.salesTypeV3 || {}).type || a.salesType || '');
+  const okKind = (t) => OK.has(t) || /OFFICETEL/.test(t) || (/HOUSE/.test(t) && !/APART/.test(t));
+  const ar = (a) => { const v = a.area; const n = Number(v && typeof v === 'object' ? (v.value ?? v.exclusive ?? v.supply) : v); return isFinite(n) && n > 0 ? n : null; };
+  const ROOM = /원룸|투룸|1\.5룸|분리형|오피스텔/;
+  const cand = jeju.filter((a) => !okKind(kt(a)) && !/FACTORY|LAND/.test(kt(a)) && !(ar(a) > 66));
+  const todo = cand.filter((a) => memo[a.originalId] === undefined).slice(0, Number(process.env.BODY_MAX || 400));
+  let newHit = 0;
+  for (const a of todo) {
+    let c = '';
+    try { const r = await fetch('https://realty.daangn.com/articles/' + a.originalId, { headers: { 'accept-language': 'ko-KR', 'user-agent': 'Mozilla/5.0' } });
+      if (r.status === 200) { const h = await r.text(); const m2 = h.match(/property="og:description" content="([^"]*)"/); c = m2 ? m2[1] : ''; memo[a.originalId] = (c.replace(/원\s*[·.,/]?\s*투룸\s*전문/g, '').match(ROOM) || [''])[0];   /* 중개사 소개 문구 '원·투룸 전문'은 빼고 본다 */ if (memo[a.originalId]) newHit++; } } catch (e) { /* 다음 회차에 다시 */ }
+    await new Promise((ok) => setTimeout(ok, 1200 + Math.random() * 1200));
+  }
+  let flagged = 0; for (const a of jeju) if (memo[a.originalId]) { a.roomByBody = memo[a.originalId]; flagged++; }
+  const live = new Set(jeju.map((a) => String(a.originalId))); for (const k of Object.keys(memo)) if (!live.has(String(k))) delete memo[k];   // 내려간 글은 잊는다
+  try { fs.mkdirSync('.dgn-cache', { recursive: true }); fs.writeFileSync(CF, JSON.stringify(memo)); } catch (e) { /* 무시 */ }
+  console.log('본문 확인: 대상', cand.length, '/ 이번에 연 글', todo.length, '/ 새로 걸림', newHit, '/ 남은 글', cand.filter((a) => memo[a.originalId] === undefined).length, '/ 종류 확인으로 보냄', flagged);
+}
 const res = await fetch(GAS, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ action: 'dgnIngest', key: KEY, articles: jeju, complete }), redirect: 'follow' });
 const txt = await res.text();
 console.log('ERP', res.status, txt.slice(0, 400));
