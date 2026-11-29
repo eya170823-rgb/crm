@@ -10,15 +10,27 @@ concurrency:
 jobs:
   feed:
     runs-on: ubuntu-latest
-    timeout-minutes: 25   # 2026-11-27 전체(1만 건+)를 끝까지 받느라 늘림
+    timeout-minutes: 40   # 2026-11-27 전체(1만 건+)를 끝까지 받느라 늘림 · 2026-11-29 본문 확인(최대 400건) 추가
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: 본문 확인 기억 불러오기
+        uses: actions/cache/restore@v4
+        with:
+          path: .dgn-cache
+          key: dgn-body-${{ github.run_id }}
+          restore-keys: dgn-body-
       - name: 당근 목록 받아 ERP 로 보내기
         env:
           GAS_URL: https://script.google.com/macros/s/AKfycbwM-LUL3NJ19XGeedp0Toz71cYR_RW38bVuh4bfSIzTd2qn-dGyGFLfjsodIyTA4LWu/exec
           DGN_INGEST_KEY: ${{ secrets.DGN_INGEST_KEY }}
         run: node tools/daangn-feed.mjs
+      - name: 본문 확인 기억 저장
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .dgn-cache
+          key: dgn-body-${{ github.run_id }}
 # 예약 실행 재등록 2026-11-27
