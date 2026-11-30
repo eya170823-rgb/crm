@@ -13,7 +13,7 @@
   window.__bxLoaded = true;
 
   var BASE = '/crm/erp-v2/';
-  var VER = '20261130d';
+  var VER = '20261130e';
   var data = { blog: null, daangn: null };
   var blogIdx = null;
   var daangnIdx = null;
@@ -74,8 +74,8 @@
   function style() {
     if (document.getElementById('bx-style')) return;
     var css = [
-      '.bx-badge{display:inline-block;margin-left:4px;padding:0 4px;border-radius:3px;',
-      'font-size:10px;font-weight:600;line-height:15px;vertical-align:middle;white-space:nowrap;letter-spacing:-.2px}',
+      '.bx-badge{display:inline-block;margin-left:3px;padding:0 3px;border-radius:3px;',
+      'font-size:9px;font-weight:600;line-height:13px;vertical-align:middle;white-space:nowrap;letter-spacing:-.3px}',
       '.bx-blog{background:#e8efff;color:#1d4ed8}',
       '.bx-draft{background:#fff3e0;color:#b45309}',
       '.bx-dg{background:#ffe9db;color:#c2410c}',
