@@ -16,7 +16,7 @@
 
   var R = '/crm/erp-v2';
   var BASE = R + '/';
-  var VER = '20261201b';
+  var VER = '20261201c';
   var HOME = R + '/';
 
   var BLOG_URL = 'https://blog.naver.com/eya81';
@@ -482,53 +482,60 @@
     return typeof m.work === 'function' ? m.work(live) : m.work;
   }
 
+  /* 말풍선은 서로 멀리 떨어진 두 부서에만 띄운다(겹쳐 보이지 않게) */
+  var BUBBLE_PAIRS = [
+    ['sales', 'marketing'],
+    ['listing', 'support'],
+    ['cs', 'it'],
+    ['mgmt', 'cs'],
+    ['sales', 'support'],
+    ['marketing', 'listing'],
+    ['mgmt', 'it']
+  ];
+
+  function bubbleText(deptId, turn) {
+    var d = deptById(deptId);
+    if (!d) return '';
+    if (mode === 'chat') {
+      var m = d.members[turn % d.members.length];
+      return m.chat;
+    }
+    var today = d.today(live);
+    return today.length ? today[0] : sayOf(d.members[0]);
+  }
+
   function renderBubbles() {
     if (!bubbleLayer) return;
     bubbleLayer.textContent = '';
-    var list = mode === 'chat' ? pickChat() : pickWork();
-    var shown = [list[bubbleIdx % list.length], list[(bubbleIdx + 1) % list.length]];
-    shown.forEach(function (b) {
-      var d = deptById(b.d);
+    var pair = BUBBLE_PAIRS[bubbleIdx % BUBBLE_PAIRS.length];
+    pair.forEach(function (id) {
+      var d = deptById(id);
       if (!d) return;
       var bub = el('div', 'om-bubble');
-      var t = el('span', 'om-bubble-t', d.icon + ' ' + d.name);
-      bub.appendChild(t);
-      bub.appendChild(document.createTextNode(b.t));
-      /* 핀 위에 띄우되 지도 밖으로 넘치지 않게 */
+      bub.appendChild(el('span', 'om-bubble-t', d.icon + ' ' + d.name));
+      bub.appendChild(document.createTextNode(bubbleText(id, bubbleIdx)));
       var tx = d.pos.x < 30 ? '-12%' : (d.pos.x > 72 ? '-88%' : '-50%');
       bub.style.setProperty('--tx', tx);
       bub.style.left = d.pos.x + '%';
-      bub.style.top = Math.max(d.pos.y - 9, 13) + '%';
+      bub.style.top = Math.max(d.pos.y - 10, 14) + '%';
       bub.style.transform = 'translate(' + tx + ',-100%)';
       bubbleLayer.appendChild(bub);
     });
-  }
-
-  function pickChat() {
-    /* 수다모드는 직원 13명이 돌아가며 말한다 */
-    return ALL_MEMBERS.map(function (m) { return { d: m.dept, t: m.chat }; });
-  }
-
-  function pickWork() {
-    var out = [];
-    DEPTS.forEach(function (d) {
-      var m = d.members[0];
-      out.push({ d: d.id, t: sayOf(m) });
-    });
-    return out;
   }
 
   function setMode(m) {
     mode = m;
     try { localStorage.setItem('erp2_om_mode', m); } catch (e) { }
     if (!modeBtn) return;
-    var on = mode === 'chat';
-    modeBtn.setAttribute('data-on', on ? '1' : '0');
-    modeBtn.querySelector('.om-knob').textContent = on ? 'ON' : 'OFF';
-    modeBtn.querySelector('.om-mode-lbl').textContent = on ? '수다모드' : '업무모드';
-    modeBtn.querySelector('b').textContent = on ? 'ON' : 'OFF';
-    modeBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    modeHint.textContent = on ? '일상 대화 + 실적 대화 말풍선' : '오늘 업무 현황 말풍선';
+    var chat = mode === 'chat';
+    modeBtn.setAttribute('data-on', chat ? '1' : '0');
+    modeBtn.setAttribute('aria-pressed', chat ? 'true' : 'false');
+    modeBtn.querySelector('.om-knob').textContent = 'ON';
+    modeBtn.querySelector('.om-mode-lbl').textContent = chat ? '수다모드' : '업무모드';
+    modeBtn.querySelector('b').textContent = 'ON';
+    modeHint.textContent = chat
+      ? '일상 대화 + 실적 대화 말풍선 · 눌러서 업무모드'
+      : '오늘 업무 현황 말풍선 · 눌러서 수다모드';
     renderBubbles();
   }
 
@@ -639,7 +646,7 @@
     if (bubbleTimer) clearInterval(bubbleTimer);
     bubbleTimer = setInterval(function () {
       if (!open) return;
-      bubbleIdx = (bubbleIdx + 1) % 7;
+      bubbleIdx = (bubbleIdx + 1) % BUBBLE_PAIRS.length;
       renderBubbles();
     }, 6500);
   }
