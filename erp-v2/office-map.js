@@ -16,7 +16,7 @@
 
   var R = '/crm/erp-v2';
   var BASE = R + '/';
-  var VER = '20261201f';
+  var VER = '20261201g';
   var HOME = R + '/';
 
   var BLOG_URL = 'https://blog.naver.com/eya81';
@@ -243,10 +243,10 @@
   var CSS = [
     /* 떠 있는 버튼 */
     '.om-fab{position:fixed;right:14px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:9000;',
-    'display:none;align-items:center;gap:6px;height:46px;padding:0 16px 0 13px;border:1px solid #efd8bd;border-radius:23px;',
+    'display:inline-flex;align-items:center;gap:6px;height:46px;padding:0 16px 0 13px;border:1px solid #efd8bd;border-radius:23px;',
     'background:linear-gradient(180deg,#fffdf9,#fff4e6);color:#7a4a1d;font:700 13.5px/1 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;',
     'box-shadow:0 8px 22px rgba(120,80,40,.22),0 1px 0 #fff inset;cursor:pointer;letter-spacing:-.2px}',
-    '.om-fab.on{display:inline-flex}',
+    '.om-fab.om-hide{display:none}',
     '.om-fab:active{transform:translateY(1px)}',
     '.om-fab .om-fab-ico{font-size:19px;line-height:1}',
 
@@ -671,15 +671,12 @@
       if (m === 'work' || m === 'chat') mode = m;
     } catch (e) { }
 
-    var shown = false;
     function tick() {
       /* 모바일은 아래 탭(매물·건물·수집·메모)만 있어 홈 링크가 없다.
-         로그인 화면에는 nav 자체가 없으므로 nav 안의 링크가 있으면 앱이 뜬 것으로 본다. */
-      var ready = !!document.querySelector('#root nav a') && !document.querySelector('#root input[type="password"]');
-      if (ready !== shown) {
-        shown = ready;
-        fab.className = 'om-fab' + (ready ? ' on' : '');
-      }
+         로그인 화면에는 nav 자체가 없으므로 nav 안의 링크가 있으면 앱이 뜬 것으로 본다.
+         (이 검사가 어떤 이유로 못 돌아도 버튼은 그대로 보이게 두고, 로그인 화면에서만 숨긴다) */
+      var ready = !!document.querySelector('#root nav a');
+      fab.className = ready ? 'om-fab' : 'om-fab om-hide';
     }
     tick();
     /* 화면이 다시 그려질 때(로그인 → 앱)를 놓치지 않도록 두 가지로 본다 */
