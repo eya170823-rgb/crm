@@ -218,16 +218,17 @@
     if (!plan || !onHome()) return;
     var host = document.querySelector('main .page-content .route-fade > div');
     if (!host) return;
-    var old = document.querySelector('.tp-sec[data-tp]');
-    if (old) {
-      // 목록이 판 안에 있으면 그대로 둔다
-      if (host.contains(old)) return;
-      old.remove();
-    }
     var news = host.querySelector('.home-news');
+    var old = document.querySelector('.tp-sec[data-tp]');
+    if (old && host.contains(old)) {
+      // 새 소식 줄 바로 다음 자리로 늘 맞춰 둔다(라우터가 화면을 다시 그릴 때 순서가 흔들림)
+      if (news && news.nextElementSibling !== old) news.parentNode.insertBefore(old, news.nextSibling);
+      return;
+    }
+    if (old) old.remove();
     var node = build();
-    if (news && news.nextSibling) host.insertBefore(node, news.nextSibling);
-    else if (news) host.appendChild(node);
+    if (news && news.parentNode === host) news.parentNode.insertBefore(node, news.nextSibling);
+    else if (news) host.insertBefore(node, news.nextSibling || null);
     else host.insertBefore(node, host.firstChild);
   }
 
