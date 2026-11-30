@@ -166,9 +166,7 @@
 
     var head = el('div', 'tp-head');
     head.appendChild(el('b', null, plan.label ? plan.label + ' 할 일' : '오늘 할 일'));
-    var today = kstToday();
-    var tag = plan.date === today ? '오늘' : (plan.date > today ? '예정' : '지난 목록');
-    head.appendChild(el('span', 'tp-date', tag));
+    head.appendChild(el('span', 'tp-date', '전화·임장·업무'));
 
     var chips = el('div', 'tp-chips');
     var s = plan.summary || {};
