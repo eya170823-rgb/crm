@@ -17,7 +17,7 @@
 
   var R = '/crm/erp-v2';
   var BASE = R + '/';
-  var VER = '20261201k';
+  var VER = '20261201m';
   var HOME = R + '/';
   var BLOG_URL = 'https://blog.naver.com/eya81';
 
@@ -816,20 +816,24 @@
       if (m === 'work' || m === 'chat') mode = m;
     } catch (e) { }
 
+    var ticking = false;
     function tick() {
-      var ready = !!document.querySelector('#root nav a');
-      if (ready) {
-        var ok = injectNav();
-        fab.className = ok ? 'om-fab om-hide' : 'om-fab';
-      } else {
-        fab.className = 'om-fab om-hide';
-      }
+      if (ticking) return;
+      ticking = true;
+      try {
+        var ready = !!document.querySelector('#root nav a');
+        var cls = 'om-fab om-hide';
+        if (ready) {
+          var ok = injectNav();
+          cls = ok ? 'om-fab om-hide' : 'om-fab';
+        }
+        if (fab.className !== cls) fab.className = cls;
+      } catch (e) { } finally { ticking = false; }
     }
     tick();
-    try { new MutationObserver(tick).observe(document.body, { childList: true, subtree: true }); } catch (e) { }
-    setInterval(function () {
-      if (document.visibilityState === 'visible') tick();
-    }, 1200);
+    setInterval(tick, 1200);
+    window.addEventListener('focus', tick);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
 
     Promise.all([loadJson('blog_buildings.json'), loadJson('daangn_buildings.json')])
       .then(function (res) {

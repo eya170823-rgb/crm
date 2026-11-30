@@ -13,7 +13,7 @@
   window.__tmLoaded = true;
 
   var KEY = 'erp2_audio';
-  var SRC = '/crm/erp-v2/classic-loop.wav?v=20261201a';
+  var SRC = '/crm/erp-v2/classic-loop.wav?v=20261201b';
   var on = false;
   try { on = localStorage.getItem(KEY) === 'on'; } catch (e) { }
 
@@ -32,15 +32,20 @@
     return audio;
   }
 
+  function setAttr(node, name, val) {
+    if (node && node.getAttribute(name) !== val) node.setAttribute(name, val);
+  }
+  function setText(node, text) {
+    if (node && node.textContent !== text) node.textContent = text;
+  }
   function paint(state) {
     if (!btn) return;
     var playing = on && audio && !audio.paused;
     var label = loading ? '불러오는 중' : (playing ? '재생중' : (state === 'error' ? '재생 불가' : 'OFF'));
-    btn.setAttribute('data-on', playing ? '1' : '0');
-    btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
-    btn.title = playing ? '클래식 음악 끄기' : '클래식 음악 켜기';
-    var st = btn.querySelector('.erp-audio-st');
-    if (st) st.textContent = label;
+    setAttr(btn, 'data-on', playing ? '1' : '0');
+    setAttr(btn, 'aria-pressed', playing ? 'true' : 'false');
+    setAttr(btn, 'title', playing ? '클래식 음악 끄기' : '클래식 음악 켜기');
+    setText(btn.querySelector('.erp-audio-st'), label);
   }
 
   function start() {
@@ -141,10 +146,16 @@
     audio.addEventListener('pause', function () { paint(); });
     audio.addEventListener('error', function () { loading = false; on = false; paint('error'); });
 
-    function tick() { place(); paint(); }
+    var ticking = false;
+    function tick() {
+      if (ticking) return;
+      ticking = true;
+      try { place(); paint(); } catch (e) { } finally { ticking = false; }
+    }
     tick();
-    try { new MutationObserver(tick).observe(document.body, { childList: true, subtree: true }); } catch (e) { }
     setInterval(tick, 1500);
+    window.addEventListener('focus', tick);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
   }
 
   /* 확인용(읽기 전용) */
