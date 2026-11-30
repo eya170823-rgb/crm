@@ -16,7 +16,7 @@
 
   var R = '/crm/erp-v2';
   var BASE = R + '/';
-  var VER = '20261201d';
+  var VER = '20261201e';
   var HOME = R + '/';
 
   var BLOG_URL = 'https://blog.naver.com/eya81';
@@ -673,7 +673,9 @@
 
     var shown = false;
     function tick() {
-      var ready = !!document.querySelector('#root nav a[href="/crm/erp-v2/"]');
+      /* 모바일은 아래 탭(매물·건물·수집·메모)만 있어 홈 링크가 없다.
+         로그인 화면에는 nav 자체가 없으므로 nav 안의 링크가 있으면 앱이 뜬 것으로 본다. */
+      var ready = !!document.querySelector('#root nav a') && !document.querySelector('#root input[type="password"]');
       if (ready !== shown) {
         shown = ready;
         fab.className = 'om-fab' + (ready ? ' on' : '');
