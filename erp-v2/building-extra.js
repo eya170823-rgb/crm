@@ -13,7 +13,7 @@
   window.__bxLoaded = true;
 
   var BASE = '/crm/erp-v2/';
-  var VER = '20261130c';
+  var VER = '20261130d';
   var data = { blog: null, daangn: null };
   var blogIdx = null;
   var daangnIdx = null;
@@ -121,7 +121,7 @@
         if (!hit) continue;
         var blog = blogIdx && blogIdx[hit.key];
         var dg = daangnIdx && daangnIdx[hit.key];
-        var host = hit.span;
+        var host = hit.td;   /* 이름 칸(dg-clip) 안에 넣으면 140px 잘림에 걸려서 칸(td)에 붙인다 */
         if (blog) {
           var b = el('span', 'bx-badge bx-blog' + (blog.status === '임시저장' ? ' bx-draft' : ''),
             blog.status === '임시저장' ? '블로그(임시)' : '블로그');
