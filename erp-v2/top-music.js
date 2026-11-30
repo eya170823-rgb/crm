@@ -1,8 +1,9 @@
 /* ------------------------------------------------------------------
  * top-music.js — 상단 「클래식」 켜기/끄기 (2026-12-01 대표 지시)
- *   · 같은 폴더의 classic-loop.wav (직접 만든 잔잔한 피아노 아르페지오,
- *     43초 · 이음매 없이 반복) 를 <audio loop> 로 재생한다.
- *     → 외부 스트리밍 주소가 없어 끊길 일이 없고, 저작권 문제도 없다.
+ *   · 같은 폴더의 classic-loop.mp3 를 <audio loop> 로 재생한다.
+ *     곡: Erik Satie – Gymnopédie No.1 (피아노: Michael Laucke, 퍼블릭 도메인)
+ *     출처: Wikimedia Commons (Satie_Gymnopedie_No_1_performed_by_Michael_Laucke.flac)
+ *     2분 52초 · 96kbps 모노 MP3(2.0MB) · 저장소에 함께 두어 외부 링크가 끊길 일이 없다.
  *   · 상태는 localStorage('erp2_audio')에 기억한다. ON 이면 화면에 들어온 뒤
  *     첫 클릭/키 입력에서 저절로 시작하고, 버튼을 누르면 바로 켜고 끈다.
  *   · 상단 바(로그아웃 왼쪽)에 「클래식 OFF / 클래식 재생중」.
@@ -13,7 +14,7 @@
   window.__tmLoaded = true;
 
   var KEY = 'erp2_audio';
-  var SRC = '/crm/erp-v2/classic-loop.wav?v=20261201b';
+  var SRC = '/crm/erp-v2/classic-loop.mp3?v=20261201a';
   var on = false;
   try { on = localStorage.getItem(KEY) === 'on'; } catch (e) { }
 
