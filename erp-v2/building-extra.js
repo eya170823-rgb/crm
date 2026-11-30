@@ -13,7 +13,7 @@
   window.__bxLoaded = true;
 
   var BASE = '/crm/erp-v2/';
-  var VER = '20261130b';
+  var VER = '20261130c';
   var data = { blog: null, daangn: null };
   var blogIdx = null;
   var daangnIdx = null;
@@ -93,7 +93,7 @@
       '.bx-empty{padding:10px;font-size:12px;color:#94a3b8}',
       '.bx-blogline{padding:7px 10px;font-size:12px;color:#334155;border-top:1px solid #f1f5f9;background:#fcfdff}',
       '.bx-blogline a{color:#1d4ed8;text-decoration:none;margin-left:4px}',
-      '.bx-wrap{max-width:100%;overflow-x:auto}'
+      '.bx-wrap{max-width:100%;overflow:auto;max-height:44vh}'
     ].join('');
     var s = document.createElement('style');
     s.id = 'bx-style';
