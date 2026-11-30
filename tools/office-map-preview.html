@@ -17,10 +17,14 @@
 <body>
 <h1>🏢 오피스 맵 미리보기</h1>
 <p>같은 출처(/crm/)의 ERP V2를 390×844 아이폰 크기 iframe으로 띄웁니다. 로그인 세션은 이 탭 것을 그대로 씁니다.</p>
+<script>
+  /* 배포 직후에도 묵은 화면이 걸리지 않게 매번 새 주소로 연다 */
+  document.getElementById('m').src = '/crm/erp-v2/?pv=' + Date.now();
+</script>
 <div class="row">
   <div>
     <div class="lbl">모바일 390 × 844</div>
-    <div class="phone"><iframe id="m" src="/crm/erp-v2/" title="모바일 미리보기"></iframe></div>
+    <div class="phone"><iframe id="m" src="about:blank" title="모바일 미리보기"></iframe></div>
   </div>
   <div>
     <div class="lbl">데스크톱은 새 창에서</div>
