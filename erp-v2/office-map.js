@@ -17,7 +17,7 @@
 
   var R = '/crm/erp-v2';
   var BASE = R + '/';
-  var VER = '20261201m';
+  var VER = '20261201n';
   var HOME = R + '/';
   var BLOG_URL = 'https://blog.naver.com/eya81';
 
@@ -79,7 +79,7 @@
     },
     {
       id: 'listing', name: '매물관리팀', sign: '매물관리팀', tint: '#8fa3ad',
-      zone: { x: 23, y: 51 },
+      zone: { x: 22, y: 54 },
       desc: '매물·건물·임대인 정보를 늘 최신으로 유지합니다.',
       today: function (L) {
         var a = [];
@@ -344,7 +344,8 @@
     'line-height:1;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.18)}',
 
     /* 부서 자리: 푯말 + 직원 아바타 */
-    '.om-cluster{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;z-index:5}',
+    '.om-cluster{position:absolute;transform:translate(-50%,-50%);transform-origin:50% 50%;display:flex;flex-direction:column;align-items:center;gap:3px;z-index:5}',
+    '@media (max-width:759px){.om-cluster{transform:translate(-50%,-50%) scale(.76)}}',
     '.om-sign{display:inline-flex;align-items:center;gap:4px;height:18px;padding:0 7px 0 6px;border-radius:4px;border:1px solid #fffdf9;',
     'background:#fdfaf4;color:#4e453b;font-size:9px;font-weight:600;letter-spacing:-.2px;white-space:nowrap;',
     'box-shadow:0 1px 4px rgba(0,0,0,.22);cursor:pointer;position:relative;font-family:inherit;line-height:1}',
