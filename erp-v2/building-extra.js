@@ -13,7 +13,7 @@
   window.__bxLoaded = true;
 
   var BASE = '/crm/erp-v2/';
-  var VER = '20261130f';
+  var VER = '20261130g';
   var data = { blog: null, daangn: null };
   var blogIdx = null;
   var daangnIdx = null;
@@ -49,12 +49,46 @@
     }
   }
 
+  /* 건물명 칸에서 순수한 건물명만 뽑는다.
+   *  · 데스크톱: td > span.dg-clip[title=건물명] > span(건물명)
+   *  · 모바일(카드형, 767px 이하): td > span.dg-clip[title=건물명] > span.apt-cell > span(건물명) + small(건물유형)
+   *    모바일은 유형이 <small> 로 같이 들어 있어서 textContent 를 그대로 쓰면 이름이 안 맞는다(2026-11-30 대표 지적).
+   */
+  function cellName(td) {
+    if (!td) return '';
+    var clip = td.querySelector('span.dg-clip');
+    var host = clip || td;
+    var t = host.getAttribute && host.getAttribute('title');
+    if (t) return String(t);
+    var apt = host.querySelector('.apt-cell');
+    if (apt && apt.getAttribute && apt.getAttribute('title')) return String(apt.getAttribute('title'));
+    var copy = host.cloneNode(true);
+    var smalls = copy.querySelectorAll ? copy.querySelectorAll('small') : [];
+    for (var i = 0; i < smalls.length; i++) {
+      if (smalls[i].parentNode) smalls[i].parentNode.removeChild(smalls[i]);
+    }
+    return String(copy.textContent || '');
+  }
+
   function findByName(txt) {
-    var n = norm(txt);
+    var n = norm(String(txt == null ? '' : txt).split('＋')[0]);
     if (!n) return null;
     if (daangnIdx && daangnIdx[n]) return n;
     if (blogIdx && blogIdx[n]) return n;
-    return null;
+    /* 이름 칸에 무엇이 더 붙어 있어도(유형·상태 등) 가장 긴 건물명이 앞에 있으면 그 건물로 본다 */
+    var best = null, bestLen = 0, part = null, partLen = 0;
+    [daangnIdx, blogIdx].forEach(function (idx) {
+      if (!idx) return;
+      Object.keys(idx).forEach(function (k) {
+        if (k.length < 3) return;
+        if (n.indexOf(k) === 0) {
+          if (k.length > bestLen) { best = k; bestLen = k.length; }
+        } else if (n.indexOf(k) > 0 && k.length > partLen) {
+          part = k; partLen = k.length;
+        }
+      });
+    });
+    return best || part || null;
   }
 
   function el(tag, cls, text) {
@@ -79,7 +113,10 @@
       '.bx-blog{background:#e8efff;color:#1d4ed8}',
       '.bx-draft{background:#fff3e0;color:#b45309}',
       '.bx-dg{background:#ffe9db;color:#c2410c}',
-      '.bx-sec{margin:10px 0 4px;border:1px solid #e5e7eb;border-radius:6px;background:#fff;overflow:hidden}',
+      '.bx-sec{margin:10px 0 4px;border:1px solid #e5e7eb;border-radius:6px;background:#fff;overflow:hidden;',
+      /* 모바일 상세는 .screen-form-panel 이 flex 열(고정 높이)이라, 이 칸이 눌려 높이 0(테두리 2px)으로 사라졌다. 늘리지 않게 고정 */
+      'flex:0 0 auto;align-self:stretch}',
+      '.bx-cell{flex-wrap:wrap}',
       '.bx-sec-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;background:#f8fafc;border-bottom:1px solid #eef1f5}',
       '.bx-sec-head b{font-size:13px;color:#0f2544}',
       '.bx-muted{font-size:11px;color:#64748b}',
@@ -109,26 +146,26 @@
       var trs = tables[t].querySelectorAll('tbody tr');
       for (var i = 0; i < trs.length; i++) {
         var tr = trs[i];
-        if (tr.querySelector('.bx-badge')) continue;
         var tds = tr.children;
         var hit = null;
         for (var j = 0; j < Math.min(3, tds.length); j++) {
-          var span = tds[j].querySelector('span.dg-clip') || tds[j];
-          var txt = span.textContent || '';
-          var k = findByName(txt.split('＋')[0]);
-          if (k) { hit = { td: tds[j], span: span, key: k }; break; }
+          var k = findByName(cellName(tds[j]));
+          if (k) { hit = { td: tds[j], key: k }; break; }
         }
         if (!hit) continue;
         var blog = blogIdx && blogIdx[hit.key];
         var dg = daangnIdx && daangnIdx[hit.key];
-        var host = hit.td;   /* 이름 칸(dg-clip) 안에 넣으면 140px 잘림에 걸려서 칸(td)에 붙인다 */
-        if (blog) {
+        /* 이름 칸(dg-clip) 안에 넣으면 140px 잘림에 걸려서 칸(td)에 붙인다.
+         * 모바일은 칸이 flex 라 줄바꿈되게 bx-cell 을 준다 */
+        var host = hit.td;
+        if (host.className.indexOf('bx-cell') < 0) host.className = (host.className ? host.className + ' ' : '') + 'bx-cell';
+        if (blog && !host.querySelector('.bx-blog')) {
           var b = el('span', 'bx-badge bx-blog' + (blog.status === '임시저장' ? ' bx-draft' : ''),
             blog.status === '임시저장' ? '블로그(임시)' : '블로그');
           b.title = (blog.title || '') + (blog.date ? ' · ' + blog.date : '');
           host.appendChild(b);
         }
-        if (dg && dg.count) {
+        if (dg && dg.count && !host.querySelector('.bx-dg')) {
           var g = el('span', 'bx-badge bx-dg', '당 ' + dg.count);
           g.title = '당근 광고 중 ' + dg.count + '건 — 건물을 눌러 확인';
           host.appendChild(g);
