@@ -17,7 +17,7 @@
 
   var R = '/crm/erp-v2';
   var BASE = R + '/';
-  var VER = '20261201j';
+  var VER = '20261201k';
   var HOME = R + '/';
   var BLOG_URL = 'https://blog.naver.com/eya81';
 
@@ -27,7 +27,7 @@
   var DEPTS = [
     {
       id: 'mgmt', name: '경영기획실', sign: '대표실', tint: '#b08d62',
-      zone: { x: 39, y: 46 },
+      zone: { x: 44, y: 44 },
       desc: '사무실 전체 운영과 전략. 아침 브리핑과 오늘 할 일, 개인 메모를 챙깁니다.',
       today: function (L) {
         var a = [];
@@ -49,7 +49,7 @@
     },
     {
       id: 'sales', name: '부동산영업팀', sign: '부동산영업팀', tint: '#a98a7a',
-      zone: { x: 48, y: 61 },
+      zone: { x: 57, y: 30 },
       desc: '새 매물을 확보하고 임장·공실 확인, 계약까지 이어 갑니다.',
       today: function (L) {
         var a = [];
@@ -79,7 +79,7 @@
     },
     {
       id: 'listing', name: '매물관리팀', sign: '매물관리팀', tint: '#8fa3ad',
-      zone: { x: 33, y: 56 },
+      zone: { x: 23, y: 51 },
       desc: '매물·건물·임대인 정보를 늘 최신으로 유지합니다.',
       today: function (L) {
         var a = [];
@@ -114,7 +114,7 @@
     },
     {
       id: 'cs', name: '고객관리팀', sign: '고객관리팀', tint: '#c39a8e',
-      zone: { x: 64, y: 48 },
+      zone: { x: 66, y: 46 },
       desc: '고객 상담과 계약·잔금 일정을 챙깁니다.',
       today: function () {
         return ['통화 요약으로 오늘 통화 기록 확인', '계약·잔금 일정은 매물 진행상태에서 확인'];
@@ -139,7 +139,7 @@
     },
     {
       id: 'marketing', name: '마케팅팀', sign: '마케팅팀', tint: '#9aa77f',
-      zone: { x: 79, y: 60 },
+      zone: { x: 84, y: 62 },
       desc: '당근·직방 광고와 블로그·홈페이지 홍보를 맡습니다.',
       today: function (L) {
         var a = [];
@@ -180,7 +180,7 @@
     },
     {
       id: 'support', name: '경영지원팀', sign: '경영지원팀', tint: '#c2a97a',
-      zone: { x: 50, y: 70 },
+      zone: { x: 49, y: 73 },
       desc: '회계·정산·인사·행정. 수수료 정산과 직원 관리, 출근 기록.',
       today: function () {
         return ['이번 달 수수료 정산 입력은 「직원 관리 · 정산」에서', '회의록·양식은 게시판에 모여 있습니다'];
@@ -205,7 +205,7 @@
     },
     {
       id: 'it', name: 'IT혁신팀', sign: 'IT혁신팀', tint: '#9d93b5',
-      zone: { x: 16, y: 64 },
+      zone: { x: 14, y: 66 },
       desc: 'ERP 운영과 데이터 수집·자동화·보안을 맡습니다.',
       today: function (L) {
         var a = ['ERP V2 · 오피스 맵 화면 정상 동작'];
@@ -370,12 +370,13 @@
 
     /* 모드 토글 */
     '.om-moderow{display:flex;flex-direction:column;align-items:center;gap:5px;margin:12px 0 6px}',
-    '.om-mode{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px 0 5px;border:1px solid #e2d9cb;border-radius:16px;cursor:pointer;',
-    'background:#fbf7f1;color:#5b5045;font-size:12px;font-weight:600;letter-spacing:-.2px;font-family:inherit}',
+    '.om-mode{display:inline-flex;align-items:center;gap:9px;height:30px;padding:0 8px 0 13px;border:1px solid #e2d9cb;border-radius:15px;cursor:pointer;',
+    'background:#fbf7f1;color:#5b5045;font-size:11.5px;font-weight:600;letter-spacing:-.2px;font-family:inherit}',
     '.om-mode[data-on="1"]{background:#f3ece2;border-color:#d9c9b3}',
-    '.om-mode .om-knob{width:22px;height:22px;border-radius:50%;background:#fff;color:#8d8478;font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center;',
-    'box-shadow:0 1px 2px rgba(0,0,0,.12)}',
-    '.om-mode[data-on="1"] .om-knob{color:#9c7b4e}',
+    '.om-mode .om-knob{width:26px;height:15px;border-radius:8px;background:#ddd4c7;position:relative;flex:0 0 auto;transition:background .15s}',
+    '.om-mode .om-knob:after{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.15);transition:left .15s}',
+    '.om-mode[data-on="1"] .om-knob{background:#bfae93}',
+    '.om-mode[data-on="1"] .om-knob:after{left:13px}',
     '.om-modehint{font-size:10.5px;color:#9a9083;letter-spacing:-.1px}',
 
     /* 칩 (부서별 묶음) */
@@ -541,7 +542,7 @@
     var modrow = el('div', 'om-moderow');
     modeBtn = el('button', 'om-mode');
     modeBtn.type = 'button';
-    var knob = el('span', 'om-knob', 'OFF');
+    var knob = el('span', 'om-knob');
     knob.setAttribute('aria-hidden', 'true');
     modeBtn.appendChild(knob);
     modeBtn.appendChild(el('span', 'om-mode-lbl', '업무모드'));
@@ -620,7 +621,6 @@
     var chat = mode === 'chat';
     modeBtn.setAttribute('data-on', chat ? '1' : '0');
     modeBtn.setAttribute('aria-pressed', chat ? 'true' : 'false');
-    modeBtn.querySelector('.om-knob').textContent = chat ? 'ON' : 'OFF';
     modeBtn.querySelector('.om-mode-lbl').textContent = chat ? '수다모드' : '업무모드';
     modeHint.textContent = chat
       ? '일상 대화와 오늘 실적을 말풍선으로 보여 줍니다'
