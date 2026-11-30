@@ -13,7 +13,7 @@
   window.__bxLoaded = true;
 
   var BASE = '/crm/erp-v2/';
-  var VER = '20261130e';
+  var VER = '20261130f';
   var data = { blog: null, daangn: null };
   var blogIdx = null;
   var daangnIdx = null;
@@ -195,7 +195,7 @@
       line.appendChild(el('span', null, '블로그'));
       line.appendChild(el('span', 'bx-badge bx-blog' + (blog.status === '임시저장' ? ' bx-draft' : ''),
         blog.status === '임시저장' ? '임시저장' : '발행'));
-      line.appendChild(el('span', 'bx-muted', ' ' + (blog.date || '')));
+      line.appendChild(el('span', 'bx-muted', ' ' + fmtDate(blog.date)));
       if (blog.url) {
         var bl = el('a', null, (blog.title || '글 보기').slice(0, 42) + ((blog.title || '').length > 42 ? '…' : ''));
         bl.href = blog.url; bl.target = '_blank'; bl.rel = 'noreferrer';
