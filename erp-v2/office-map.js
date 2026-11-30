@@ -16,7 +16,7 @@
 
   var R = '/crm/erp-v2';
   var BASE = R + '/';
-  var VER = '20261201a';
+  var VER = '20261201b';
   var HOME = R + '/';
 
   var BLOG_URL = 'https://blog.naver.com/eya81';
@@ -91,7 +91,7 @@
     },
     {
       id: 'cs', name: '고객관리팀', short: '고객', icon: '🤝', color: '#ffb4a2',
-      pos: { x: 67, y: 31 },
+      pos: { x: 69, y: 32 },
       desc: '고객 상담과 계약·잔금 일정을 챙깁니다. 문의와 통화 기록을 이어 줍니다.',
       today: function (L) {
         return ['통화 요약으로 오늘 통화 기록 확인', '계약·잔금 일정은 매물관리 진행상태에서 확인'];
@@ -148,7 +148,7 @@
     },
     {
       id: 'it', name: 'IT혁신팀', short: 'IT', icon: '💻', color: '#cdb4db',
-      pos: { x: 17, y: 41 },
+      pos: { x: 21, y: 44 },
       desc: 'ERP 운영과 데이터 수집·자동화·보안을 맡습니다.',
       today: function (L) {
         var a = ['ERP V2 · 오피스 맵 화면 정상 동작'];
@@ -454,7 +454,7 @@
     body.appendChild(chipsBox);
 
     var note = el('div', 'om-note');
-    note.textContent = '부서나 직원을 누르면 오늘 현황과 바로 가기 버튼이 열려요. 지도는 두 손가락(또는 오른쪽 위 ＋/−)으로 확대·축소할 수 있어요.';
+    note.textContent = '부서나 직원을 누르면 오늘 현황과 바로 가기 버튼이 열려요. 지도는 오른쪽 위 ＋ / − 버튼으로 확대·축소할 수 있어요.';
     body.appendChild(note);
 
     sheet.appendChild(body);
