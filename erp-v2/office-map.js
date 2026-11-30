@@ -16,7 +16,7 @@
 
   var R = '/crm/erp-v2';
   var BASE = R + '/';
-  var VER = '20261201c';
+  var VER = '20261201d';
   var HOME = R + '/';
 
   var BLOG_URL = 'https://blog.naver.com/eya81';
@@ -242,7 +242,7 @@
   /* ---------- 스타일 ---------- */
   var CSS = [
     /* 떠 있는 버튼 */
-    '.om-fab{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9000;',
+    '.om-fab{position:fixed;right:14px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:9000;',
     'display:none;align-items:center;gap:6px;height:46px;padding:0 16px 0 13px;border:1px solid #efd8bd;border-radius:23px;',
     'background:linear-gradient(180deg,#fffdf9,#fff4e6);color:#7a4a1d;font:700 13.5px/1 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;',
     'box-shadow:0 8px 22px rgba(120,80,40,.22),0 1px 0 #fff inset;cursor:pointer;letter-spacing:-.2px}',
@@ -496,12 +496,8 @@
   function bubbleText(deptId, turn) {
     var d = deptById(deptId);
     if (!d) return '';
-    if (mode === 'chat') {
-      var m = d.members[turn % d.members.length];
-      return m.chat;
-    }
-    var today = d.today(live);
-    return today.length ? today[0] : sayOf(d.members[0]);
+    var m = mode === 'chat' ? d.members[turn % d.members.length] : d.members[0];
+    return sayOf(m);
   }
 
   function renderBubbles() {
