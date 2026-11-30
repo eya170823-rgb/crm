@@ -16,7 +16,7 @@
 
   var R = '/crm/erp-v2';
   var BASE = R + '/';
-  var VER = '20261201e';
+  var VER = '20261201f';
   var HOME = R + '/';
 
   var BLOG_URL = 'https://blog.naver.com/eya81';
@@ -682,7 +682,11 @@
       }
     }
     tick();
+    /* 화면이 다시 그려질 때(로그인 → 앱)를 놓치지 않도록 두 가지로 본다 */
     try { new MutationObserver(tick).observe(document.body, { childList: true, subtree: true }); } catch (e) { }
+    setInterval(function () {
+      if (document.visibilityState === 'visible') tick();
+    }, 1200);
 
     Promise.all([loadJson('blog_buildings.json'), loadJson('daangn_buildings.json')])
       .then(function (res) {
