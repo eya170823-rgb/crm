@@ -253,7 +253,7 @@
     /* 배경 + 시트 */
     '.om-back{position:fixed;inset:0;z-index:9400;background:rgba(38,26,20,.42);display:flex;align-items:flex-end;justify-content:center;',
     '-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}',
-    '.om-sheet{position:relative;width:100%;max-width:820px;height:94vh;max-height:94vh;background:#fdf6ee;border-radius:20px 20px 0 0;',
+    '.om-sheet{position:relative;width:100%;max-width:620px;height:94vh;max-height:94vh;background:#fdf6ee;border-radius:20px 20px 0 0;',
     'display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -10px 40px rgba(60,40,25,.28);',
     'font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#3f3226}',
     '@media (min-width:760px){.om-back{align-items:center;padding:18px}.om-sheet{height:auto;max-height:90vh;border-radius:20px}}',
@@ -266,7 +266,7 @@
     '.om-body{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(20px + env(safe-area-inset-bottom,0px))}',
 
     /* 지도 */
-    '.om-mapcard{position:relative;border-radius:16px;overflow:hidden;border:1px solid #2a1e2e;background:#2b1e33;box-shadow:0 6px 18px rgba(60,40,25,.18)}',
+    '.om-mapcard{position:relative;border-radius:16px;overflow:hidden;border:1px solid #2a1e2e;background:#2b1e33;box-shadow:0 6px 18px rgba(60,40,25,.18);margin:0 auto;max-width:560px}',
     '.om-map{width:100%;aspect-ratio:1/1;overflow:auto;overscroll-behavior:contain}',
     '.om-inner{position:relative;width:100%;line-height:0}',
     '.om-inner img{width:100%;height:auto;display:block;user-select:none;-webkit-user-drag:none}',
