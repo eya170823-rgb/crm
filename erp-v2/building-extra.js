@@ -1,0 +1,256 @@
+/* ------------------------------------------------------------------
+ * building-extra.js — 건물관리에 '블로그 표시'와 '당근 광고 현황 표'를 덧붙임
+ * 2026-11-30 대표 지시
+ *   · 건물 목록: 블로그 글이 올라갔거나 임시저장된 단지에 조그만 뱃지
+ *   · 건물 상세: 지금 당근에 올라간 광고를 호실·가격·등록일·담당자 표로
+ * 데이터는 같은 폴더의 blog_buildings.json / daangn_buildings.json 만 읽는다.
+ * (매일 오전 8시 30분 예약 작업이 이 두 파일을 갱신한다)
+ * 이 파일은 빌드 산출물과 분리돼 있어 앱 코드에는 손대지 않는다.
+ * ------------------------------------------------------------------ */
+(function () {
+  'use strict';
+  if (window.__bxLoaded) return;
+  window.__bxLoaded = true;
+
+  var BASE = '/crm/erp-v2/';
+  var VER = '2026-11-30';
+  var data = { blog: null, daangn: null };
+  var blogIdx = null;
+  var daangnIdx = null;
+
+  function norm(s) {
+    return String(s == null ? '' : s)
+      .replace(/\([^)]*\)/g, '')
+      .replace(/\s+/g, '')
+      .toLowerCase();
+  }
+
+  function loadJson(name) {
+    return fetch(BASE + name + '?v=' + VER, { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+  }
+
+  function buildIndex() {
+    if (!blogIdx && data.blog) {
+      blogIdx = {};
+      var bl = data.blog.buildings || {};
+      Object.keys(bl).forEach(function (k) { blogIdx[norm(k)] = bl[k]; });
+    }
+    if (!daangnIdx && data.daangn) {
+      daangnIdx = {};
+      (data.daangn.buildings || []).forEach(function (b) {
+        if (b && b.name) daangnIdx[norm(b.name)] = b;
+      });
+    }
+  }
+
+  function findByName(txt) {
+    var n = norm(txt);
+    if (!n) return null;
+    if (daangnIdx && daangnIdx[n]) return n;
+    if (blogIdx && blogIdx[n]) return n;
+    return null;
+  }
+
+  function el(tag, cls, text) {
+    var d = document.createElement(tag);
+    if (cls) d.className = cls;
+    if (text != null) d.textContent = text;
+    return d;
+  }
+
+  function fmtDate(s) {
+    s = String(s || '');
+    var m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return m[2] + '-' + m[3];
+    return s;
+  }
+
+  function style() {
+    if (document.getElementById('bx-style')) return;
+    var css = [
+      '.bx-badge{display:inline-block;margin-left:4px;padding:0 4px;border-radius:3px;',
+      'font-size:10px;font-weight:600;line-height:15px;vertical-align:middle;white-space:nowrap;letter-spacing:-.2px}',
+      '.bx-blog{background:#e8efff;color:#1d4ed8}',
+      '.bx-draft{background:#fff3e0;color:#b45309}',
+      '.bx-dg{background:#ffe9db;color:#c2410c}',
+      '.bx-sec{margin:10px 0 4px;border:1px solid #e5e7eb;border-radius:6px;background:#fff;overflow:hidden}',
+      '.bx-sec-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;background:#f8fafc;border-bottom:1px solid #eef1f5}',
+      '.bx-sec-head b{font-size:13px;color:#0f2544}',
+      '.bx-muted{font-size:11px;color:#64748b}',
+      '.bx-table{width:100%;border-collapse:collapse;font-size:12px}',
+      '.bx-table th,.bx-table td{padding:5px 8px;border-bottom:1px solid #f1f5f9;text-align:left;white-space:nowrap}',
+      '.bx-table th{font-size:11px;color:#64748b;font-weight:600;background:#fcfdff}',
+      '.bx-table tr:last-child td{border-bottom:0}',
+      '.bx-table td.bx-ho{font-weight:600;color:#0f2544}',
+      '.bx-table a{color:#1d4ed8;text-decoration:none}',
+      '.bx-table a:hover{text-decoration:underline}',
+      '.bx-empty{padding:10px;font-size:12px;color:#94a3b8}',
+      '.bx-blogline{padding:7px 10px;font-size:12px;color:#334155;border-top:1px solid #f1f5f9;background:#fcfdff}',
+      '.bx-blogline a{color:#1d4ed8;text-decoration:none;margin-left:4px}',
+      '.bx-wrap{max-width:100%;overflow-x:auto}'
+    ].join('');
+    var s = document.createElement('style');
+    s.id = 'bx-style';
+    s.textContent = css;
+    document.head.appendChild(s);
+  }
+
+  /* ---------- 목록 뱃지 ---------- */
+  function applyRows() {
+    var tables = document.querySelectorAll('main table');
+    if (!tables.length) return;
+    for (var t = 0; t < tables.length; t++) {
+      var trs = tables[t].querySelectorAll('tbody tr');
+      for (var i = 0; i < trs.length; i++) {
+        var tr = trs[i];
+        if (tr.querySelector('.bx-badge')) continue;
+        var tds = tr.children;
+        var hit = null;
+        for (var j = 0; j < Math.min(3, tds.length); j++) {
+          var span = tds[j].querySelector('span.dg-clip') || tds[j];
+          var txt = span.textContent || '';
+          var k = findByName(txt.split('＋')[0]);
+          if (k) { hit = { td: tds[j], span: span, key: k }; break; }
+        }
+        if (!hit) continue;
+        var blog = blogIdx && blogIdx[hit.key];
+        var dg = daangnIdx && daangnIdx[hit.key];
+        var host = hit.span;
+        if (blog) {
+          var b = el('span', 'bx-badge bx-blog' + (blog.status === '임시저장' ? ' bx-draft' : ''),
+            blog.status === '임시저장' ? '블로그(임시)' : '블로그');
+          b.title = (blog.title || '') + (blog.date ? ' · ' + blog.date : '');
+          host.appendChild(b);
+        }
+        if (dg && dg.count) {
+          var g = el('span', 'bx-badge bx-dg', '당 ' + dg.count);
+          g.title = '당근 광고 중 ' + dg.count + '건 — 건물을 눌러 확인';
+          host.appendChild(g);
+        }
+      }
+    }
+  }
+
+  /* ---------- 상세 패널 표 ---------- */
+  function panelBuildingName(panel) {
+    var form = panel.querySelector('.bld-form');
+    var inp = form ? form.querySelector('input') : panel.querySelector('input');
+    return inp ? String(inp.value || '').trim() : '';
+  }
+
+  function renderSection(name) {
+    var sec = el('div', 'bx-sec');
+    var key = norm(name);
+    var dg = daangnIdx && daangnIdx[key];
+    var blog = blogIdx && blogIdx[key];
+    var ads = (dg && dg.ads) || [];
+
+    var head = el('div', 'bx-sec-head');
+    head.appendChild(el('b', null, '당근 광고'));
+    head.appendChild(el('span', 'bx-muted',
+      ads.length ? '지금 광고 중 ' + ads.length + '건' : '광고 중인 매물 없음'));
+    if (data.daangn && data.daangn.updatedAt) {
+      head.appendChild(el('span', 'bx-muted', '· ' + String(data.daangn.updatedAt).slice(5, 16) + ' 기준'));
+    }
+    sec.appendChild(head);
+
+    if (ads.length) {
+      var wrap = el('div', 'bx-wrap');
+      var tb = el('table', 'bx-table');
+      var thead = el('thead');
+      var hr = el('tr');
+      ['호실', '가격', '등록일', '담당자', ''].forEach(function (h) { hr.appendChild(el('th', null, h)); });
+      thead.appendChild(hr); tb.appendChild(thead);
+      var tbody = el('tbody');
+      ads.forEach(function (a) {
+        var r = el('tr');
+        r.appendChild(el('td', 'bx-ho', a.ho || (a.floor ? a.floor + '층' : '—')));
+        r.appendChild(el('td', null, a.price || '—'));
+        r.appendChild(el('td', null, fmtDate(a.postedAt) || '—'));
+        r.appendChild(el('td', null, String(a.agent || '—').replace(/(소장|차장|실장|부장|과장|대리|팀장)$/, '')));
+        var td = el('td');
+        if (a.url) {
+          var link = el('a', null, '글 보기');
+          link.href = a.url; link.target = '_blank'; link.rel = 'noreferrer';
+          td.appendChild(link);
+        }
+        r.appendChild(td);
+        tbody.appendChild(r);
+      });
+      tb.appendChild(tbody);
+      wrap.appendChild(tb);
+      sec.appendChild(wrap);
+    } else {
+      sec.appendChild(el('div', 'bx-empty', '이 건물로 지금 광고 중인 당근 매물이 없습니다.'));
+    }
+
+    if (blog) {
+      var line = el('div', 'bx-blogline');
+      line.appendChild(el('span', null, '블로그'));
+      line.appendChild(el('span', 'bx-badge bx-blog' + (blog.status === '임시저장' ? ' bx-draft' : ''),
+        blog.status === '임시저장' ? '임시저장' : '발행'));
+      line.appendChild(el('span', 'bx-muted', ' ' + (blog.date || '')));
+      if (blog.url) {
+        var bl = el('a', null, (blog.title || '글 보기').slice(0, 42) + ((blog.title || '').length > 42 ? '…' : ''));
+        bl.href = blog.url; bl.target = '_blank'; bl.rel = 'noreferrer';
+        line.appendChild(bl);
+      } else if (blog.title) {
+        line.appendChild(el('span', 'bx-muted', ' ' + blog.title.slice(0, 42)));
+      }
+      sec.appendChild(line);
+    }
+    return sec;
+  }
+
+  function applyPanel() {
+    var panel = document.querySelector('.screen-form-panel');
+    if (!panel) return;
+    var name = panelBuildingName(panel);
+    if (!name) return;
+    var key = norm(name);
+    var has = (blogIdx && blogIdx[key]) || (daangnIdx && daangnIdx[key]);
+    var old = panel.querySelector('.bx-sec[data-bx-panel]');
+    if (!has) { if (old) old.remove(); return; }
+    if (old && old.getAttribute('data-bx-key') === key) return;
+    if (old) old.remove();
+    var sec = renderSection(name);
+    sec.setAttribute('data-bx-panel', '1');
+    sec.setAttribute('data-bx-key', key);
+    var head = panel.querySelector('.bld-m-head');
+    if (head && head.nextSibling) panel.insertBefore(sec, head.nextSibling);
+    else if (head) panel.appendChild(sec);
+    else panel.insertBefore(sec, panel.firstChild);
+  }
+
+  function onBuildings() {
+    return location.pathname.indexOf('/buildings') >= 0;
+  }
+
+  var pending = false;
+  function apply() {
+    if (!onBuildings()) return;
+    buildIndex();
+    style();
+    applyRows();
+    applyPanel();
+  }
+  function schedule() {
+    if (pending) return;
+    pending = true;
+    (window.requestAnimationFrame || window.setTimeout)(function () {
+      pending = false;
+      try { apply(); } catch (e) { /* 화면에 영향 없이 조용히 넘어감 */ }
+    }, 16);
+  }
+
+  Promise.all([loadJson('blog_buildings.json'), loadJson('daangn_buildings.json')])
+    .then(function (res) {
+      data.blog = res[0];
+      data.daangn = res[1];
+      schedule();
+      new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+      window.addEventListener('popstate', schedule);
+    });
+})();
