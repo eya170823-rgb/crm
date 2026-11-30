@@ -13,7 +13,7 @@
   window.__bxLoaded = true;
 
   var BASE = '/crm/erp-v2/';
-  var VER = '2026-11-30';
+  var VER = '20261130b';
   var data = { blog: null, daangn: null };
   var blogIdx = null;
   var daangnIdx = null;
@@ -34,8 +34,12 @@
   function buildIndex() {
     if (!blogIdx && data.blog) {
       blogIdx = {};
-      var bl = data.blog.buildings || {};
-      Object.keys(bl).forEach(function (k) { blogIdx[norm(k)] = bl[k]; });
+      /* 파일은 {건물명: {...}} 또는 {buildings: {건물명: {...}}} 둘 다 받는다 */
+      var bl = data.blog.buildings || data.blog;
+      Object.keys(bl).forEach(function (k) {
+        if (k === 'updatedAt' || k === 'source' || k === 'buildings') return;
+        if (bl[k] && typeof bl[k] === 'object') blogIdx[norm(k)] = bl[k];
+      });
     }
     if (!daangnIdx && data.daangn) {
       daangnIdx = {};
