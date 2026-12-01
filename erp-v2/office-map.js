@@ -17,7 +17,7 @@
 
   var R = '/crm/erp-v2';
   var BASE = R + '/';
-  var VER = '20261201p';
+  var VER = '20261201q';
   var HOME = R + '/';
   var BLOG_URL = 'https://blog.naver.com/eya81';
 
@@ -401,7 +401,8 @@
     /* 업무 분장표 (계층) */
     '.om-orghead{display:flex;align-items:baseline;gap:8px;margin:16px 2px 8px}',
     '.om-orghead b{font-size:12px;font-weight:700;color:#5b5349;letter-spacing:-.2px}',
-    '.om-orghead span{font-size:10.5px;color:#a09889}',
+    '.om-orghead span{font-size:10.5px;color:#a09889;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '@media (max-width:759px){.om-orghead span{display:none}}',
     '.om-org{background:#fff;border:1px solid #ece4d8;border-radius:10px;padding:12px 12px 14px}',
     '.om-org-ceo{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:#f6f1e8;border:1px solid #e8ddcb}',
     '.om-org-ceo b{font-size:12.5px;font-weight:700;color:#43301f}',
