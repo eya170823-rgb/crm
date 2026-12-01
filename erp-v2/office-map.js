@@ -21,7 +21,7 @@
 
   var R = '/crm/erp-v2';
   var BASE = R + '/';
-  var VER = '20261201u';
+  var VER = '20261201v';
   var HOME = R + '/';
   var BLOG_URL = 'https://blog.naver.com/eya81';
 
@@ -446,15 +446,15 @@
     '.om-chip em{font-style:normal;color:#a89c89;font-weight:600;font-size:9.5px}',
 
     /* 말풍선 */
-    '.om-bubble{position:absolute;z-index:5;max-width:150px;padding:5px 8px;border-radius:9px;background:rgba(255,253,249,.97);color:#453d33;',
-    'font-size:9.5px;line-height:1.35;letter-spacing:-.2px;box-shadow:0 3px 10px rgba(0,0,0,.26);pointer-events:none;',
+    '.om-bubble{position:absolute;z-index:5;max-width:124px;padding:4px 7px;border-radius:8px;background:rgba(255,253,249,.97);color:#453d33;',
+    'font-size:9px;line-height:1.32;letter-spacing:-.2px;box-shadow:0 2px 8px rgba(0,0,0,.24);pointer-events:none;',
     'transform:translate(var(--tx,-50%),-100%);animation:om-bob 3.8s ease-in-out infinite;text-align:center}',
-    '.om-bubble:after{content:"";position:absolute;left:50%;bottom:-4px;margin-left:-4px;width:0;height:0;border-left:4px solid transparent;',
+    '.om-bubble:after{content:"";position:absolute;left:calc(50% + var(--tailoff,0px));bottom:-4px;margin-left:-4px;width:0;height:0;border-left:4px solid transparent;',
     'border-right:4px solid transparent;border-top:4px solid rgba(255,253,249,.97)}',
-    '.om-bubble .om-bubble-t{display:block;font-size:8.5px;font-weight:700;color:#8d7a5f;margin-bottom:1px}',
+    '.om-bubble .om-bubble-t{display:block;font-size:8px;font-weight:700;color:#8d7a5f;margin-bottom:1px}',
     '@keyframes om-bob{0%,100%{transform:translate(var(--tx,-50%),-100%)}50%{transform:translate(var(--tx,-50%),calc(-100% - 3px))}}',
     '@media (prefers-reduced-motion:reduce){.om-bubble{animation:none}}',
-    '@media (min-width:760px){.om-bubble{max-width:185px;font-size:10.5px;padding:6px 9px}.om-bubble .om-bubble-t{font-size:9.5px}}',
+    '@media (min-width:760px){.om-bubble{max-width:146px;font-size:10px;padding:5px 8px}.om-bubble .om-bubble-t{font-size:9px}}',
 
     /* 모드 */
     '.om-moderow{display:flex;flex-direction:column;align-items:center;gap:5px;margin:12px 0 10px}',
@@ -981,6 +981,11 @@
     if (mode !== 'chat') return;
     var picks = [];
     for (var i = 0; i < 2; i++) picks.push(ALL_MEMBERS[(bubbleIdx + i * 7) % ALL_MEMBERS.length]);
+    if (picks[0] && picks[1] && picks[0] !== picks[1]) {
+      var dd = Math.abs(picks[0].at.x - picks[1].at.x) + Math.abs(picks[0].at.y - picks[1].at.y) * 1.4;
+      if (dd < 26) picks[1] = ALL_MEMBERS[(bubbleIdx + 11) % ALL_MEMBERS.length];
+    }
+    var mw = mapBox ? mapBox.clientWidth : 600;
     picks.forEach(function (m) {
       if (!m || !m.at) return;
       var d = deptById(m.dept);
@@ -988,10 +993,12 @@
       var bub = el('div', 'om-bubble');
       bub.appendChild(el('span', 'om-bubble-t', m.name + ' · ' + d.name));
       bub.appendChild(document.createTextNode(m.chat));
-      var x = Math.min(92, Math.max(8, m.at.x + nudgeFor(m)));
+      var nd = nudgeFor(m);
+      var x = Math.min(92, Math.max(8, m.at.x + nd));
       bub.style.setProperty('--tx', '-50%');
+      bub.style.setProperty('--tailoff', (nd * mw / 100).toFixed(1) + 'px');
       bub.style.left = x + '%';
-      bub.style.top = Math.max(7, m.at.y - 8.4) + '%';
+      bub.style.top = Math.max(7, m.at.y - 9.4) + '%';
       bubbleLayer.appendChild(bub);
     });
   }
