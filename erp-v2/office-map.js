@@ -21,7 +21,7 @@
 
   var R = '/crm/erp-v2';
   var BASE = R + '/';
-  var VER = '20261201y';
+  var VER = '20261201z';
   var HOME = R + '/';
   var BLOG_URL = 'https://blog.naver.com/eya81';
 
@@ -569,7 +569,8 @@
       setTimeout(function () { if (stage) stage.style.transition = ''; }, 240);
       return;
     }
-    zoomAt(dir > 0 ? 1.38 : 1 / 1.38, mapBox.clientWidth / 2, mapBox.clientHeight / 2);
+    var w = mapBox.clientWidth || 600, h = mapBox.clientHeight || 600;
+    zoomAt(dir > 0 ? 1.38 : 1 / 1.38, w / 2, h / 2);
   }
 
   var suppressUntil = 0;
