@@ -7,9 +7,11 @@
  *     투명 클릭 영역만 얹는다. 마우스를 올리면 이름표 + 테두리 하이라이트,
  *     누르면 → 맡은 역할 / 한 일 / 할 일 / 바로가기 카드.
  *   · 우측 상단 ＋ / − / ↺ (확대·축소·초기화) + 끌어서 이동(pan) + 휠·핀치 확대.
- *   · 그림 아래 부서 칩(7개) — 올리면 그 부서 캐릭터가 빛나고, 누르면 부서 카드.
- *   · 말풍선은 「수다모드」에서만 캐릭터 머리 위에.
- *   · 그림 아래: 계층형 「부서별 업무 분장표」.
+ *   · 그림 바로 아래 크림색 박스에 직원 알약 17개(얼굴 + 이름 + 초록/회색 점).
+ *     올리면 그 캐릭터가 지도에서 빛나고, 누르면 그 직원 카드가 열린다.
+ *   · 「수다모드」가 기본 ON(로즈 톤) — 흰 알약 말풍선 3개가 머리 위에.
+ *   · 화면이 넓으면(1000px~) 최대 900px 카드로 지도·알약과 업무 분장표를 나란히.
+ *   · 그림 아래(넓은 화면은 오른쪽): 계층형 「부서별 업무 분장표」.
  *   · ERP V2 내비게이션 「홈」 옆에 「오피스 맵」 항목. 휴대폰(700px 미만)은 숨김.
  *   · 앱(빌드 산출물)은 건드리지 않고 화면에 덧붙이기만 한다.
  *   · 개인정보: 대표님 개인메모 원문·임대인 전화번호는 넣지 않는다(「내 메모」 링크만).
@@ -21,7 +23,7 @@
 
   var R = '/crm/erp-v2';
   var BASE = R + '/';
-  var VER = '20261201z';
+  var VER = '20261201m';
   var HOME = R + '/';
   var BLOG_URL = 'https://blog.naver.com/eya81';
 
@@ -44,7 +46,7 @@
         at: { x: 23.5, y: 27.9 },
         done: ['오늘 아침 브리핑 정리', '개인 메모 · 오늘 할 일 갱신'],
         todo: ['내일 아침 브리핑 준비', '새 예약·일정 메모에 반영'],
-        chat: '오늘 할 일, 미리 정리해 두었습니다.',
+        chat: '기지개 켜는 중이에요',
         work: '아침 브리핑 준비 완료'
       }],
       links: [
@@ -70,7 +72,7 @@
           at: { x: 34.8, y: 76.6 },
           done: function (L) { return L.home && L.home.field ? ['오늘 임장예정 ' + L.home.field + '건 정리'] : ['임장 일정 정리']; },
           todo: ['오늘 임장 동선 확인', '공실 확인 목록 갱신'],
-          chat: '오늘 임장 일정 정리해 두었어요.',
+          chat: '임장 동선 짜고 있어요',
           work: function (L) { return L.home && L.home.field ? '오늘 임장예정 ' + L.home.field + '건 확인' : '임장 일정 정리 중'; }
         },
         {
@@ -78,7 +80,7 @@
           at: { x: 48.2, y: 78.2 },
           done: ['신규 매물 접수 확인'],
           todo: ['계약 서류 준비', '잔금 일정 확인'],
-          chat: '새 매물 들어오면 바로 알려 드릴게요.',
+          chat: '계약 서류 확인 중이에요',
           work: '신규 접수·계약 서류 확인 중'
         }
       ],
@@ -105,7 +107,7 @@
           at: { x: 49.6, y: 21.8 },
           done: function (L) { return L.home && L.home.ing ? ['진행 중 매물 ' + L.home.ing + '건 상태 정리'] : ['매물 목록 정리']; },
           todo: ['거래완료 처리', '신규 접수 반영'],
-          chat: '이 매물 사진 잘 나왔네요.',
+          chat: '매물 사진 정리 중이에요',
           work: function (L) { return L.home && L.home.ing ? '진행 중 매물 ' + L.home.ing + '건 정리 완료' : '매물 목록 정리 중'; }
         },
         {
@@ -113,7 +115,7 @@
           at: { x: 61.3, y: 22.2 },
           done: ['건축물대장 · 관리실 정보 확인'],
           todo: ['단지 정보 주 1회 갱신'],
-          chat: '점심은 뭐 드실래요?',
+          chat: '건축물대장 뒤적이는 중이에요',
           work: '건축물대장·관리실 정보 점검 중'
         },
         {
@@ -121,7 +123,7 @@
           at: { x: 72.3, y: 22.3 },
           done: ['임대인 명부 · 화이트리스트 점검'],
           todo: ['연락처 오류 정리'],
-          chat: '임대인 연락처는 제가 챙깁니다.',
+          chat: '임대인 연락처 확인 중이에요',
           work: '임대인 명부 점검 중'
         }
       ],
@@ -143,7 +145,7 @@
           at: { x: 83.0, y: 35.4 },
           done: ['오늘 문의 응대 정리'],
           todo: ['통화 요약 확인', '미답변 문의 회신'],
-          chat: '문의 주시면 바로 확인하겠습니다.',
+          chat: '문의 답변 쓰고 있어요',
           work: '오늘 문의 답변 완료'
         },
         {
@@ -151,7 +153,7 @@
           at: { x: 85.6, y: 49.2 },
           done: ['잔금 일정 알림 설정'],
           todo: ['계약 일정 확인', '잔금 안내 문자 발송'],
-          chat: '잔금일 알림은 저에게 맡겨 주세요.',
+          chat: '잔금일 알림 맞추는 중이에요',
           work: '잔금일정 알림 설정 완료'
         }
       ],
@@ -179,7 +181,7 @@
           at: { x: 40.3, y: 43.4 },
           done: function (L) { return L.daangn && L.daangn.totalAds ? ['당근 광고 ' + L.daangn.totalAds + '건 유지 확인'] : ['광고 상태 확인']; },
           todo: ['11:00 광고 불 켜기', '17:00 광고 표 갱신'],
-          chat: '당근에 새 매물 올려 두었어요.',
+          chat: '당근 신규 체크 중',
           work: function (L) { return L.daangn && L.daangn.totalAds ? '당근 광고 ' + L.daangn.totalAds + '건 유지 중' : '광고 상태 확인 중'; }
         },
         {
@@ -187,7 +189,7 @@
           at: { x: 52.6, y: 40.3 },
           done: ['직방 종료 매물 정리'],
           todo: ['무료 아파트 광고 확인'],
-          chat: '직방에도 같이 올려 둘게요.',
+          chat: '직방 광고 정리 중이에요',
           work: '직방 종료 매물 정리 중'
         },
         {
@@ -195,7 +197,7 @@
           at: { x: 63.2, y: 47.6 },
           done: function (L) { return L.blog && L.blog.draft ? ['블로그 임시저장 ' + L.blog.draft + '편 확인'] : ['블로그 원고 확인']; },
           todo: ['08:30 원고 임시저장', '법제처 Q&A 확인'],
-          chat: '블로그 글감 정리하고 있어요.',
+          chat: '블로그 원고 다듬는 중',
           work: function (L) { return L.blog && L.blog.draft ? '블로그 임시저장 ' + L.blog.draft + '편 대기' : '블로그 원고 정리 중'; }
         },
         {
@@ -203,7 +205,7 @@
           at: { x: 45.2, y: 52.6 },
           done: ['홈페이지 · 검색 노출 점검'],
           todo: ['주 1회 SEO 점검'],
-          chat: '검색에 잘 나오도록 손보고 있어요.',
+          chat: '검색 노출 살펴보는 중이에요',
           work: '홈페이지·검색 노출 점검 중'
         }
       ],
@@ -225,7 +227,7 @@
           at: { x: 72.6, y: 75.6 },
           done: ['이번 달 정산 자료 준비'],
           todo: ['수수료 정산 입력', '급여 자료 확인'],
-          chat: '이번 달 정산 준비하고 있어요.',
+          chat: '정산 숫자 맞추는 중이에요',
           work: '정산 입력 준비 중'
         },
         {
@@ -233,7 +235,7 @@
           at: { x: 89.6, y: 70.4 },
           done: ['출근 기록 정리'],
           todo: ['직원 관리 · 결재 확인'],
-          chat: '오늘 출근 기록 확인하셨나요?',
+          chat: '출근 기록 정리하고 있어요',
           work: '출근 기록·직원 관리 정리 중'
         }
       ],
@@ -258,7 +260,7 @@
           at: { x: 24.6, y: 67.2 },
           done: ['ERP V2 화면 정상 동작 확인'],
           todo: ['08:00 당근 신규 매물 수집', '수집 엑셀 갱신'],
-          chat: '새 버전 정상 적용되었습니다.',
+          chat: '새 매물 모으는 중이에요',
           work: '당근 신규 매물 자동 수집 중'
         },
         {
@@ -266,7 +268,7 @@
           at: { x: 16.9, y: 70.2 },
           done: ['밴드 매물 사진 백업 확인'],
           todo: ['04:05 사진 백업'],
-          chat: '사진 정리하느라 바쁩니다.',
+          chat: '사진 백업 돌리는 중이에요',
           work: '밴드 사진 백업 진행 중'
         },
         {
@@ -274,7 +276,7 @@
           at: { x: 7.6, y: 68.0 },
           done: ['제외번호 · CRM 백업 점검'],
           todo: ['야간 CRM 백업 확인'],
-          chat: '밤사이 백업 정상 완료되었습니다.',
+          chat: '백업 잘 됐는지 보는 중이에요',
           work: '제외번호·백업 점검 정상'
         }
       ],
@@ -291,8 +293,22 @@
     d.members.forEach(function (m) { m.dept = d.id; ALL_MEMBERS.push(m); });
   });
 
+  /* 지금 활발히 움직이는 자리 — 알약의 초록 점, 말풍선 우선 순위 */
+  var ACTIVE = { '들깨': 1, '토리': 1, '루루': 1, '코코': 1 };
+  function isActive(m) { return !!ACTIVE[m.name]; }
+
+  /* 알약 얼굴 색 (지도 속 캐릭터와 비슷한 파스텔) */
+  var PALETTE = ['#f2c94c', '#e9c07e', '#f0b48e', '#a8cbb0', '#efe0c6', '#f2b3bb', '#bcb2e2',
+    '#f3c5ae', '#f0c084', '#b8cfe6', '#f0b0bb', '#dcc9a9', '#e5c07a', '#d9c2a8', '#a8c8e8',
+    '#efe0c6', '#cfc0a8'];
+  function memberTint(m) {
+    if (m.name === '들깨') return '#f2c94c';
+    var i = ALL_MEMBERS.indexOf(m);
+    return PALETTE[(i < 0 ? 0 : i) % PALETTE.length];
+  }
+
   var live = { home: null, blog: null, daangn: null };
-  var mode = 'work';
+  var mode = 'chat';
   var open = false;
   var overlay = null;
   var bubbleIdx = 0;
@@ -394,10 +410,11 @@
     'font:600 13px/1 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;box-shadow:0 6px 18px rgba(90,70,45,.16);cursor:pointer}',
     '.om-fab.om-hide{display:none}',
 
-    '.om-back{position:fixed;inset:0;z-index:9400;background:rgba(40,34,28,.38);display:flex;align-items:flex-end;justify-content:center}',
-    '.om-sheet{position:relative;width:100%;max-width:680px;height:94vh;max-height:94vh;background:#faf8f5;border-radius:16px 16px 0 0;display:flex;flex-direction:column;',
+    '.om-back{position:fixed;inset:0;z-index:9400;background:rgba(40,34,28,.42);display:flex;align-items:flex-end;justify-content:center}',
+    '.om-sheet{position:relative;width:100%;max-width:760px;height:94vh;max-height:94vh;background:#fdfbf7;border-radius:18px 18px 0 0;display:flex;flex-direction:column;',
     'overflow:hidden;box-shadow:0 -8px 30px rgba(60,45,30,.22);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#3a352f}',
-    '@media (min-width:760px){.om-back{align-items:center;padding:18px}.om-sheet{height:auto;max-height:92vh;border-radius:14px}}',
+    '@media (min-width:760px){.om-back{align-items:center;padding:16px}.om-sheet{height:auto;max-height:92vh;border-radius:16px}}',
+    '@media (min-width:1000px){.om-sheet{max-width:900px;max-height:93vh}}',
 
     '.om-head{display:flex;align-items:center;gap:10px;padding:14px 16px 11px;border-bottom:1px solid #e9e2d8;background:#fdfbf8}',
     '.om-title{font-size:15px;font-weight:700;letter-spacing:-.3px;color:#3a352f}',
@@ -408,6 +425,10 @@
     '.om-x{width:30px;height:30px;border:0;border-radius:50%;background:#f1ece4;color:#6f665b;font-size:14px;cursor:pointer;flex:0 0 auto}',
 
     '.om-body{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(18px + env(safe-area-inset-bottom,0px))}',
+    /* 넓은 화면 — 지도·알약과 업무 분장표를 나란히, 최대 900px */
+    '.om-colmain,.om-colside{min-width:0}',
+    '@media (min-width:1000px){.om-body{display:grid;grid-template-columns:minmax(0,1fr) 316px;column-gap:24px;align-items:start;padding:16px 20px 16px}',
+    '.om-note{grid-column:1/-1}.om-orghead{margin-top:0}}',
 
     /* 지도 */
     '.om-mapcard{position:relative;border-radius:14px;overflow:hidden;background:#2b1e33;box-shadow:0 3px 14px rgba(70,55,40,.18);margin:0 auto;max-width:600px}',
@@ -437,35 +458,43 @@
     '.om-zoom button:active{background:#fff}',
     '.om-zoom button span{display:block;transform:translateY(-.5px)}',
 
-    /* 부서 칩 */
-    '.om-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin:10px auto 0;max-width:600px}',
-    '.om-chip{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 6px;border:1px solid #e6ddcf;border-radius:11px;background:#fffdfa;',
-    'color:#5b5349;font-size:9.5px;font-weight:600;font-family:inherit;cursor:pointer;letter-spacing:-.4px;white-space:nowrap}',
-    '.om-chip:hover,.om-chip:focus-visible{background:#f7f1e7;border-color:#d9cbb6;outline:none}',
-    '.om-chip i{width:6px;height:6px;border-radius:50%;flex:0 0 auto}',
-    '.om-chip em{font-style:normal;color:#a89c89;font-weight:600;font-size:9px}',
+    /* 직원 알약 17개 (크림 박스) */
+    '.om-mrow{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px auto 0;max-width:600px}',
+    '.om-mrow{padding:11px 10px 10px;border:1px solid #f0e2cf;border-radius:16px;background:#fdf5ea}',
+    '.om-pill{display:inline-flex;align-items:center;gap:5px;height:31px;padding:0 9px 0 4px;border:1px solid #f2e8da;border-radius:16px;',
+    'background:#fffdf9;color:#574d42;font-size:11.5px;font-weight:700;font-family:inherit;letter-spacing:-.3px;cursor:pointer;white-space:nowrap;',
+    'box-shadow:0 1px 2px rgba(120,95,65,.05);transition:background .14s,border-color .14s,transform .14s}',
+    '.om-pill:hover,.om-pill:focus-visible{background:#fff;border-color:#e2cfb4;transform:translateY(-1px);outline:none}',
+    '.om-pill.om-pill-on{background:#fffcf6;border-color:#e8d3bc}',
+    '.om-pill .om-pav{width:23px;height:23px;flex:0 0 auto;line-height:0;display:flex;align-items:center;justify-content:center}',
+    '.om-pill .om-pav svg{width:100%;height:100%;display:block}',
+    '.om-pill .om-dot{width:5px;height:5px;border-radius:50%;flex:0 0 auto;background:#cfc5b6;margin-left:1px}',
+    '.om-pill .om-dot.on{background:#54a86e;box-shadow:0 0 0 2px rgba(84,168,110,.16)}',
+    '@media (max-width:999px){.om-pill{height:29px;font-size:11px;gap:4px}.om-pill .om-pav{width:21px;height:21px}.om-mrow{gap:5px;padding:9px 8px 8px}}',
 
-    /* 말풍선 */
-    '.om-bubble{position:absolute;z-index:5;max-width:136px;padding:4px 7px;border-radius:8px;background:rgba(255,253,249,.97);color:#453d33;word-break:keep-all;',
-    'font-size:9px;line-height:1.32;letter-spacing:-.2px;box-shadow:0 2px 8px rgba(0,0,0,.24);pointer-events:none;',
-    'transform:translate(var(--tx,-50%),-100%);animation:om-bob 3.8s ease-in-out infinite;text-align:center}',
+    /* 말풍선 — 흰 알약 + 초록 점 (참고 화면과 같은 모양) */
+    '.om-bubble{position:absolute;z-index:5;display:flex;align-items:center;gap:5px;max-width:170px;padding:5px 10px;border-radius:12px;',
+    'background:rgba(255,255,255,.99);color:#413a31;font-size:9.5px;font-weight:700;line-height:1.3;letter-spacing:-.25px;white-space:nowrap;',
+    'box-shadow:0 3px 10px rgba(30,20,10,.22),0 0 0 .5px rgba(60,45,30,.06);pointer-events:none;',
+    'transform:translate(var(--tx,-50%),-100%);animation:om-bob 4.4s ease-in-out infinite}',
+    '.om-bubble .om-bdot{width:5px;height:5px;border-radius:50%;background:#54a86e;flex:0 0 auto}',
     '.om-bubble:after{content:"";position:absolute;left:calc(50% + var(--tailoff,0px));bottom:-4px;margin-left:-4px;width:0;height:0;border-left:4px solid transparent;',
-    'border-right:4px solid transparent;border-top:4px solid rgba(255,253,249,.97)}',
-    '.om-bubble .om-bubble-t{display:block;font-size:8px;font-weight:700;color:#8d7a5f;margin-bottom:1px}',
+    'border-right:4px solid transparent;border-top:4px solid rgba(255,255,255,.99)}',
     '@keyframes om-bob{0%,100%{transform:translate(var(--tx,-50%),-100%)}50%{transform:translate(var(--tx,-50%),calc(-100% - 3px))}}',
     '@media (prefers-reduced-motion:reduce){.om-bubble{animation:none}}',
-    '@media (min-width:760px){.om-bubble{max-width:152px;font-size:10px;padding:5px 8px}.om-bubble .om-bubble-t{font-size:9px}}',
+    '@media (min-width:760px){.om-bubble{font-size:10.5px;padding:6px 11px;border-radius:13px}}',
 
-    /* 모드 */
-    '.om-moderow{display:flex;flex-direction:column;align-items:center;gap:5px;margin:12px 0 10px}',
-    '.om-mode{display:inline-flex;align-items:center;gap:9px;height:30px;padding:0 8px 0 13px;border:1px solid #e2d9cb;border-radius:15px;cursor:pointer;background:#fbf7f1;',
-    'color:#5b5045;font-size:11.5px;font-weight:600;font-family:inherit}',
-    '.om-mode[data-on="1"]{background:#f3ece2;border-color:#d9c9b3}',
-    '.om-mode .om-knob{width:26px;height:15px;border-radius:8px;background:#ddd4c7;position:relative;flex:0 0 auto}',
-    '.om-mode .om-knob:after{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.15);transition:left .15s}',
-    '.om-mode[data-on="1"] .om-knob{background:#bfae93}',
-    '.om-mode[data-on="1"] .om-knob:after{left:13px}',
-    '.om-modehint{font-size:10.5px;color:#9a9083;text-align:center}',
+    /* 수다모드 스위치 — 로즈 톤, 기본 ON */
+    '.om-moderow{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 4px;flex-wrap:wrap}',
+    '.om-mode{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 7px 0 15px;border:1px solid #e6d9c8;border-radius:18px;cursor:pointer;',
+    'background:#f7f0e6;color:#8b8174;font-size:12.5px;font-weight:800;letter-spacing:-.3px;font-family:inherit;',
+    'transition:background .18s,border-color .18s,box-shadow .18s,color .18s}',
+    '.om-mode[data-on="1"]{background:linear-gradient(180deg,#e8a7b1,#da8b98);border-color:#d7838f;color:#fff;box-shadow:0 5px 14px rgba(196,112,126,.30)}',
+    '.om-mode .om-modebadge{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:22px;padding:0 8px;border-radius:11px;',
+    'background:rgba(120,100,80,.12);color:#8b8174;font-size:10.5px;font-weight:800;letter-spacing:.2px}',
+    '.om-mode[data-on="1"] .om-modebadge{background:rgba(255,255,255,.32);color:#fff}',
+    '.om-modehint{font-size:11px;color:#a2988a;text-align:left;letter-spacing:-.2px}',
+    '@media (max-width:420px){.om-moderow{gap:7px}.om-mode{height:33px;font-size:11.5px}.om-modehint{font-size:10px}}',
 
     /* 업무 분장표 (계층) */
     '.om-orghead{display:flex;align-items:baseline;gap:8px;margin:16px 2px 8px}',
@@ -478,7 +507,9 @@
     '.om-org-ceo span{font-size:10.5px;color:#8a7f6f}',
     '.om-branch{margin:8px 0 0 8px;padding-left:12px;border-left:1px solid #e2d9cb}',
     '.om-node{margin:0 0 8px}',
-    '.om-node-t{display:flex;align-items:center;gap:6px;margin:4px 0 4px}',
+    '.om-node-t{display:flex;align-items:center;gap:6px;margin:4px 0 4px;cursor:pointer;border-radius:5px}',
+    '.om-node-t:hover b,.om-node-t:focus-visible b{color:#8a6a3c}',
+    '.om-node-t:focus-visible{outline:none}',
     '.om-node-t:before{content:"";width:8px;height:1px;background:#e2d9cb;margin-left:-20px;margin-right:8px;flex:0 0 auto}',
     '.om-node-t b{font-size:11.5px;font-weight:700;color:#4a4238}',
     '.om-node-t span{font-size:10px;color:#a09889}',
@@ -496,7 +527,7 @@
     /* 카드 */
     '.om-deptback{position:absolute;inset:0;z-index:7;background:rgba(40,34,28,.36);display:flex;align-items:flex-end;justify-content:center}',
     '@media (min-width:760px){.om-deptback{align-items:center}}',
-    '.om-card{width:100%;max-width:430px;max-height:88%;overflow:auto;background:#fdfbf8;border-radius:14px 14px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));',
+    '.om-card{width:100%;max-width:470px;max-height:88%;overflow:auto;background:#fdfbf8;border-radius:14px 14px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));',
     'box-shadow:0 -6px 24px rgba(60,45,30,.22)}',
     '@media (min-width:760px){.om-card{border-radius:12px}}',
     '.om-cardhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}',
@@ -532,7 +563,7 @@
     document.head.appendChild(s);
   }
 
-  var fab, back, sheet, mapBox, stage, orgBox, modeBtn, modeHint, body, bubbleLayer, legend;
+  var fab, back, sheet, mapBox, stage, orgBox, modeBtn, modeBadge, modeHint, body, bubbleLayer, pillBox;
 
   /* ---------- 확대·이동 ---------- */
   var view = { s: 1, tx: 0, ty: 0 };
@@ -679,6 +710,7 @@
     var b = el('button', 'om-hot');
     b.type = 'button';
     b.setAttribute('data-dept', d.id);
+    b.setAttribute('data-name', m.name);
     b.setAttribute('aria-label', m.name + ' · ' + m.role + ' — 직원 카드 열기');
     b.style.left = m.at.x + '%';
     b.style.top = m.at.y + '%';
@@ -695,26 +727,48 @@
     return b;
   }
 
-  function buildLegend() {
-    legend = el('div', 'om-legend');
+  /* ---------- 직원 알약 17개 (지도 아래 크림 박스) ---------- */
+  function renderPills() {
+    if (!pillBox) return;
+    pillBox.textContent = '';
     DEPTS.forEach(function (d) {
-      var c = el('button', 'om-chip');
-      c.type = 'button';
-      c.title = d.name + ' · 담당 ' + d.members.length + '명 (누르면 부서 카드)';
-      var dot = el('i');
-      dot.style.background = d.tint;
-      c.appendChild(dot);
-      c.appendChild(el('span', null, d.sign || d.name));
-      c.appendChild(el('em', null, String(d.members.length)));
-      function on() { lightDept(d.id, true); }
-      function off() { lightDept(d.id, false); }
-      c.addEventListener('mouseenter', on);
-      c.addEventListener('mouseleave', off);
-      c.addEventListener('focus', on);
-      c.addEventListener('blur', off);
-      c.addEventListener('click', function () { openDept(d.id); });
-      legend.appendChild(c);
+      d.members.forEach(function (m) {
+        var on = isActive(m);
+        var b = el('button', 'om-pill' + (on ? ' om-pill-on' : ''));
+        b.type = 'button';
+        b.setAttribute('data-name', m.name);
+        b.title = m.name + (m.lead ? ' 툴장' : '') + ' · ' + d.name + ' — ' + m.role.replace(/^툴장 · /, '') +
+          (on ? ' · 활동 중' : ' · 대기 중') + ' (누르면 카드)';
+        var av = el('span', 'om-pav');
+        av.innerHTML = mascotSVG(m, memberTint(m));
+        b.appendChild(av);
+        b.appendChild(el('span', 'om-pname', m.name));
+        b.appendChild(el('i', 'om-dot' + (on ? ' on' : '')));
+        function hoverOn() { litMember(d.id, m.name); }
+        function hoverOff() { if (!overlay) litReset(); }
+        b.addEventListener('mouseenter', hoverOn);
+        b.addEventListener('mouseleave', hoverOff);
+        b.addEventListener('focus', hoverOn);
+        b.addEventListener('blur', hoverOff);
+        b.addEventListener('click', function () { openMember(d.id, m.name); });
+        pillBox.appendChild(b);
+      });
     });
+  }
+
+  function litReset() {
+    if (!stage) return;
+    var list = stage.querySelectorAll('.om-hot.om-lit');
+    for (var i = 0; i < list.length; i++) list[i].classList.remove('om-lit');
+  }
+
+  function litMember(id, name) {
+    if (!stage) return;
+    litReset();
+    var list = stage.querySelectorAll('.om-hot');
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].getAttribute('data-dept') === id && list[i].getAttribute('data-name') === name) list[i].classList.add('om-lit');
+    }
   }
 
   function lightDept(id, on) {
@@ -754,6 +808,8 @@
     sheet.appendChild(head);
 
     body = el('div', 'om-body');
+    var colMain = el('div', 'om-colmain');
+    var colSide = el('div', 'om-colside');
 
     var card = el('div', 'om-mapcard');
     mapBox = el('div', 'om-map');
@@ -793,31 +849,37 @@
       zoomBox.appendChild(b);
     });
     card.appendChild(zoomBox);
-    body.appendChild(card);
+    colMain.appendChild(card);
 
-    buildLegend();
-    body.appendChild(legend);
+    pillBox = el('div', 'om-mrow');
+    colMain.appendChild(pillBox);
+    renderPills();
 
     var modrow = el('div', 'om-moderow');
     modeBtn = el('button', 'om-mode');
     modeBtn.type = 'button';
-    modeBtn.appendChild(el('span', 'om-knob'));
-    modeBtn.appendChild(el('span', 'om-mode-lbl', '업무모드'));
+    modeBtn.setAttribute('aria-label', '수다모드 켜기/끄기');
+    modeBtn.appendChild(el('span', 'om-mode-lbl', '수다모드'));
+    modeBadge = el('span', 'om-modebadge', 'ON');
+    modeBtn.appendChild(modeBadge);
     modeBtn.addEventListener('click', function () { setMode(mode === 'chat' ? 'work' : 'chat'); });
     modrow.appendChild(modeBtn);
     modeHint = el('div', 'om-modehint', '');
     modrow.appendChild(modeHint);
-    body.appendChild(modrow);
+    colMain.appendChild(modrow);
 
     var orghead = el('div', 'om-orghead');
     orghead.appendChild(el('b', null, '부서별 업무 분장표'));
-    orghead.appendChild(el('span', null, '직원을 누르면 맡은 일·할 일·바로가기가 열립니다'));
-    body.appendChild(orghead);
+    orghead.appendChild(el('span', null, '부서 이름을 누르면 부서 카드, 직원을 누르면 그 직원 카드가 열립니다'));
+    colSide.appendChild(orghead);
     orgBox = el('div', 'om-org');
-    body.appendChild(orgBox);
+    colSide.appendChild(orgBox);
+
+    body.appendChild(colMain);
+    body.appendChild(colSide);
 
     var note = el('div', 'om-note');
-    note.textContent = '지도는 끌어서 옮기고 오른쪽 위 ＋ / − 로 확대할 수 있습니다. 캐릭터에 마우스를 올리면 이름이 보이고, 누르면 그 직원의 카드가 열립니다. 개인 메모 원문과 임대인 연락처는 화면에 싣지 않습니다.';
+    note.textContent = '지도는 끌어서 옮기고 오른쪽 위 ＋ / − 로 확대할 수 있습니다. 지도 아래 알약에서 직원을 누르면 그 직원 카드가 열리고, 지도에서도 그 자리가 빛납니다. 초록 점은 지금 활동 중인 자리입니다. 개인 메모 원문과 임대인 연락처는 화면에 싣지 않습니다.';
     body.appendChild(note);
 
     sheet.appendChild(body);
@@ -851,6 +913,14 @@
       t.appendChild(dot);
       t.appendChild(el('b', null, d.name));
       t.appendChild(el('span', null, d.members.length + '명'));
+      t.setAttribute('role', 'button');
+      t.tabIndex = 0;
+      t.title = d.name + ' — 부서 카드 열기';
+      t.style.cursor = 'pointer';
+      t.addEventListener('click', function () { openDept(d.id); });
+      t.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openDept(d.id); }
+      });
       node.appendChild(t);
 
       var rows = el('div', 'om-rows');
@@ -936,6 +1006,7 @@
     var m = memberOf(d, name);
     if (!m) return;
     closeOverlay();
+    litMember(deptId, name);
     var card = cardShell(m.name, d.name + (m.lead ? ' · 팀장' : ' · ' + m.role.replace(/^팀장 · /, '')), d.tint);
 
     card.appendChild(el('div', 'om-sec', '맡은 역할'));
@@ -953,6 +1024,7 @@
     var d = deptById(id);
     if (!d) return;
     closeOverlay();
+    lightDept(id, true);
     var card = cardShell(d.sign || d.name, d.name + ' · 담당 ' + d.members.length + '명', d.tint);
     card.appendChild(el('div', 'om-desc', d.desc));
     addList(card, '오늘 현황', d.today(live));
@@ -980,28 +1052,43 @@
     if (!bubbleLayer) return;
     bubbleLayer.textContent = '';
     if (mode !== 'chat') return;
-    var picks = [];
-    for (var i = 0; i < 2; i++) picks.push(ALL_MEMBERS[(bubbleIdx + i * 7) % ALL_MEMBERS.length]);
-    if (picks[0] && picks[1] && picks[0] !== picks[1]) {
-      var dd = Math.abs(picks[0].at.x - picks[1].at.x) + Math.abs(picks[0].at.y - picks[1].at.y) * 1.4;
-      if (dd < 26) picks[1] = ALL_MEMBERS[(bubbleIdx + 11) % ALL_MEMBERS.length];
-    }
+    var picks = pickBubbleMembers(3);
     var mw = mapBox ? mapBox.clientWidth : 600;
     picks.forEach(function (m) {
-      if (!m || !m.at) return;
-      var d = deptById(m.dept);
-      if (!d) return;
-      var bub = el('div', 'om-bubble');
-      bub.appendChild(el('span', 'om-bubble-t', m.name + ' · ' + d.name));
-      bub.appendChild(document.createTextNode(m.chat));
       var nd = nudgeFor(m);
-      var x = Math.min(92, Math.max(8, m.at.x + nd));
+      var x = Math.min(90, Math.max(10, m.at.x + nd));
+      var bub = el('div', 'om-bubble');
+      bub.appendChild(el('i', 'om-bdot'));
+      bub.appendChild(document.createTextNode(m.chat));
       bub.style.setProperty('--tx', '-50%');
       bub.style.setProperty('--tailoff', (nd * mw / 100).toFixed(1) + 'px');
       bub.style.left = x + '%';
       bub.style.top = Math.max(7, m.at.y - 9.4) + '%';
       bubbleLayer.appendChild(bub);
     });
+  }
+
+  /* 말풍선 자리 — 활동 중인 자리 먼저, 서로 겹치지 않게 3곳 */
+  function pickBubbleMembers(n) {
+    var out = [];
+    var start = bubbleIdx % ALL_MEMBERS.length;
+    function far(m) {
+      for (var j = 0; j < out.length; j++) {
+        var o = out[j];
+        if (Math.abs(o.at.x - m.at.x) <= 17 && Math.abs(o.at.y - m.at.y) <= 15) return false;
+      }
+      return true;
+    }
+    for (var pass = 0; pass < 2 && out.length < n; pass++) {
+      for (var i = 0; i < ALL_MEMBERS.length && out.length < n; i++) {
+        var m = ALL_MEMBERS[(start + i) % ALL_MEMBERS.length];
+        if (!m.at || out.indexOf(m) >= 0) continue;
+        if (pass === 0 && !isActive(m)) continue;
+        if (!far(m)) continue;
+        out.push(m);
+      }
+    }
+    return out;
   }
 
   /* 말풍선이 옆 캐릭터 얼굴을 덮지 않도록 살짝 비켜 놓는다 */
@@ -1020,15 +1107,16 @@
 
   function setMode(m) {
     mode = m;
-    try { localStorage.setItem('erp2_om_mode', m); } catch (e) { }
-    if (!modeBtn) return;
+    try { localStorage.setItem('erp2_om_mode2', m); } catch (e) { }
     var chat = mode === 'chat';
-    modeBtn.setAttribute('data-on', chat ? '1' : '0');
-    modeBtn.setAttribute('aria-pressed', chat ? 'true' : 'false');
-    if (modeBtn.querySelector('.om-mode-lbl').textContent !== (chat ? '수다모드' : '업무모드')) {
-      modeBtn.querySelector('.om-mode-lbl').textContent = chat ? '수다모드' : '업무모드';
+    if (modeBtn) {
+      modeBtn.setAttribute('data-on', chat ? '1' : '0');
+      modeBtn.setAttribute('aria-pressed', chat ? 'true' : 'false');
+      var lbl = modeBtn.querySelector('.om-mode-lbl');
+      if (lbl) lbl.textContent = chat ? '수다모드' : '업무모드';
+      if (modeBadge) modeBadge.textContent = chat ? 'ON' : 'OFF';
     }
-    modeHint.textContent = chat ? '캐릭터 머리 위로 일상 대화 말풍선이 뜹니다' : '캐릭터를 누르면 맡은 일·할 일이 열립니다';
+    if (modeHint) modeHint.textContent = chat ? '일상 대화 + 실제 대화 말풍선' : '말풍선을 끄고 지도만 봅니다';
     renderBubbles();
   }
 
@@ -1048,13 +1136,14 @@
     if (bubbleTimer) clearInterval(bubbleTimer);
     bubbleTimer = setInterval(function () {
       if (!open) return;
-      bubbleIdx = (bubbleIdx + 1) % ALL_MEMBERS.length;
+      bubbleIdx = (bubbleIdx + 3) % ALL_MEMBERS.length;
       renderBubbles();
     }, 6500);
   }
 
   function closePanel() {
     closeOverlay();
+    litReset();
     if (back && back.parentNode) back.parentNode.removeChild(back);
     open = false;
     document.documentElement.style.overflow = '';
@@ -1144,7 +1233,7 @@
     injectStyle();
     buildFab();
     try {
-      var m = localStorage.getItem('erp2_om_mode');
+      var m = localStorage.getItem('erp2_om_mode2');
       if (m === 'work' || m === 'chat') mode = m;
     } catch (e) { }
 
