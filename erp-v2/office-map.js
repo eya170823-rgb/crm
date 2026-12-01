@@ -21,7 +21,7 @@
 
   var R = '/crm/erp-v2';
   var BASE = R + '/';
-  var VER = '20261201w';
+  var VER = '20261201x';
   var HOME = R + '/';
   var BLOG_URL = 'https://blog.naver.com/eya81';
 
@@ -438,12 +438,12 @@
     '.om-zoom button span{display:block;transform:translateY(-.5px)}',
 
     /* 부서 칩 */
-    '.om-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:10px auto 0;max-width:600px}',
-    '.om-chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border:1px solid #e6ddcf;border-radius:12px;background:#fffdfa;',
-    'color:#5b5349;font-size:10.5px;font-weight:600;font-family:inherit;cursor:pointer;letter-spacing:-.2px}',
+    '.om-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:10px auto 0;max-width:600px}',
+    '.om-chip{display:inline-flex;align-items:center;gap:4px;height:23px;padding:0 7px;border:1px solid #e6ddcf;border-radius:12px;background:#fffdfa;',
+    'color:#5b5349;font-size:10px;font-weight:600;font-family:inherit;cursor:pointer;letter-spacing:-.3px;white-space:nowrap}',
     '.om-chip:hover,.om-chip:focus-visible{background:#f7f1e7;border-color:#d9cbb6;outline:none}',
     '.om-chip i{width:6px;height:6px;border-radius:50%;flex:0 0 auto}',
-    '.om-chip em{font-style:normal;color:#a89c89;font-weight:600;font-size:9.5px}',
+    '.om-chip em{font-style:normal;color:#a89c89;font-weight:600;font-size:9px}',
 
     /* 말풍선 */
     '.om-bubble{position:absolute;z-index:5;max-width:136px;padding:4px 7px;border-radius:8px;background:rgba(255,253,249,.97);color:#453d33;word-break:keep-all;',
