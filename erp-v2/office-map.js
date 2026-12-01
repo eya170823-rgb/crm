@@ -1,12 +1,16 @@
 /* ------------------------------------------------------------------
- * office-map.js — 「오피스 맵」 (2026-12-01 대표 지시 · 4차 수정)
- *   · 7개 부서 · AI 직원 17명. 배경은 사람이 없는 빈 2.5D 오피스(책상·대표실·
- *     회의실)이고, 직원 아바타가 각 부서 책상 자리에 앉아 있는 모양으로 놓인다.
- *   · 그림 위: 부서 푯말 + 직원 아바타·이름표. 머리말에 「총 17명 근무 중」.
- *   · 직원을 누르면 → 맡은 역할 / 한 일 / 할 일 / 바로가기.
- *   · 그림 아래: 계층형 「부서별 업무 분장표」(대표님 → 경영기획실 → 6개 부서 → 팀장 → 담당).
- *   · 말풍선은 「수다모드」에서만, 그림 아래 빈 자리에만 (캐릭터를 가리지 않음).
- *   · ERP V2 내비게이션 「홈」 옆에 「오피스 맵」 항목.
+ * office-map.js — 「오피스 맵」 (2026-12-01 대표 지시 · 5차: 캐릭터 착석 일러스트)
+ *   · 배경 그림 자체에 2.5D 파스텔 마스코트 17명이 의자에 앉아 있다.
+ *     (대표실 노란 캐릭터 = 들깨 / 상단 긴 책상 3 / 회의 테이블 4 /
+ *      오른쪽 책상 2 / 카페 코너 3 / 아래 책상 2 + 2)
+ *   · 그림 위에는 평면 원형 아바타를 덮지 않고, 앉아 있는 캐릭터 자리 위에
+ *     투명 클릭 영역만 얹는다. 마우스를 올리면 이름표 + 테두리 하이라이트,
+ *     누르면 → 맡은 역할 / 한 일 / 할 일 / 바로가기 카드.
+ *   · 우측 상단 ＋ / − / ↺ (확대·축소·초기화) + 끌어서 이동(pan) + 휠·핀치 확대.
+ *   · 그림 아래 부서 칩(7개) — 올리면 그 부서 캐릭터가 빛나고, 누르면 부서 카드.
+ *   · 말풍선은 「수다모드」에서만 캐릭터 머리 위에.
+ *   · 그림 아래: 계층형 「부서별 업무 분장표」.
+ *   · ERP V2 내비게이션 「홈」 옆에 「오피스 맵」 항목. 휴대폰(700px 미만)은 숨김.
  *   · 앱(빌드 산출물)은 건드리지 않고 화면에 덧붙이기만 한다.
  *   · 개인정보: 대표님 개인메모 원문·임대인 전화번호는 넣지 않는다(「내 메모」 링크만).
  * ------------------------------------------------------------------ */
@@ -17,17 +21,16 @@
 
   var R = '/crm/erp-v2';
   var BASE = R + '/';
-  var VER = '20261201s';
+  var VER = '20261201t';
   var HOME = R + '/';
   var BLOG_URL = 'https://blog.naver.com/eya81';
 
   /* ---------- 부서 · 직원 (7개 부서 · 17명) ----------
-   * zone: 그림 위 부서 자리(%) — 그 부서 책상 자리
+   * at: 그림 속에 실제로 앉아 있는 캐릭터의 몸통 중심 (%) — 클릭 영역 위치
    */
   var DEPTS = [
     {
-      id: 'mgmt', name: '경영기획실', sign: '대표실', tint: '#b08d62',
-      zone: { x: 24, y: 37 }, layout: 'one',
+      id: 'mgmt', name: '경영기획실', sign: '대표실', tint: '#c9a227',
       desc: '대표님 바로 옆에서 사무실 전체 운영과 전략을 챙깁니다.',
       today: function (L) {
         var a = [];
@@ -38,6 +41,7 @@
       },
       members: [{
         name: '들깨', lead: true, role: '비서실장 · 아침 브리핑 · 오늘 할 일 · 개인 메모', when: '매일 아침',
+        at: { x: 23.5, y: 27.9 },
         done: ['오늘 아침 브리핑 정리', '개인 메모 · 오늘 할 일 갱신'],
         todo: ['내일 아침 브리핑 준비', '새 예약·일정 메모에 반영'],
         chat: '오늘 할 일, 미리 정리해 두었습니다.',
@@ -50,8 +54,7 @@
       ]
     },
     {
-      id: 'sales', name: '부동산영업팀', sign: '부동산영업팀', tint: '#a98a7a',
-      zone: { x: 52, y: 34 }, layout: 'row',
+      id: 'sales', name: '부동산영업팀', sign: '부동산영업팀', tint: '#b08a74',
       desc: '새 매물 확보와 임장·공실 확인, 계약까지 이어 갑니다.',
       today: function (L) {
         var a = [];
@@ -64,6 +67,7 @@
       members: [
         {
           name: '콩이', lead: true, role: '팀장 · 임장·공실 담당', when: '매일',
+          at: { x: 34.8, y: 76.6 },
           done: function (L) { return L.home && L.home.field ? ['오늘 임장예정 ' + L.home.field + '건 정리'] : ['임장 일정 정리']; },
           todo: ['오늘 임장 동선 확인', '공실 확인 목록 갱신'],
           chat: '오늘 임장 일정 정리해 두었어요.',
@@ -71,6 +75,7 @@
         },
         {
           name: '찹쌀', role: '신규확보·계약 담당', when: '수시',
+          at: { x: 48.2, y: 78.2 },
           done: ['신규 매물 접수 확인'],
           todo: ['계약 서류 준비', '잔금 일정 확인'],
           chat: '새 매물 들어오면 바로 알려 드릴게요.',
@@ -85,7 +90,6 @@
     },
     {
       id: 'listing', name: '매물관리팀', sign: '매물관리팀', tint: '#8fa3ad',
-      zone: { x: 33, y: 73 }, layout: 'row',
       desc: '매물·건물·임대인 정보를 늘 최신으로 유지합니다.',
       today: function (L) {
         var a = [];
@@ -98,6 +102,7 @@
       members: [
         {
           name: '보리', lead: true, role: '팀장 · 매물관리 담당', when: '매일',
+          at: { x: 49.6, y: 21.8 },
           done: function (L) { return L.home && L.home.ing ? ['진행 중 매물 ' + L.home.ing + '건 상태 정리'] : ['매물 목록 정리']; },
           todo: ['거래완료 처리', '신규 접수 반영'],
           chat: '이 매물 사진 잘 나왔네요.',
@@ -105,6 +110,7 @@
         },
         {
           name: '두부', role: '건물·단지 담당', when: '주 1회',
+          at: { x: 61.3, y: 22.2 },
           done: ['건축물대장 · 관리실 정보 확인'],
           todo: ['단지 정보 주 1회 갱신'],
           chat: '점심은 뭐 드실래요?',
@@ -112,6 +118,7 @@
         },
         {
           name: '호두', role: '임대인관리 담당', when: '매일',
+          at: { x: 72.3, y: 22.3 },
           done: ['임대인 명부 · 화이트리스트 점검'],
           todo: ['연락처 오류 정리'],
           chat: '임대인 연락처는 제가 챙깁니다.',
@@ -126,7 +133,6 @@
     },
     {
       id: 'cs', name: '고객관리팀', sign: '고객관리팀', tint: '#c39a8e',
-      zone: { x: 80, y: 52 }, layout: 'row',
       desc: '고객 상담과 계약·잔금 일정을 챙깁니다.',
       today: function () {
         return ['통화 요약으로 오늘 통화 기록 확인', '계약·잔금 일정은 매물 진행상태에서 확인'];
@@ -134,6 +140,7 @@
       members: [
         {
           name: '모찌', lead: true, role: '팀장 · 고객상담 담당', when: '수시',
+          at: { x: 83.0, y: 35.4 },
           done: ['오늘 문의 응대 정리'],
           todo: ['통화 요약 확인', '미답변 문의 회신'],
           chat: '문의 주시면 바로 확인하겠습니다.',
@@ -141,6 +148,7 @@
         },
         {
           name: '단추', role: '계약·잔금 담당', when: '매일',
+          at: { x: 85.6, y: 49.2 },
           done: ['잔금 일정 알림 설정'],
           todo: ['계약 일정 확인', '잔금 안내 문자 발송'],
           chat: '잔금일 알림은 저에게 맡겨 주세요.',
@@ -155,7 +163,6 @@
     },
     {
       id: 'marketing', name: '마케팅팀', sign: '마케팅팀', tint: '#9aa77f',
-      zone: { x: 46, y: 50 }, layout: 'grid',
       desc: '당근·직방 광고와 블로그·홈페이지 홍보를 맡습니다.',
       today: function (L) {
         var a = [];
@@ -169,6 +176,7 @@
       members: [
         {
           name: '토리', lead: true, role: '팀장 · 당근광고 담당', when: '매일 11:00 · 17:00',
+          at: { x: 40.3, y: 43.4 },
           done: function (L) { return L.daangn && L.daangn.totalAds ? ['당근 광고 ' + L.daangn.totalAds + '건 유지 확인'] : ['광고 상태 확인']; },
           todo: ['11:00 광고 불 켜기', '17:00 광고 표 갱신'],
           chat: '당근에 새 매물 올려 두었어요.',
@@ -176,6 +184,7 @@
         },
         {
           name: '지지', role: '직방광고 담당', when: '매일',
+          at: { x: 52.6, y: 40.3 },
           done: ['직방 종료 매물 정리'],
           todo: ['무료 아파트 광고 확인'],
           chat: '직방에도 같이 올려 둘게요.',
@@ -183,6 +192,7 @@
         },
         {
           name: '루루', role: '블로그·원고 담당', when: '매일 08:30',
+          at: { x: 63.2, y: 47.6 },
           done: function (L) { return L.blog && L.blog.draft ? ['블로그 임시저장 ' + L.blog.draft + '편 확인'] : ['블로그 원고 확인']; },
           todo: ['08:30 원고 임시저장', '법제처 Q&A 확인'],
           chat: '블로그 글감 정리하고 있어요.',
@@ -190,6 +200,7 @@
         },
         {
           name: '하루', role: '홈페이지·SEO 담당', when: '주 1회',
+          at: { x: 45.2, y: 52.6 },
           done: ['홈페이지 · 검색 노출 점검'],
           todo: ['주 1회 SEO 점검'],
           chat: '검색에 잘 나오도록 손보고 있어요.',
@@ -204,7 +215,6 @@
     },
     {
       id: 'support', name: '경영지원팀', sign: '경영지원팀', tint: '#c2a97a',
-      zone: { x: 62, y: 73 }, layout: 'row',
       desc: '회계·정산·인사·행정. 수수료 정산과 직원 관리, 출근 기록.',
       today: function () {
         return ['이번 달 수수료 정산 입력은 「직원 관리 · 정산」에서', '회의록·양식은 게시판에 모여 있습니다'];
@@ -212,6 +222,7 @@
       members: [
         {
           name: '팡이', lead: true, role: '팀장 · 회계·정산 담당', when: '매월',
+          at: { x: 72.6, y: 75.6 },
           done: ['이번 달 정산 자료 준비'],
           todo: ['수수료 정산 입력', '급여 자료 확인'],
           chat: '이번 달 정산 준비하고 있어요.',
@@ -219,6 +230,7 @@
         },
         {
           name: '나비', role: '인사·행정·결재 담당', when: '매일',
+          at: { x: 89.6, y: 70.4 },
           done: ['출근 기록 정리'],
           todo: ['직원 관리 · 결재 확인'],
           chat: '오늘 출근 기록 확인하셨나요?',
@@ -233,8 +245,7 @@
     },
     {
       id: 'it', name: 'IT혁신팀', sign: 'IT혁신팀', tint: '#9d93b5',
-      zone: { x: 14, y: 58 }, layout: 'grid',
-      desc: 'ERP 운영과 데이터 수집·자동화·보안을 맡습니다.',
+      desc: 'ERP 운영과 데이터 수집·자동화·보안을 맡습니다. (카페 코너가 작업 자리)',
       today: function (L) {
         var a = ['ERP V2 · 오피스 맵 화면 정상 동작'];
         if (L.daangn && L.daangn.updatedAt) a.push('당근 수집 자료 ' + L.daangn.updatedAt + ' 갱신');
@@ -244,6 +255,7 @@
       members: [
         {
           name: '코코', lead: true, role: '팀장 · 당근수집 담당', when: '매일 08:00',
+          at: { x: 24.6, y: 67.2 },
           done: ['ERP V2 화면 정상 동작 확인'],
           todo: ['08:00 당근 신규 매물 수집', '수집 엑셀 갱신'],
           chat: '새 버전 정상 적용되었습니다.',
@@ -251,6 +263,7 @@
         },
         {
           name: '뭉치', role: '밴드사진 담당', when: '매일 04:05',
+          at: { x: 16.9, y: 70.2 },
           done: ['밴드 매물 사진 백업 확인'],
           todo: ['04:05 사진 백업'],
           chat: '사진 정리하느라 바쁩니다.',
@@ -258,6 +271,7 @@
         },
         {
           name: '모모', role: '보안·백업 담당', when: '매일',
+          at: { x: 7.6, y: 68.0 },
           done: ['제외번호 · CRM 백업 점검'],
           todo: ['야간 CRM 백업 확인'],
           chat: '밤사이 백업 정상 완료되었습니다.',
@@ -277,16 +291,10 @@
     d.members.forEach(function (m) { m.dept = d.id; ALL_MEMBERS.push(m); });
   });
 
-  var BUBBLE_SLOTS = [
-    { x: 26, y: 90, tx: '-50%' },
-    { x: 74, y: 90, tx: '-50%' }
-  ];
-
   var live = { home: null, blog: null, daangn: null };
   var mode = 'work';
   var open = false;
   var overlay = null;
-  var zoom = 1;
   var bubbleIdx = 0;
   var bubbleTimer = null;
 
@@ -310,7 +318,7 @@
   function initial(name) { return String(name || '').slice(0, 1); }
   function arr(v) { return typeof v === 'function' ? v(live) : (v || []); }
 
-  /* ---------- 귀여운 마스코트 SVG (직원마다 모양·색이 다르다) ---------- */
+  /* ---------- 귀여운 마스코트 SVG (카드·분장표의 작은 얼굴) ---------- */
   var MASCOT_NAMES = {};
   function mascotVariant(m) {
     if (!MASCOT_NAMES[m.name]) {
@@ -401,41 +409,54 @@
 
     '.om-body{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(18px + env(safe-area-inset-bottom,0px))}',
 
-    '.om-mapcard{position:relative;border-radius:12px;overflow:hidden;background:#2b1e33;box-shadow:0 2px 10px rgba(70,55,40,.14);margin:0 auto;max-width:600px}',
-    '.om-map{width:100%;aspect-ratio:1/1;overflow:auto;overscroll-behavior:contain}',
-    '.om-inner{position:relative;width:100%;line-height:0}',
-    '.om-inner img{width:100%;height:auto;display:block;user-select:none;-webkit-user-drag:none}',
-    '.om-zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:5px;z-index:6}',
-    '.om-zoom button{width:26px;height:26px;border:0;border-radius:6px;background:rgba(255,255,255,.86);color:#5b5045;font-size:13px;line-height:1;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.18)}',
+    /* 지도 */
+    '.om-mapcard{position:relative;border-radius:14px;overflow:hidden;background:#2b1e33;box-shadow:0 3px 14px rgba(70,55,40,.18);margin:0 auto;max-width:600px}',
+    '.om-map{position:relative;width:100%;aspect-ratio:1/1;overflow:hidden;touch-action:none;cursor:grab;background:#2b1e33}',
+    '.om-map.om-drag{cursor:grabbing}',
+    '.om-stage{position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:0 0;will-change:transform;line-height:0}',
+    '.om-stage picture{position:absolute;inset:0;display:block;width:100%;height:100%}',
+    '.om-stage img{width:100%;height:100%;display:block;object-fit:cover;user-select:none;-webkit-user-drag:none;pointer-events:none}',
 
-    '.om-cluster{position:absolute;transform:translate(-50%,-50%);transform-origin:50% 50%;display:flex;flex-direction:column;align-items:center;gap:3px;z-index:5}',
-    '@media (max-width:759px){.om-cluster{transform:translate(-50%,-50%) scale(.8)}}',
-    '.om-sign{display:inline-flex;align-items:center;gap:4px;height:18px;padding:0 7px 0 6px;border-radius:4px;border:1px solid #fffdf9;background:#fdfaf4;color:#4e453b;',
-    'font-size:9px;font-weight:600;letter-spacing:-.2px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.22);cursor:pointer;position:relative;font-family:inherit;line-height:1}',
-    '.om-sign:before{content:"";position:absolute;left:50%;bottom:-4px;width:1px;height:4px;background:#c3b7a5}',
-    '.om-sign i{width:4px;height:4px;border-radius:50%;flex:0 0 auto}',
-    '@media (min-width:760px){.om-sign{height:20px;font-size:10px;padding:0 9px 0 7px}}',
-    '.om-seats{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:120px}',
-    '.om-cluster[data-layout="one"] .om-seats{max-width:40px}',
-    '.om-cluster[data-layout="row"] .om-seats{max-width:118px}',
-    '.om-cluster[data-layout="grid"] .om-seats{max-width:64px}',
-    '@media (min-width:760px){.om-seats{gap:5px}.om-cluster[data-layout="row"] .om-seats{max-width:150px}.om-cluster[data-layout="grid"] .om-seats{max-width:80px}}',
-    '.om-seat{display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;padding:0;cursor:pointer;font-family:inherit}',
-    '.om-seatav{display:block;width:22px;height:22px;line-height:0;animation:om-idle 3.6s ease-in-out infinite;transform-origin:50% 90%}',
-    '.om-seatav svg{width:100%;height:100%;display:block;overflow:visible}',
-    '@keyframes om-idle{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-2px) rotate(-3deg)}75%{transform:translateY(-1px) rotate(3deg)}}',
-    '@media (prefers-reduced-motion:reduce){.om-seatav{animation:none}}',
-    '@media (min-width:760px){.om-seatav{width:27px;height:27px}}',
-    '.om-seatnm{font-size:7px;font-weight:600;color:#4a4238;background:rgba(255,253,249,.9);border-radius:3px;padding:0 2px;line-height:1.3;white-space:nowrap}',
-    '@media (min-width:760px){.om-seatnm{font-size:8.5px;padding:0 3px}}',
-    '.om-seat.is-lead .om-seatnm{background:#fff6e3}',
+    '.om-hot{position:absolute;transform:translate(-50%,-50%);width:8.8%;height:13.4%;padding:0;border:0;background:none;cursor:pointer;',
+    'font-family:inherit;border-radius:50%;-webkit-tap-highlight-color:transparent}',
+    '.om-hot:focus{outline:none}',
+    '.om-hot .om-ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid transparent;transition:border-color .16s,background .16s,box-shadow .16s}',
+    '.om-hot:hover .om-ring,.om-hot:focus-visible .om-ring,.om-hot.om-lit .om-ring{',
+    'border-color:rgba(255,255,255,.9);background:rgba(255,255,255,.10);box-shadow:0 0 0 3px rgba(255,255,255,.14),0 0 14px rgba(255,236,190,.45)}',
+    '.om-hot .om-tag{position:absolute;left:50%;top:100%;transform:translate(-50%,1px);display:none;padding:1px 6px;border-radius:6px;',
+    'background:rgba(40,31,44,.88);color:#fffdf7;font-size:9px;font-weight:700;line-height:1.5;letter-spacing:-.2px;white-space:nowrap;',
+    'box-shadow:0 2px 6px rgba(0,0,0,.25)}',
+    '.om-hot:hover .om-tag,.om-hot:focus-visible .om-tag,.om-hot.om-lit .om-tag{display:block}',
+    '.om-hot .om-tag b{color:#ffe6a8;font-weight:700}',
+    '@media (prefers-reduced-motion:no-preference){.om-hot .om-ring{animation:none}}',
 
-    '.om-bubble{position:absolute;z-index:4;max-width:170px;padding:6px 9px;border-radius:8px;background:rgba(255,253,249,.96);color:#453d33;font-size:10px;line-height:1.35;',
-    'letter-spacing:-.2px;box-shadow:0 3px 10px rgba(0,0,0,.2);pointer-events:none;animation:om-bob 3.8s ease-in-out infinite}',
-    '.om-bubble .om-bubble-t{display:block;font-size:9px;font-weight:700;color:#8d7a5f;margin-bottom:1px}',
+    /* 확대 버튼 */
+    '.om-zoom{position:absolute;right:9px;top:9px;display:flex;flex-direction:column;gap:6px;z-index:6}',
+    '.om-zoom button{width:27px;height:27px;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#4a4238;font-size:14px;line-height:1;',
+    'cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;padding:0}',
+    '.om-zoom button:active{background:#fff}',
+    '.om-zoom button span{display:block;transform:translateY(-.5px)}',
+
+    /* 부서 칩 */
+    '.om-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:10px auto 0;max-width:600px}',
+    '.om-chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border:1px solid #e6ddcf;border-radius:12px;background:#fffdfa;',
+    'color:#5b5349;font-size:10.5px;font-weight:600;font-family:inherit;cursor:pointer;letter-spacing:-.2px}',
+    '.om-chip:hover,.om-chip:focus-visible{background:#f7f1e7;border-color:#d9cbb6;outline:none}',
+    '.om-chip i{width:6px;height:6px;border-radius:50%;flex:0 0 auto}',
+    '.om-chip em{font-style:normal;color:#a89c89;font-weight:600;font-size:9.5px}',
+
+    /* 말풍선 */
+    '.om-bubble{position:absolute;z-index:5;max-width:150px;padding:5px 8px;border-radius:9px;background:rgba(255,253,249,.97);color:#453d33;',
+    'font-size:9.5px;line-height:1.35;letter-spacing:-.2px;box-shadow:0 3px 10px rgba(0,0,0,.26);pointer-events:none;',
+    'transform:translate(var(--tx,-50%),-100%);animation:om-bob 3.8s ease-in-out infinite;text-align:center}',
+    '.om-bubble:after{content:"";position:absolute;left:50%;bottom:-4px;margin-left:-4px;width:0;height:0;border-left:4px solid transparent;',
+    'border-right:4px solid transparent;border-top:4px solid rgba(255,253,249,.97)}',
+    '.om-bubble .om-bubble-t{display:block;font-size:8.5px;font-weight:700;color:#8d7a5f;margin-bottom:1px}',
     '@keyframes om-bob{0%,100%{transform:translate(var(--tx,-50%),-100%)}50%{transform:translate(var(--tx,-50%),calc(-100% - 3px))}}',
-    '@media (min-width:760px){.om-bubble{max-width:210px;font-size:11.5px;padding:7px 10px}.om-bubble .om-bubble-t{font-size:10px}}',
+    '@media (prefers-reduced-motion:reduce){.om-bubble{animation:none}}',
+    '@media (min-width:760px){.om-bubble{max-width:185px;font-size:10.5px;padding:6px 9px}.om-bubble .om-bubble-t{font-size:9.5px}}',
 
+    /* 모드 */
     '.om-moderow{display:flex;flex-direction:column;align-items:center;gap:5px;margin:12px 0 10px}',
     '.om-mode{display:inline-flex;align-items:center;gap:9px;height:30px;padding:0 8px 0 13px;border:1px solid #e2d9cb;border-radius:15px;cursor:pointer;background:#fbf7f1;',
     'color:#5b5045;font-size:11.5px;font-weight:600;font-family:inherit}',
@@ -444,7 +465,7 @@
     '.om-mode .om-knob:after{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.15);transition:left .15s}',
     '.om-mode[data-on="1"] .om-knob{background:#bfae93}',
     '.om-mode[data-on="1"] .om-knob:after{left:13px}',
-    '.om-modehint{font-size:10.5px;color:#9a9083}',
+    '.om-modehint{font-size:10.5px;color:#9a9083;text-align:center}',
 
     /* 업무 분장표 (계층) */
     '.om-orghead{display:flex;align-items:baseline;gap:8px;margin:16px 2px 8px}',
@@ -479,7 +500,7 @@
     'box-shadow:0 -6px 24px rgba(60,45,30,.22)}',
     '@media (min-width:760px){.om-card{border-radius:12px}}',
     '.om-cardhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}',
-    '.om-cardico{width:34px;height:34px;flex:0 0 auto;line-height:0}',
+    '.om-cardico{width:34px;height:34px;flex:0 0 auto;line-height:0;border-radius:50%}',
     '.om-cardico svg{width:100%;height:100%;display:block}',
     '.om-cardname{font-size:15px;font-weight:700;letter-spacing:-.3px;color:#3a352f}',
     '.om-cardmeta{font-size:11px;color:#8d8478;margin-top:2px}',
@@ -511,48 +532,193 @@
     document.head.appendChild(s);
   }
 
-  var fab, back, sheet, mapBox, innerMap, orgBox, modeBtn, modeHint, body, bubbleLayer;
+  var fab, back, sheet, mapBox, stage, orgBox, modeBtn, modeHint, body, bubbleLayer, legend;
 
-  function buildFab() {
-    if (fab) return;
-    fab = el('button', 'om-fab om-hide', '오피스 맵');
-    fab.type = 'button';
-    fab.title = '브리즈 2.5D 오피스 맵';
-    fab.addEventListener('click', function () { openPanel(); });
-    document.body.appendChild(fab);
+  /* ---------- 확대·이동 ---------- */
+  var view = { s: 1, tx: 0, ty: 0 };
+  var MAXS = 3;
+
+  function applyView() {
+    if (!stage) return;
+    stage.style.transform = 'translate3d(' + view.tx.toFixed(2) + 'px,' + view.ty.toFixed(2) + 'px,0) scale(' + view.s.toFixed(4) + ')';
+  }
+  function clampView() {
+    if (!mapBox) return;
+    var w = mapBox.clientWidth, h = mapBox.clientHeight;
+    if (view.s <= 1.001) { view.s = 1; view.tx = 0; view.ty = 0; return; }
+    var minX = w - w * view.s, minY = h - h * view.s;
+    view.tx = Math.min(0, Math.max(minX, view.tx));
+    view.ty = Math.min(0, Math.max(minY, view.ty));
+  }
+  function zoomAt(factor, px, py) {
+    var s2 = Math.min(MAXS, Math.max(1, view.s * factor));
+    if (Math.abs(s2 - view.s) < 0.001) return;
+    var k = s2 / view.s;
+    view.tx = px - (px - view.tx) * k;
+    view.ty = py - (py - view.ty) * k;
+    view.s = s2;
+    clampView();
+    applyView();
+  }
+  function setZoom(dir) {
+    if (!mapBox) return;
+    if (dir === 0) {
+      view.s = 1; view.tx = 0; view.ty = 0;
+      if (stage) stage.style.transition = 'transform .22s ease';
+      applyView();
+      setTimeout(function () { if (stage) stage.style.transition = ''; }, 240);
+      return;
+    }
+    zoomAt(dir > 0 ? 1.38 : 1 / 1.38, mapBox.clientWidth / 2, mapBox.clientHeight / 2);
   }
 
-  function makeCluster(d) {
-    var wrap = el('div', 'om-cluster');
-    wrap.style.left = d.zone.x + '%';
-    wrap.style.top = d.zone.y + '%';
-    wrap.setAttribute('data-layout', d.layout || 'row');
+  var suppressUntil = 0;
 
-    var sign = el('button', 'om-sign');
-    sign.type = 'button';
-    sign.title = d.name + ' · 담당 ' + d.members.length + '명';
-    var dot = el('i');
-    dot.style.background = d.tint;
-    sign.appendChild(dot);
-    sign.appendChild(el('span', null, d.sign || d.name));
-    sign.addEventListener('click', function (ev) { ev.stopPropagation(); openDept(d.id); });
-    wrap.appendChild(sign);
+  function bindPan() {
+    if (!mapBox || mapBox.__omPan) return;
+    mapBox.__omPan = true;
+    var ptrs = {}, drag = null, pinch = null;
 
-    var seats = el('div', 'om-seats');
-    d.members.forEach(function (m, mi) {
-      var b = el('button', 'om-seat' + (m.lead ? ' is-lead' : ''));
-      b.type = 'button';
-      b.title = m.name + ' · ' + m.role;
-      var av = el('span', 'om-seatav');
-      av.innerHTML = mascotSVG(m, d.tint);
-      av.style.animationDelay = (mi * 0.35 + (d.zone.x % 7) * 0.12).toFixed(2) + 's';
-      b.appendChild(av);
-      b.appendChild(el('span', 'om-seatnm', m.name));
-      b.addEventListener('click', function (ev) { ev.stopPropagation(); openMember(d.id, m.name); });
-      seats.appendChild(b);
+    function dist() {
+      var keys = Object.keys(ptrs);
+      if (keys.length < 2) return 0;
+      var a = ptrs[keys[0]], b = ptrs[keys[1]];
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    }
+    function mid() {
+      var keys = Object.keys(ptrs);
+      var a = ptrs[keys[0]], b = ptrs[keys[1]];
+      var r = mapBox.getBoundingClientRect();
+      return { x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top };
+    }
+
+    mapBox.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+      try { mapBox.setPointerCapture(e.pointerId); } catch (err) { }
+      var n = Object.keys(ptrs).length;
+      if (n === 1) {
+        drag = { x: e.clientX, y: e.clientY, tx: view.tx, ty: view.ty, moved: false };
+        pinch = null;
+      } else if (n === 2) {
+        drag = null;
+        pinch = { d: dist(), s: view.s, m: mid() };
+      }
     });
-    wrap.appendChild(seats);
-    return wrap;
+
+    mapBox.addEventListener('pointermove', function (e) {
+      if (!ptrs[e.pointerId]) return;
+      ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var n = Object.keys(ptrs).length;
+      if (n >= 2 && pinch) {
+        var d = dist();
+        if (pinch.d > 10 && d > 10) {
+          var target = Math.min(MAXS, Math.max(1, pinch.s * (d / pinch.d)));
+          if (Math.abs(target - view.s) > 0.002) {
+            var k = target / view.s;
+            view.tx = pinch.m.x - (pinch.m.x - view.tx) * k;
+            view.ty = pinch.m.y - (pinch.m.y - view.ty) * k;
+            view.s = target;
+            clampView(); applyView();
+          }
+        }
+        suppressUntil = Date.now() + 400;
+        return;
+      }
+      if (!drag) return;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 5) return;
+      drag.moved = true;
+      mapBox.classList.add('om-drag');
+      if (view.s > 1.001) {
+        view.tx = drag.tx + dx;
+        view.ty = drag.ty + dy;
+        clampView(); applyView();
+      }
+      suppressUntil = Date.now() + 320;
+      e.preventDefault();
+    });
+
+    function up(e) {
+      if (!ptrs[e.pointerId]) return;
+      delete ptrs[e.pointerId];
+      try { mapBox.releasePointerCapture(e.pointerId); } catch (err) { }
+      if (drag && drag.moved) suppressUntil = Date.now() + 320;
+      if (!Object.keys(ptrs).length) { drag = null; pinch = null; mapBox.classList.remove('om-drag'); }
+      else if (Object.keys(ptrs).length === 1) {
+        pinch = null;
+        var k = Object.keys(ptrs)[0];
+        drag = { x: ptrs[k].x, y: ptrs[k].y, tx: view.tx, ty: view.ty, moved: true };
+      }
+    }
+    mapBox.addEventListener('pointerup', up);
+    mapBox.addEventListener('pointercancel', up);
+
+    mapBox.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      var r = mapBox.getBoundingClientRect();
+      zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
+
+    mapBox.addEventListener('dblclick', function (e) {
+      var r = mapBox.getBoundingClientRect();
+      zoomAt(view.s > 1.9 ? 0.0001 : 1.6, e.clientX - r.left, e.clientY - r.top);
+    });
+  }
+
+  /* ---------- 지도 ---------- */
+  function makeHot(d, m) {
+    var b = el('button', 'om-hot');
+    b.type = 'button';
+    b.setAttribute('data-dept', d.id);
+    b.title = m.name + ' · ' + m.role;
+    b.setAttribute('aria-label', m.name + ' · ' + m.role + ' — 직원 카드 열기');
+    b.style.left = m.at.x + '%';
+    b.style.top = m.at.y + '%';
+    b.style.zIndex = m.lead ? 4 : 3;
+    b.appendChild(el('span', 'om-ring'));
+    var tag = el('span', 'om-tag');
+    tag.appendChild(document.createTextNode(m.name));
+    b.appendChild(tag);
+    b.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      if (Date.now() < suppressUntil) return;
+      openMember(d.id, m.name);
+    });
+    return b;
+  }
+
+  function buildLegend() {
+    legend = el('div', 'om-legend');
+    DEPTS.forEach(function (d) {
+      var c = el('button', 'om-chip');
+      c.type = 'button';
+      c.title = d.name + ' · 담당 ' + d.members.length + '명 (누르면 부서 카드)';
+      var dot = el('i');
+      dot.style.background = d.tint;
+      c.appendChild(dot);
+      c.appendChild(el('span', null, d.sign || d.name));
+      c.appendChild(el('em', null, String(d.members.length)));
+      function on() { lightDept(d.id, true); }
+      function off() { lightDept(d.id, false); }
+      c.addEventListener('mouseenter', on);
+      c.addEventListener('mouseleave', off);
+      c.addEventListener('focus', on);
+      c.addEventListener('blur', off);
+      c.addEventListener('click', function () { openDept(d.id); });
+      legend.appendChild(c);
+    });
+  }
+
+  function lightDept(id, on) {
+    if (!stage) return;
+    var list = stage.querySelectorAll('.om-hot');
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].getAttribute('data-dept') === id) {
+        if (on) list[i].classList.add('om-lit');
+        else list[i].classList.remove('om-lit');
+      }
+    }
   }
 
   function buildSheet() {
@@ -584,34 +750,46 @@
 
     var card = el('div', 'om-mapcard');
     mapBox = el('div', 'om-map');
-    innerMap = el('div', 'om-inner');
+    stage = el('div', 'om-stage');
     var pic = document.createElement('picture');
     var src = document.createElement('source');
     src.type = 'image/webp';
     src.srcset = BASE + 'office-map-bg.webp?v=' + VER;
     var img = document.createElement('img');
     img.src = BASE + 'office-map-bg.jpg?v=' + VER;
-    img.alt = '브리즈부동산 2.5D 오피스';
+    img.alt = '브리즈부동산 2.5D 오피스 — 17명이 앉아 일하고 있습니다';
     img.decoding = 'async';
+    img.draggable = false;
     pic.appendChild(src);
     pic.appendChild(img);
-    innerMap.appendChild(pic);
+    stage.appendChild(pic);
+
     bubbleLayer = el('div', 'om-bubbles');
-    innerMap.appendChild(bubbleLayer);
-    DEPTS.forEach(function (d) { innerMap.appendChild(makeCluster(d)); });
-    mapBox.appendChild(innerMap);
+    bubbleLayer.style.cssText = 'position:absolute;inset:0;pointer-events:none';
+    stage.appendChild(bubbleLayer);
+
+    DEPTS.forEach(function (d) {
+      d.members.forEach(function (m) { stage.appendChild(makeHot(d, m)); });
+    });
+
+    mapBox.appendChild(stage);
     card.appendChild(mapBox);
 
     var zoomBox = el('div', 'om-zoom');
-    [['＋', 1], ['－', -1], ['⤢', 0]].forEach(function (z) {
-      var b = el('button', null, z[0]);
+    [['＋', 1, '확대'], ['－', -1, '축소'], ['↺', 0, '처음 크기로']].forEach(function (z) {
+      var b = el('button');
       b.type = 'button';
-      b.title = z[1] === 0 ? '처음 크기' : (z[1] > 0 ? '확대' : '축소');
+      b.title = z[2];
+      b.setAttribute('aria-label', z[2]);
+      b.appendChild(el('span', null, z[0]));
       b.addEventListener('click', function () { setZoom(z[1]); });
       zoomBox.appendChild(b);
     });
     card.appendChild(zoomBox);
     body.appendChild(card);
+
+    buildLegend();
+    body.appendChild(legend);
 
     var modrow = el('div', 'om-moderow');
     modeBtn = el('button', 'om-mode');
@@ -632,11 +810,14 @@
     body.appendChild(orgBox);
 
     var note = el('div', 'om-note');
-    note.textContent = '지도는 오른쪽 위 ＋ / − 로 확대할 수 있습니다. 개인 메모 원문과 임대인 연락처는 화면에 싣지 않습니다.';
+    note.textContent = '지도는 끌어서 옮기고 오른쪽 위 ＋ / − 로 확대할 수 있습니다. 캐릭터에 마우스를 올리면 이름이 보이고, 누르면 그 직원의 카드가 열립니다. 개인 메모 원문과 임대인 연락처는 화면에 싣지 않습니다.';
     body.appendChild(note);
 
     sheet.appendChild(body);
     back.appendChild(sheet);
+
+    bindPan();
+    applyView();
   }
 
   /* ---------- 업무 분장표 ---------- */
@@ -661,8 +842,7 @@
       var dot = el('i');
       dot.style.cssText = 'width:5px;height:5px;border-radius:50%;background:' + d.tint;
       t.appendChild(dot);
-      var tn = el('b', null, d.name);
-      t.appendChild(tn);
+      t.appendChild(el('b', null, d.name));
       t.appendChild(el('span', null, d.members.length + '명'));
       node.appendChild(t);
 
@@ -793,19 +973,35 @@
     if (!bubbleLayer) return;
     bubbleLayer.textContent = '';
     if (mode !== 'chat') return;
-    BUBBLE_SLOTS.forEach(function (slot, i) {
-      var m = ALL_MEMBERS[(bubbleIdx + i) % ALL_MEMBERS.length];
+    var picks = [];
+    for (var i = 0; i < 2; i++) picks.push(ALL_MEMBERS[(bubbleIdx + i * 7) % ALL_MEMBERS.length]);
+    picks.forEach(function (m) {
+      if (!m || !m.at) return;
       var d = deptById(m.dept);
-      if (!d || !m) return;
+      if (!d) return;
       var bub = el('div', 'om-bubble');
       bub.appendChild(el('span', 'om-bubble-t', m.name + ' · ' + d.name));
       bub.appendChild(document.createTextNode(m.chat));
-      bub.style.setProperty('--tx', slot.tx);
-      bub.style.left = slot.x + '%';
-      bub.style.top = slot.y + '%';
-      bub.style.transform = 'translate(' + slot.tx + ',-100%)';
+      var x = Math.min(92, Math.max(8, m.at.x + nudgeFor(m)));
+      bub.style.setProperty('--tx', '-50%');
+      bub.style.left = x + '%';
+      bub.style.top = Math.max(7, m.at.y - 8.4) + '%';
       bubbleLayer.appendChild(bub);
     });
+  }
+
+  /* 말풍선이 옆 캐릭터 얼굴을 덮지 않도록 살짝 비켜 놓는다 */
+  function nudgeFor(m) {
+    var best = null, bd = 99;
+    ALL_MEMBERS.forEach(function (o) {
+      if (o === m || !o.at) return;
+      if (Math.abs(o.at.y - m.at.y) > 13) return;
+      var dx = o.at.x - m.at.x;
+      if (Math.abs(dx) < bd) { bd = Math.abs(dx); best = dx; }
+    });
+    if (best === null || bd > 13) return 0;
+    var push = Math.min(6, (13 - bd) * 0.55);
+    return best > 0 ? -push : push;
   }
 
   function setMode(m) {
@@ -818,19 +1014,8 @@
     if (modeBtn.querySelector('.om-mode-lbl').textContent !== (chat ? '수다모드' : '업무모드')) {
       modeBtn.querySelector('.om-mode-lbl').textContent = chat ? '수다모드' : '업무모드';
     }
-    modeHint.textContent = chat ? '일상 대화 말풍선을 보여 줍니다' : '직원을 누르면 맡은 일·할 일이 열립니다';
+    modeHint.textContent = chat ? '캐릭터 머리 위로 일상 대화 말풍선이 뜹니다' : '캐릭터를 누르면 맡은 일·할 일이 열립니다';
     renderBubbles();
-  }
-
-  function setZoom(dir) {
-    if (!innerMap) return;
-    if (dir === 0) zoom = 1;
-    else zoom = Math.min(2.2, Math.max(1, Math.round((zoom + dir * 0.35) * 100) / 100));
-    innerMap.style.width = (zoom * 100) + '%';
-    if (mapBox) {
-      mapBox.scrollLeft = (mapBox.scrollWidth - mapBox.clientWidth) / 2;
-      mapBox.scrollTop = (mapBox.scrollHeight - mapBox.clientHeight) / 2;
-    }
   }
 
   /* ---------- 열기 / 닫기 ---------- */
@@ -844,6 +1029,8 @@
     setMode(mode);
     renderOrg();
     body.scrollTop = 0;
+    clampView();
+    applyView();
     if (bubbleTimer) clearInterval(bubbleTimer);
     bubbleTimer = setInterval(function () {
       if (!open) return;
@@ -864,6 +1051,10 @@
     if (e.key !== 'Escape') return;
     if (overlay) closeOverlay();
     else if (open) closePanel();
+  });
+
+  window.addEventListener('resize', function () {
+    if (open) { clampView(); applyView(); }
   });
 
   /* ---------- 내비게이션 「홈」 옆 ---------- */
@@ -926,6 +1117,15 @@
   }
 
   /* ---------- 부팅 ---------- */
+  function buildFab() {
+    if (fab) return;
+    fab = el('button', 'om-fab om-hide', '오피스 맵');
+    fab.type = 'button';
+    fab.title = '브리즈 2.5D 오피스 맵';
+    fab.addEventListener('click', function () { openPanel(); });
+    document.body.appendChild(fab);
+  }
+
   function boot() {
     injectStyle();
     buildFab();
