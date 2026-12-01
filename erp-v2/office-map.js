@@ -17,7 +17,7 @@
 
   var R = '/crm/erp-v2';
   var BASE = R + '/';
-  var VER = '20261201q';
+  var VER = '20261201r';
   var HOME = R + '/';
   var BLOG_URL = 'https://blog.naver.com/eya81';
 
@@ -126,7 +126,7 @@
     },
     {
       id: 'cs', name: '고객관리팀', sign: '고객관리팀', tint: '#c39a8e',
-      zone: { x: 75, y: 52 }, layout: 'row',
+      zone: { x: 80, y: 52 }, layout: 'row',
       desc: '고객 상담과 계약·잔금 일정을 챙깁니다.',
       today: function () {
         return ['통화 요약으로 오늘 통화 기록 확인', '계약·잔금 일정은 매물 진행상태에서 확인'];
@@ -310,6 +310,51 @@
   function initial(name) { return String(name || '').slice(0, 1); }
   function arr(v) { return typeof v === 'function' ? v(live) : (v || []); }
 
+  /* ---------- 귀여운 마스코트 SVG (직원마다 모양·색이 다르다) ---------- */
+  var MASCOT_NAMES = {};
+  function mascotVariant(m) {
+    if (!MASCOT_NAMES[m.name]) {
+      var n = 0;
+      ALL_MEMBERS.forEach(function (x) { if (x.name === m.name) n = ALL_MEMBERS.indexOf(x); });
+      MASCOT_NAMES[m.name] = n;
+    }
+    return MASCOT_NAMES[m.name];
+  }
+  function mascotSVG(m, tint) {
+    var v = m.name === '들깨' ? 4 : mascotVariant(m) % 5;
+    var fill = m.name === '들깨' ? '#f2c94c' : tint;
+    var dark = '#3d372f';
+    var head = '', extra = '', eyes = '', mouth = '';
+    if (v === 0) {          /* 곰 */
+      head = '<circle cx="20" cy="22" r="11" fill="' + fill + '"/>';
+      extra = '<circle cx="11" cy="13" r="4" fill="' + fill + '"/><circle cx="29" cy="13" r="4" fill="' + fill + '"/>';
+      eyes = '<circle cx="15.5" cy="21" r="1.7" fill="' + dark + '"/><circle cx="24.5" cy="21" r="1.7" fill="' + dark + '"/>';
+      mouth = '<path d="M17.5 25.5q2.5 2 5 0" stroke="' + dark + '" stroke-width="1.3" fill="none" stroke-linecap="round"/>';
+    } else if (v === 1) {   /* 토끼 */
+      head = '<circle cx="20" cy="24" r="10" fill="' + fill + '"/>';
+      extra = '<ellipse cx="14.5" cy="11" rx="2.8" ry="6" fill="' + fill + '"/><ellipse cx="25.5" cy="11" rx="2.8" ry="6" fill="' + fill + '"/>';
+      eyes = '<circle cx="16" cy="23" r="1.6" fill="' + dark + '"/><circle cx="24" cy="23" r="1.6" fill="' + dark + '"/>';
+      mouth = '<path d="M18 27q2 1.6 4 0" stroke="' + dark + '" stroke-width="1.2" fill="none" stroke-linecap="round"/>';
+    } else if (v === 2) {   /* 고양이 */
+      head = '<path d="M9 23a11 11 0 0 1 22 0v3a6 6 0 0 1-6 6H15a6 6 0 0 1-6-6z" fill="' + fill + '"/>';
+      extra = '<path d="M9.5 14.5l2.5-6 3.5 4.5z" fill="' + fill + '"/><path d="M30.5 14.5l-2.5-6-3.5 4.5z" fill="' + fill + '"/>';
+      eyes = '<circle cx="15.5" cy="23" r="1.7" fill="' + dark + '"/><circle cx="24.5" cy="23" r="1.7" fill="' + dark + '"/>';
+      mouth = '<path d="M17.5 27l2 1.2 2-1.2" stroke="' + dark + '" stroke-width="1.2" fill="none" stroke-linecap="round"/>';
+    } else if (v === 3) {   /* 동글 블롭 + 더듬이 */
+      head = '<rect x="9" y="13" width="22" height="18" rx="9" fill="' + fill + '"/>';
+      extra = '<circle cx="20" cy="10" r="2.6" fill="' + fill + '"/>';
+      eyes = '<circle cx="15.5" cy="21" r="1.6" fill="' + dark + '"/><circle cx="24.5" cy="21" r="1.6" fill="' + dark + '"/>';
+      mouth = '<path d="M17.5 25.5q2.5 2 5 0" stroke="' + dark + '" stroke-width="1.3" fill="none" stroke-linecap="round"/>';
+    } else {                /* 들깨: 노란 ㄷ 캐릭터 */
+      head = '<path d="M13 14h16v4.5H17.5v8H29V31H13z" fill="' + fill + '"/>';
+      extra = '';
+      eyes = '<circle cx="19" cy="21" r="1.5" fill="' + dark + '"/><circle cx="25" cy="21" r="1.5" fill="' + dark + '"/>';
+      mouth = '<path d="M20 25q2 1.4 4 0" stroke="' + dark + '" stroke-width="1.2" fill="none" stroke-linecap="round"/>';
+    }
+    return '<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">' + extra +
+      '<ellipse cx="20" cy="37" rx="9" ry="1.6" fill="rgba(0,0,0,.10)"/>' + head + eyes + mouth + '</svg>';
+  }
+
   function loadJson(name) {
     return fetch(BASE + name + '?v=' + VER, { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -349,6 +394,7 @@
     '.om-head{display:flex;align-items:center;gap:10px;padding:14px 16px 11px;border-bottom:1px solid #e9e2d8;background:#fdfbf8}',
     '.om-title{font-size:15px;font-weight:700;letter-spacing:-.3px;color:#3a352f}',
     '.om-sub{font-size:11.5px;color:#8d8478;margin-top:3px}',
+    '@media (max-width:420px){.om-head{padding:12px 12px 10px;gap:6px}.om-title{font-size:14px}.om-sub{display:none}.om-live{font-size:9.5px;padding:0 7px;height:20px}.om-x{width:26px;height:26px;font-size:12px}}',
     '.om-live{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:11px;background:#f0f4ee;color:#5c7052;font-size:10.5px;font-weight:600;margin-left:auto;white-space:nowrap}',
     '.om-live-dot{width:5px;height:5px;border-radius:50%;background:#7d9a6e}',
     '.om-x{width:30px;height:30px;border:0;border-radius:50%;background:#f1ece4;color:#6f665b;font-size:14px;cursor:pointer;flex:0 0 auto}',
@@ -375,12 +421,14 @@
     '.om-cluster[data-layout="grid"] .om-seats{max-width:64px}',
     '@media (min-width:760px){.om-seats{gap:5px}.om-cluster[data-layout="row"] .om-seats{max-width:150px}.om-cluster[data-layout="grid"] .om-seats{max-width:80px}}',
     '.om-seat{display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;padding:0;cursor:pointer;font-family:inherit}',
-    '.om-seatav{width:21px;height:21px;border-radius:50%;border:1px solid #fffdf9;box-shadow:0 1px 4px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;',
-    'font-size:10.5px;font-weight:700;color:#3d372f;line-height:1}',
-    '@media (min-width:760px){.om-seatav{width:26px;height:26px;font-size:12px}}',
+    '.om-seatav{display:block;width:22px;height:22px;line-height:0;animation:om-idle 3.6s ease-in-out infinite;transform-origin:50% 90%}',
+    '.om-seatav svg{width:100%;height:100%;display:block;overflow:visible}',
+    '@keyframes om-idle{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-2px) rotate(-3deg)}75%{transform:translateY(-1px) rotate(3deg)}}',
+    '@media (prefers-reduced-motion:reduce){.om-seatav{animation:none}}',
+    '@media (min-width:760px){.om-seatav{width:27px;height:27px}}',
     '.om-seatnm{font-size:7px;font-weight:600;color:#4a4238;background:rgba(255,253,249,.9);border-radius:3px;padding:0 2px;line-height:1.3;white-space:nowrap}',
     '@media (min-width:760px){.om-seatnm{font-size:8.5px;padding:0 3px}}',
-    '.om-seat.is-lead .om-seatav{border-color:#b9a175}',
+    '.om-seat.is-lead .om-seatnm{background:#fff6e3}',
 
     '.om-bubble{position:absolute;z-index:4;max-width:170px;padding:6px 9px;border-radius:8px;background:rgba(255,253,249,.96);color:#453d33;font-size:10px;line-height:1.35;',
     'letter-spacing:-.2px;box-shadow:0 3px 10px rgba(0,0,0,.2);pointer-events:none;animation:om-bob 3.8s ease-in-out infinite}',
@@ -417,7 +465,8 @@
     '.om-row{display:flex;align-items:center;gap:7px;width:100%;padding:5px 8px;border:1px solid transparent;border-radius:6px;background:none;cursor:pointer;',
     'font-family:inherit;text-align:left}',
     '.om-row:hover{background:#faf6f0;border-color:#eee4d6}',
-    '.om-row .om-av{width:19px;height:19px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:700;color:#3d372f;flex:0 0 auto}',
+    '.om-row .om-av{width:19px;height:19px;flex:0 0 auto;line-height:0}',
+    '.om-row .om-av svg{width:100%;height:100%;display:block}',
     '.om-row b{font-size:11.5px;font-weight:600;color:#3f3830}',
     '.om-row i{font-size:9px;font-style:normal;font-weight:600;color:#9a8a70;background:#f4efe6;border-radius:3px;padding:1px 4px}',
     '.om-row small{margin-left:auto;font-size:10px;color:#a09889;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52%}',
@@ -430,7 +479,8 @@
     'box-shadow:0 -6px 24px rgba(60,45,30,.22)}',
     '@media (min-width:760px){.om-card{border-radius:12px}}',
     '.om-cardhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}',
-    '.om-cardico{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#3d372f;flex:0 0 auto}',
+    '.om-cardico{width:34px;height:34px;flex:0 0 auto;line-height:0}',
+    '.om-cardico svg{width:100%;height:100%;display:block}',
     '.om-cardname{font-size:15px;font-weight:700;letter-spacing:-.3px;color:#3a352f}',
     '.om-cardmeta{font-size:11px;color:#8d8478;margin-top:2px}',
     '.om-cardx{margin-left:auto;width:26px;height:26px;border:0;border-radius:50%;background:#f1ece4;color:#6f665b;font-size:13px;cursor:pointer;flex:0 0 auto}',
@@ -489,12 +539,13 @@
     wrap.appendChild(sign);
 
     var seats = el('div', 'om-seats');
-    d.members.forEach(function (m) {
+    d.members.forEach(function (m, mi) {
       var b = el('button', 'om-seat' + (m.lead ? ' is-lead' : ''));
       b.type = 'button';
       b.title = m.name + ' · ' + m.role;
-      var av = el('span', 'om-seatav', initial(m.name));
-      av.style.background = d.tint + '33';
+      var av = el('span', 'om-seatav');
+      av.innerHTML = mascotSVG(m, d.tint);
+      av.style.animationDelay = (mi * 0.35 + (d.zone.x % 7) * 0.12).toFixed(2) + 's';
       b.appendChild(av);
       b.appendChild(el('span', 'om-seatnm', m.name));
       b.addEventListener('click', function (ev) { ev.stopPropagation(); openMember(d.id, m.name); });
@@ -619,9 +670,8 @@
       d.members.forEach(function (m) {
         var b = el('button', 'om-row');
         b.type = 'button';
-        var av = el('span', 'om-av');
-        av.style.background = d.tint + '33';
-        av.textContent = initial(m.name);
+        var av = el('span', 'om-av om-avsvg');
+        av.innerHTML = mascotSVG(m, d.tint);
         b.appendChild(av);
         b.appendChild(el('b', null, m.name));
         if (m.lead) b.appendChild(el('i', null, '팀장'));
@@ -649,7 +699,8 @@
     card.setAttribute('role', 'dialog');
     card.setAttribute('aria-label', title);
     var hd = el('div', 'om-cardhead');
-    var ico = el('div', 'om-cardico', initial(title));
+    var ico = el('div', 'om-cardico');
+    ico.innerHTML = mascotSVG({ name: title }, tint);
     ico.style.background = tint + '33';
     hd.appendChild(ico);
     var ht = el('div');
