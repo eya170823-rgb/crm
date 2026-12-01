@@ -14,7 +14,7 @@
   window.__tmLoaded = true;
 
   var KEY = 'erp2_audio';
-  var SRC = '/crm/erp-v2/classic-loop.mp3?v=20261201a';
+  var SRC = '/crm/erp-v2/classic-loop.mp3?v=20261201b';
   var on = false;
   try { on = localStorage.getItem(KEY) === 'on'; } catch (e) { }
 
@@ -111,10 +111,20 @@
     document.head.appendChild(s);
   }
 
+  function isWide() { return window.innerWidth >= 700; }
+
+  function removeBtn() {
+    var els = document.querySelectorAll('.erp-audio');
+    for (var i = 0; i < els.length; i++) {
+      if (els[i].parentNode) els[i].parentNode.removeChild(els[i]);
+    }
+  }
+
   /* 상단 바: 로그아웃 왼쪽 */
   function place() {
     var header = document.querySelector('#root header');
     if (!header) return false;
+    if (!isWide()) { removeBtn(); return false; }
     if (header.querySelector('.erp-audio')) return true;
     build();
     var logout = null;
@@ -133,11 +143,11 @@
     ensureAudio();
 
     /* ON 이면 화면에 들어온 뒤 첫 사용자 동작에서 시작 (브라우저 자동재생 규칙) */
-    if (on) {
+    if (on && isWide()) {
       var kick = function () {
         document.removeEventListener('pointerdown', kick, true);
         document.removeEventListener('keydown', kick, true);
-        start();
+        if (isWide()) start();
       };
       document.addEventListener('pointerdown', kick, true);
       document.addEventListener('keydown', kick, true);
@@ -151,10 +161,15 @@
     function tick() {
       if (ticking) return;
       ticking = true;
-      try { place(); paint(); } catch (e) { } finally { ticking = false; }
+      try {
+        /* 좁은 화면: 소리만 멈추고 저장된 설정(ON/OFF)은 건드리지 않는다 */
+        if (!isWide() && audio && !audio.paused) { try { audio.pause(); } catch (e) { } }
+        place(); paint();
+      } catch (e) { } finally { ticking = false; }
     }
     tick();
     setInterval(tick, 1500);
+    window.addEventListener('resize', tick);
     window.addEventListener('focus', tick);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
   }

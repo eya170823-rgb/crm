@@ -17,7 +17,7 @@
 
   var R = '/crm/erp-v2';
   var BASE = R + '/';
-  var VER = '20261201r';
+  var VER = '20261201s';
   var HOME = R + '/';
   var BLOG_URL = 'https://blog.naver.com/eya81';
 
@@ -887,6 +887,18 @@
     return a;
   }
 
+  function isWide() { return window.innerWidth >= 700; }
+
+  function removeNav() {
+    var it = document.querySelectorAll('.om-navitem');
+    for (var i = 0; i < it.length; i++) {
+      var node = it[i];
+      var li = node.closest ? node.closest('li') : null;
+      var host = (li && li.parentNode) ? li : node;
+      if (host.parentNode) host.parentNode.removeChild(host);
+    }
+  }
+
   function injectNav() {
     var nav = document.querySelector('#root nav');
     if (!nav) return false;
@@ -927,6 +939,12 @@
       if (ticking) return;
       ticking = true;
       try {
+        /* 휴대폰(700px 미만)에서는 오피스 맵 항목·버튼을 아예 두지 않는다 */
+        if (!isWide()) {
+          removeNav();
+          if (fab.className !== 'om-fab om-hide') fab.className = 'om-fab om-hide';
+          return;
+        }
         var ready = !!document.querySelector('#root nav a');
         var cls = 'om-fab om-hide';
         if (ready) cls = injectNav() ? 'om-fab om-hide' : 'om-fab';
@@ -935,6 +953,7 @@
     }
     tick();
     setInterval(tick, 1200);
+    window.addEventListener('resize', tick);
     window.addEventListener('focus', tick);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
 

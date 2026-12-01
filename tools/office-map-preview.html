@@ -11,6 +11,8 @@
   .row { display:flex; gap:20px; align-items:flex-start; flex-wrap:wrap; }
   .phone { width:390px; height:844px; border:10px solid #1f2937; border-radius:34px; overflow:hidden; background:#fff; box-shadow:0 10px 30px rgba(15,37,68,.25); }
   .phone iframe { width:390px; height:844px; border:0; display:block; }
+  .pad { width:768px; height:900px; border:10px solid #1f2937; border-radius:22px; overflow:hidden; background:#fff; box-shadow:0 10px 30px rgba(15,37,68,.25); }
+  .pad iframe { width:768px; height:900px; border:0; display:block; }
   .lbl { font-size:12px; font-weight:700; margin:8px 0 4px; }
 </style>
 </head>
@@ -20,8 +22,12 @@
 
 <div class="row">
   <div>
-    <div class="lbl">모바일 390 × 844</div>
+    <div class="lbl">모바일 390 × 844 (오피스 맵·클래식 숨김)</div>
     <div class="phone"><iframe id="m" src="about:blank" title="모바일 미리보기"></iframe></div>
+  </div>
+  <div>
+    <div class="lbl">아이패드 세로 768 × 900 (보임)</div>
+    <div class="pad"><iframe id="t" src="about:blank" title="아이패드 미리보기"></iframe></div>
   </div>
   <div>
     <div class="lbl">데스크톱은 새 창에서</div>
@@ -30,8 +36,11 @@
 </div>
 <script>
   /* 배포 직후에도 묵은 화면이 걸리지 않게 매번 새 주소로 연다 */
+  var ts = Date.now();
   var fr = document.getElementById('m');
-  if (fr) fr.src = '/crm/erp-v2/?pv=' + Date.now();
+  if (fr) fr.src = '/crm/erp-v2/?pv=m' + ts;
+  var t = document.getElementById('t');
+  if (t) t.src = '/crm/erp-v2/?pv=t' + ts;
 </script>
 </body>
 </html>
