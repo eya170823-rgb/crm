@@ -23,7 +23,7 @@
 
   var R = '/crm/erp-v2';
   var BASE = R + '/';
-  var VER = '20261201n';
+  var VER = '20261201o';
   var HOME = R + '/';
   var BLOG_URL = 'https://blog.naver.com/eya81';
 
@@ -429,7 +429,6 @@
     '.om-colmain,.om-colside{min-width:0}',
     '@media (min-width:1000px){.om-body{display:grid;grid-template-columns:minmax(0,1fr) 316px;column-gap:24px;align-items:start;padding:16px 20px 16px}',
     '.om-note{grid-column:1;grid-row:2;text-align:left;margin:12px 2px 0}.om-orghead{margin-top:0}.om-colmain{position:sticky;top:0}}',
-
     /* 지도 */
     '.om-mapcard{position:relative;border-radius:14px;overflow:hidden;background:#2b1e33;box-shadow:0 3px 14px rgba(70,55,40,.18);margin:0 auto;max-width:600px}',
     '.om-map{position:relative;width:100%;aspect-ratio:1/1;overflow:hidden;touch-action:none;cursor:grab;background:#2b1e33}',
@@ -880,7 +879,7 @@
 
     var note = el('div', 'om-note');
     note.textContent = '지도는 끌어서 옮기고 오른쪽 위 ＋ / − 로 확대할 수 있습니다. 지도 아래 알약에서 직원을 누르면 그 직원 카드가 열리고, 지도에서도 그 자리가 빛납니다. 초록 점은 지금 활동 중인 자리입니다. 개인 메모 원문과 임대인 연락처는 화면에 싣지 않습니다.';
-    body.appendChild(note);
+    colMain.appendChild(note);
 
     sheet.appendChild(body);
     back.appendChild(sheet);
