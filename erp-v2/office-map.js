@@ -23,7 +23,7 @@
 
   var R = '/crm/erp-v2';
   var BASE = R + '/';
-  var VER = '20261201m';
+  var VER = '20261201n';
   var HOME = R + '/';
   var BLOG_URL = 'https://blog.naver.com/eya81';
 
@@ -428,7 +428,7 @@
     /* 넓은 화면 — 지도·알약과 업무 분장표를 나란히, 최대 900px */
     '.om-colmain,.om-colside{min-width:0}',
     '@media (min-width:1000px){.om-body{display:grid;grid-template-columns:minmax(0,1fr) 316px;column-gap:24px;align-items:start;padding:16px 20px 16px}',
-    '.om-note{grid-column:1/-1}.om-orghead{margin-top:0}}',
+    '.om-note{grid-column:1;grid-row:2;text-align:left;margin:12px 2px 0}.om-orghead{margin-top:0}.om-colmain{position:sticky;top:0}}',
 
     /* 지도 */
     '.om-mapcard{position:relative;border-radius:14px;overflow:hidden;background:#2b1e33;box-shadow:0 3px 14px rgba(70,55,40,.18);margin:0 auto;max-width:600px}',
