@@ -21,7 +21,7 @@
 
   var R = '/crm/erp-v2';
   var BASE = R + '/';
-  var VER = '20261201t';
+  var VER = '20261201u';
   var HOME = R + '/';
   var BLOG_URL = 'https://blog.naver.com/eya81';
 
@@ -595,14 +595,15 @@
     mapBox.addEventListener('pointerdown', function (e) {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
-      try { mapBox.setPointerCapture(e.pointerId); } catch (err) { }
       var n = Object.keys(ptrs).length;
       if (n === 1) {
         drag = { x: e.clientX, y: e.clientY, tx: view.tx, ty: view.ty, moved: false };
         pinch = null;
       } else if (n === 2) {
         drag = null;
-        pinch = { d: dist(), s: view.s, m: mid() };
+        pinch = { d: dist(), s: view.s, m: mid(), id: e.pointerId };
+        /* 두 손가락일 때만 잡는다(한 손가락은 캐릭터 클릭을 막지 않게) */
+        try { mapBox.setPointerCapture(e.pointerId); } catch (err) { }
       }
     });
 
@@ -628,7 +629,11 @@
       if (!drag) return;
       var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 5) return;
-      drag.moved = true;
+      if (!drag.moved) {
+        drag.moved = true;
+        /* 끌기가 시작된 뒤에만 포인터를 잡는다 */
+        try { mapBox.setPointerCapture(e.pointerId); } catch (err) { }
+      }
       mapBox.classList.add('om-drag');
       if (view.s > 1.001) {
         view.tx = drag.tx + dx;
@@ -653,6 +658,8 @@
     }
     mapBox.addEventListener('pointerup', up);
     mapBox.addEventListener('pointercancel', up);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
 
     mapBox.addEventListener('wheel', function (e) {
       e.preventDefault();
@@ -671,7 +678,6 @@
     var b = el('button', 'om-hot');
     b.type = 'button';
     b.setAttribute('data-dept', d.id);
-    b.title = m.name + ' · ' + m.role;
     b.setAttribute('aria-label', m.name + ' · ' + m.role + ' — 직원 카드 열기');
     b.style.left = m.at.x + '%';
     b.style.top = m.at.y + '%';
