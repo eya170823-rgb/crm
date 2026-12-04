@@ -159,7 +159,7 @@
 
   /* 본문이 탭바에 가리지 않도록 (상태줄 26px 은 app-shell 이 이미 비워 둔다) */
   .app-body {
-    padding-bottom: var(--um-tab-h);
+    padding-bottom: calc(var(--um-tab-h) + env(safe-area-inset-bottom, 0px));
     box-sizing: border-box;
   }
 
@@ -204,6 +204,8 @@
     font-size: 30px;
     font-weight: 300;
     line-height: 1;
+    -webkit-appearance: none;
+    appearance: none;
     box-shadow: 0 6px 18px rgba(15, 37, 68, .28);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
