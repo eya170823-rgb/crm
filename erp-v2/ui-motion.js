@@ -1,10 +1,11 @@
 /* ------------------------------------------------------------------
  * ui-motion.js — ui-motion.css 와 짝을 이루는 아주 작은 동작 파일 (2026-12-04)
  *   · document.body 를 감시(MutationObserver)하지 않는다.
- *   · 하는 일은 셋뿐:
+ *   · 하는 일은 둘뿐:
  *       1) 서버 요청이 0.4초 넘게 걸리면 위쪽에 가는 진행선을 보여 준다
- *       2) '복사' 했는데 앱이 아무 표시도 안 했을 때만 아래쪽에 짧은 토스트
- *       3) window.erpMotion.toast(...) — 다른 덧붙임 파일이 쓸 수 있는 알림
+ *       2) window.erpMotion.toast(...) — 다른 덧붙임 파일이 쓸 수 있는 알림
+ *     (복사·저장 같은 주요 동작은 앱이 이미 자기 표시로 알려 주므로,
+ *      토스트를 두 겹으로 겹치지 않게 자동 띄우기는 넣지 않는다)
  *   · 모든 동작은 try/catch 로 감싸 화면·클릭에 영향이 없게 한다.
  * ------------------------------------------------------------------ */
 (function () {
@@ -103,42 +104,6 @@
       };
       wrapped.__umWrapped = true;
       window.fetch = wrapped;
-    }
-  } catch (e) { }
-
-  /* ---------- 복사: 앱이 따로 알려 주지 않았을 때만 ---------- */
-  function appAlreadyTold() {
-    try {
-      return !!document.querySelector('.copy-toast, .app-toast');
-    } catch (e) {
-      return false;
-    }
-  }
-  function afterCopy() {
-    window.setTimeout(function () {
-      try {
-        if (appAlreadyTold()) return;
-        toast('복사했습니다');
-      } catch (e) { }
-    }, 180);
-  }
-  try {
-    document.addEventListener('copy', afterCopy, true);
-  } catch (e) { }
-
-  try {
-    var clip = navigator.clipboard;
-    if (clip && typeof clip.writeText === 'function' && !clip.writeText.__umWrapped) {
-      var origWrite = clip.writeText.bind(clip);
-      var writeText = function (text) {
-        var p = origWrite(text);
-        try {
-          if (p && typeof p.then === 'function') p.then(afterCopy, function () { });
-        } catch (e) { }
-        return p;
-      };
-      writeText.__umWrapped = true;
-      try { clip.writeText = writeText; } catch (e) { }
     }
   } catch (e) { }
 
