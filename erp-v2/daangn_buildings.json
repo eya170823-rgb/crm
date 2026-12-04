@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-04 08:42",
+ "updatedAt": "2026-12-05 08:42",
  "source": "당근부동산 비즈프로필(브리즈부동산중개) 광고 중 목록",
  "totalAds": 217,
  "matchedAds": 109,
@@ -9,6 +9,42 @@
    "addr": "제주특별자치도 제주시 연동 260-15",
    "count": 28,
    "ads": [
+    {
+     "no": "하-1506",
+     "ho": "1506호",
+     "floor": "13",
+     "price": "월세 300/50",
+     "postedAt": "2026-12-05",
+     "postedTime": "06:13",
+     "agent": "이영록차장",
+     "phone": "010-7412-1525",
+     "url": "https://realty.daangn.com/articles/5188752",
+     "area": "22.50"
+    },
+    {
+     "no": "하-1204",
+     "ho": "1204호",
+     "floor": "11",
+     "price": "월세 300/49",
+     "postedAt": "2026-12-05",
+     "postedTime": "06:13",
+     "agent": "이영록차장",
+     "phone": "010-7412-1525",
+     "url": "https://realty.daangn.com/articles/5188792",
+     "area": "22.50"
+    },
+    {
+     "no": "하-0506",
+     "ho": "506호",
+     "floor": "4",
+     "price": "월세 300/48",
+     "postedAt": "2026-12-05",
+     "postedTime": "06:12",
+     "agent": "이영록차장",
+     "phone": "010-7412-1525",
+     "url": "https://realty.daangn.com/articles/5188699",
+     "area": "22.50"
+    },
     {
      "no": "가-5036",
      "ho": "",
@@ -202,42 +238,6 @@
      "area": "22.50"
     },
     {
-     "no": "하-1204",
-     "ho": "1204호",
-     "floor": "11",
-     "price": "월세 300/49",
-     "postedAt": "2026-11-30",
-     "postedTime": "16:04",
-     "agent": "이영록차장",
-     "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5188792",
-     "area": "22.50"
-    },
-    {
-     "no": "하-1506",
-     "ho": "1506호",
-     "floor": "13",
-     "price": "월세 300/50",
-     "postedAt": "2026-11-30",
-     "postedTime": "16:03",
-     "agent": "이영록차장",
-     "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5188752",
-     "area": "22.50"
-    },
-    {
-     "no": "하-0506",
-     "ho": "506호",
-     "floor": "4",
-     "price": "월세 300/48",
-     "postedAt": "2026-11-30",
-     "postedTime": "16:01",
-     "agent": "이영록차장",
-     "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5188699",
-     "area": "22.50"
-    },
-    {
      "no": "하-0208",
      "ho": "208호",
      "floor": "2",
@@ -350,8 +350,56 @@
   {
    "name": "모디움 (앱스)",
    "addr": "연동 260-38",
-   "count": 17,
+   "count": 18,
    "ads": [
+    {
+     "no": "",
+     "ho": "",
+     "floor": "15",
+     "price": "월세 300/51",
+     "postedAt": "2026-12-05",
+     "postedTime": "06:11",
+     "agent": "이영록차장",
+     "phone": "010-7412-1525",
+     "url": "https://realty.daangn.com/articles/5186347",
+     "area": "22.99"
+    },
+    {
+     "no": "",
+     "ho": "",
+     "floor": "14",
+     "price": "월세 300/54",
+     "postedAt": "2026-12-05",
+     "postedTime": "06:11",
+     "agent": "이영록차장",
+     "phone": "010-7412-1525",
+     "url": "https://realty.daangn.com/articles/5186396",
+     "area": "24.71"
+    },
+    {
+     "no": "",
+     "ho": "",
+     "floor": "6",
+     "price": "월세 300/49",
+     "postedAt": "2026-12-05",
+     "postedTime": "06:10",
+     "agent": "이영록차장",
+     "phone": "010-7412-1525",
+     "url": "https://realty.daangn.com/articles/5186266",
+     "area": "22.99"
+    },
+    {
+     "no": "",
+     "ho": "",
+     "floor": "14",
+     "price": "월세 100/55",
+     "postedAt": "2026-12-04",
+     "postedTime": "14:26",
+     "agent": "이영록차장",
+     "phone": "010-7412-1525",
+     "url": "https://realty.daangn.com/articles/5241628",
+     "area": "22.99"
+    },
     {
      "no": "",
      "ho": "",
@@ -497,42 +545,6 @@
      "area": "25.81"
     },
     {
-     "no": "",
-     "ho": "",
-     "floor": "14",
-     "price": "월세 300/54",
-     "postedAt": "2026-11-30",
-     "postedTime": "14:12",
-     "agent": "이영록차장",
-     "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5186396",
-     "area": "24.71"
-    },
-    {
-     "no": "",
-     "ho": "",
-     "floor": "15",
-     "price": "월세 300/51",
-     "postedAt": "2026-11-30",
-     "postedTime": "14:09",
-     "agent": "이영록차장",
-     "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5186347",
-     "area": "22.99"
-    },
-    {
-     "no": "",
-     "ho": "",
-     "floor": "6",
-     "price": "월세 300/49",
-     "postedAt": "2026-11-30",
-     "postedTime": "14:05",
-     "agent": "이영록차장",
-     "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5186266",
-     "area": "22.99"
-    },
-    {
      "no": "하-1122",
      "ho": "1122호",
      "floor": "11",
@@ -563,6 +575,42 @@
    "addr": "제주특별자치도 제주시 연동 251-9",
    "count": 15,
    "ads": [
+    {
+     "no": "하-1707",
+     "ho": "1707호",
+     "floor": "15",
+     "price": "월세 300/57",
+     "postedAt": "2026-12-05",
+     "postedTime": "06:10",
+     "agent": "이영록차장",
+     "phone": "010-7412-1525",
+     "url": "https://realty.daangn.com/articles/5185620",
+     "area": "25.67"
+    },
+    {
+     "no": "하-0918",
+     "ho": "918호",
+     "floor": "6",
+     "price": "월세 300/56",
+     "postedAt": "2026-12-05",
+     "postedTime": "06:09",
+     "agent": "이영록차장",
+     "phone": "010-7412-1525",
+     "url": "https://realty.daangn.com/articles/5185550",
+     "area": "25.67"
+    },
+    {
+     "no": "하-1524",
+     "ho": "1524호",
+     "floor": "13",
+     "price": "월세 400/75",
+     "postedAt": "2026-12-05",
+     "postedTime": "06:08",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5205432",
+     "area": "34.07"
+    },
     {
      "no": "가-3029",
      "ho": "2022호",
@@ -670,42 +718,6 @@
      "phone": "010-2601-0110",
      "url": "https://realty.daangn.com/articles/4551160",
      "area": "34.07"
-    },
-    {
-     "no": "하-1524",
-     "ho": "1524호",
-     "floor": "13",
-     "price": "월세 400/75",
-     "postedAt": "2026-12-01",
-     "postedTime": "18:10",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5205432",
-     "area": "34.07"
-    },
-    {
-     "no": "하-1707",
-     "ho": "1707호",
-     "floor": "15",
-     "price": "월세 300/57",
-     "postedAt": "2026-11-30",
-     "postedTime": "13:31",
-     "agent": "이영록차장",
-     "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5185620",
-     "area": "25.67"
-    },
-    {
-     "no": "하-0918",
-     "ho": "918호",
-     "floor": "6",
-     "price": "월세 300/56",
-     "postedAt": "2026-11-30",
-     "postedTime": "13:28",
-     "agent": "이영록차장",
-     "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5185550",
-     "area": "25.67"
     },
     {
      "no": "",
@@ -1362,25 +1374,6 @@
    ]
   },
   {
-   "name": "에코루벤",
-   "addr": "제주특별자치도 제주시 노형동 917-6",
-   "count": 1,
-   "ads": [
-    {
-     "no": "",
-     "ho": "",
-     "floor": "3",
-     "price": "월세 300/56",
-     "postedAt": "2026-11-30",
-     "postedTime": "12:30",
-     "agent": "이영록차장",
-     "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5184511",
-     "area": "25.12"
-    }
-   ]
-  },
-  {
    "name": "에코세잔",
    "addr": "노형동 920-1",
    "count": 1,
@@ -1390,8 +1383,8 @@
      "ho": "",
      "floor": "4",
      "price": "월세 300/48",
-     "postedAt": "2026-11-30",
-     "postedTime": "12:51",
+     "postedAt": "2026-12-05",
+     "postedTime": "06:08",
      "agent": "이영록차장",
      "phone": "010-7412-1525",
      "url": "https://realty.daangn.com/articles/5184854",
