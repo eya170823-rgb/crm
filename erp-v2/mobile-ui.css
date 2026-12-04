@@ -1,0 +1,231 @@
+/* ------------------------------------------------------------------
+ * mobile-ui.css — 브리즈 ERP V2 모바일 화면 덧붙임 (2026-12-04 대표 승인)
+ *   01. 하단 고정 탭바      — 기존 .mobile-nav(매물·건물·수집·메모)를 화면 아래로 옮긴다
+ *   05. 고정 검색/필터 헤더 — .screen-search 를 스크롤 중에도 위에 붙인다
+ *   06. 등록 플로팅 버튼    — 오른쪽 아래 '+' (mobile-ui.js 가 만든다)
+ *
+ *   · 데스크톱(768px 이상)은 이 파일의 어떤 규칙도 적용되지 않는다(전부 미디어 쿼리 안).
+ *   · 빌드 산출물(assets/)은 건드리지 않는다. 색은 기존 톤(navy #0f2544 · 회색 계열)만 쓴다.
+ * ------------------------------------------------------------------ */
+
+/* 데스크톱에서는 플로팅 버튼을 쓰지 않는다(아래 모바일 규칙에서 다시 켜진다) */
+.um-fab { display: none; }
+
+@media (max-width: 767px) {
+  :root {
+    --um-tab-h: 58px;
+    --um-page-bg: #f4f5f7;   /* .work-area 배경과 같은 색 */
+  }
+
+  /* ---------- 1. 하단 고정 탭바 ---------- */
+  .mobile-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    z-index: 15;                       /* 등록·상세 모달(20~)보다 아래 */
+    display: flex;
+    gap: 0;
+    height: calc(var(--um-tab-h) + env(safe-area-inset-bottom, 0px));
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
+    box-sizing: border-box;
+    overflow: visible;
+    background: #fff;
+    border: 0;
+    border-top: 1px solid #dde3ec;
+    box-shadow: 0 -1px 0 rgba(15, 37, 68, .02), 0 -6px 16px rgba(15, 37, 68, .06);
+  }
+
+  .mobile-nav .mobile-nav-item {
+    position: relative;
+    flex: 1 1 0 !important;
+    min-width: 0;
+    height: var(--um-tab-h) !important;
+    padding: 5px 2px 4px !important;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #5d6b7f !important;
+    font-size: 11.5px !important;
+    font-weight: 600;
+    letter-spacing: -.3px !important;
+    line-height: 1.1;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 140ms ease;
+  }
+
+  .mobile-nav .mobile-nav-item.active {
+    color: #0f2544 !important;
+    font-weight: 800;
+    background: transparent !important;
+  }
+
+  /* 활성 탭 위쪽 짧은 표시선 */
+  .mobile-nav .mobile-nav-item.active::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 26px;
+    height: 2.5px;
+    margin-left: -13px;
+    border-radius: 0 0 3px 3px;
+    background: #0f2544;
+  }
+
+  .mobile-nav .mobile-nav-item:active {
+    transform: none;
+    color: #0f2544 !important;
+  }
+
+  /* 탭 아이콘(마스크 — 색은 글자색을 따라간다) */
+  .mobile-nav .mobile-nav-item::before {
+    content: "";
+    width: 22px;
+    height: 22px;
+    flex: none;
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: 22px 22px;
+    mask-size: 22px 22px;
+  }
+
+  /* 매물 — 목록 */
+  .mobile-nav .mobile-nav-item[data-um-tab="listings"]::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2.5'/%3E%3Cpath d='M7 9h10M7 13h10M7 17h6'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2.5'/%3E%3Cpath d='M7 9h10M7 13h10M7 17h6'/%3E%3C/svg%3E");
+  }
+  /* 건물 — 빌딩 */
+  .mobile-nav .mobile-nav-item[data-um-tab="buildings"]::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 20.5h18'/%3E%3Cpath d='M5 20.5V5.5a1.5 1.5 0 0 1 1.5-1.5h6A1.5 1.5 0 0 1 14 5.5v15'/%3E%3Cpath d='M14 20.5V9.5h3.5A1.5 1.5 0 0 1 19 11v9.5'/%3E%3Cpath d='M8 8h3M8 11.5h3M8 15h3'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 20.5h18'/%3E%3Cpath d='M5 20.5V5.5a1.5 1.5 0 0 1 1.5-1.5h6A1.5 1.5 0 0 1 14 5.5v15'/%3E%3Cpath d='M14 20.5V9.5h3.5A1.5 1.5 0 0 1 19 11v9.5'/%3E%3Cpath d='M8 8h3M8 11.5h3M8 15h3'/%3E%3C/svg%3E");
+  }
+  /* 수집 — 받아 담기 */
+  .mobile-nav .mobile-nav-item[data-um-tab="shared"]::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5v10'/%3E%3Cpath d='M8 9.8 12 13.8 16 9.8'/%3E%3Cpath d='M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5v10'/%3E%3Cpath d='M8 9.8 12 13.8 16 9.8'/%3E%3Cpath d='M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4'/%3E%3C/svg%3E");
+  }
+  /* 메모 — 연필 */
+  .mobile-nav .mobile-nav-item[data-um-tab="memo"]::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20.3 8.3 19.3 19.2 8.4a2.1 2.1 0 0 0 0-3l-1.6-1.6a2.1 2.1 0 0 0-3 0L3.7 14.7z'/%3E%3Cpath d='m14.2 5.4 3.4 3.4'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20.3 8.3 19.3 19.2 8.4a2.1 2.1 0 0 0 0-3l-1.6-1.6a2.1 2.1 0 0 0-3 0L3.7 14.7z'/%3E%3Cpath d='m14.2 5.4 3.4 3.4'/%3E%3C/svg%3E");
+  }
+
+  /* 수집 새 소식 배지 — 아이콘 오른쪽 위로 */
+  .mobile-nav .mobile-nav-item .news-dot {
+    position: absolute;
+    top: 4px;
+    right: auto;
+    left: 50%;
+    margin: 0 0 0 5px;
+    height: 16px;
+    min-width: 16px;
+    padding: 0 4px;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    font-size: 9.5px;
+    font-weight: 800;
+    line-height: 12px;
+    color: #fff;
+    background: #d33a2c;
+    animation: none;
+  }
+
+  /* ---------- 2. 상태줄은 탭바 바로 위에 ---------- */
+  .status-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--um-tab-h) + env(safe-area-inset-bottom, 0px));
+    z-index: 15;
+    box-sizing: border-box;
+  }
+
+  /* 본문이 탭바에 가리지 않도록 (상태줄 26px 은 app-shell 이 이미 비워 둔다) */
+  .app-body {
+    padding-bottom: var(--um-tab-h);
+    box-sizing: border-box;
+  }
+
+  /* ---------- 3. 고정 검색·필터 헤더 ---------- */
+  .screen-search {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 0;
+    z-index: 9;                        /* 모달(20~)보다 아래 */
+    background: var(--um-page-bg);
+    /* 스크롤 컨테이너 위쪽 4px 틈을 같은 색으로 덮는다 */
+    box-shadow: 0 -6px 0 0 var(--um-page-bg);
+  }
+
+  /* 필터 줄은 한 줄로 붙여 두고, 목록이 길어도 검색창이 시야에 남는다 */
+  .screen-search > .search-bar,
+  .screen-search > .ll-fill {
+    background: var(--um-page-bg);
+  }
+
+  /* 목록 맨 끝이 플로팅 버튼에 가리지 않게 */
+  .screen-grid .data-grid-scroll {
+    padding-bottom: 56px;
+  }
+
+  /* ---------- 4. 등록 플로팅 버튼 ---------- */
+  .um-fab {
+    display: flex;
+    position: fixed;
+    right: 16px;
+    bottom: calc(var(--um-tab-h) + 26px + env(safe-area-inset-bottom, 0px) + 14px);
+    z-index: 16;                       /* 모달(20~)보다 아래 */
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #0f2544;
+    color: #fff;
+    font-size: 30px;
+    font-weight: 300;
+    line-height: 1;
+    box-shadow: 0 6px 18px rgba(15, 37, 68, .28);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+  }
+  .um-fab > span {
+    display: block;
+    margin-top: -3px;                  /* '+' 를 가운데로 */
+  }
+  .um-fab:active {
+    transform: scale(.94);
+    background: #17325c;
+    box-shadow: 0 3px 10px rgba(15, 37, 68, .3);
+  }
+  .um-fab:focus-visible {
+    outline: 2px solid #4a7fb5;
+    outline-offset: 2px;
+  }
+}
+
+/* 데스크톱에서는 플로팅 버튼을 쓰지 않는다 */
+@media (prefers-reduced-motion: reduce) {
+  .um-fab { transition: none; }
+  .um-fab:active { transform: none; }
+}
