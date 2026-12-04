@@ -13,7 +13,8 @@
   window.__bxLoaded = true;
 
   var BASE = '/crm/erp-v2/';
-  var VER = '20261130g';
+  var VER = '20261204a';
+  var POLL_MS = 900;   /* 화면을 다시 그려도 뱃지·표가 따라오도록 하는 가벼운 확인 주기 */
   var data = { blog: null, daangn: null };
   var blogIdx = null;
   var daangnIdx = null;
@@ -138,7 +139,24 @@
     document.head.appendChild(s);
   }
 
-  /* ---------- 목록 뱃지 ---------- */
+  /* ---------- 목록 뱃지 ----------
+   * 2026-12-04 — 이미 붙어 있는 뱃지는 글자·클래스·툴팁이 달라졌을 때만 고친다.
+   * (주기적으로 다시 훑어도 DOM 을 새로 쓰지 않게 하는 값 비교 가드)
+   */
+  function badge(host, cls, text, title) {
+    var first = cls.split(' ')[0];
+    var b = host.querySelector ? host.querySelector('.' + first) : null;
+    if (!b) {
+      b = el('span', cls, text);
+      b.title = title;
+      host.appendChild(b);
+      return;
+    }
+    if (b.className !== cls) b.className = cls;
+    if (b.textContent !== text) b.textContent = text;
+    if (b.title !== title) b.title = title;
+  }
+
   function applyRows() {
     var tables = document.querySelectorAll('main table');
     if (!tables.length) return;
@@ -159,16 +177,14 @@
          * 모바일은 칸이 flex 라 줄바꿈되게 bx-cell 을 준다 */
         var host = hit.td;
         if (host.className.indexOf('bx-cell') < 0) host.className = (host.className ? host.className + ' ' : '') + 'bx-cell';
-        if (blog && !host.querySelector('.bx-blog')) {
-          var b = el('span', 'bx-badge bx-blog' + (blog.status === '임시저장' ? ' bx-draft' : ''),
-            blog.status === '임시저장' ? '블로그(임시)' : '블로그');
-          b.title = (blog.title || '') + (blog.date ? ' · ' + blog.date : '');
-          host.appendChild(b);
+        if (blog) {
+          badge(host, 'bx-badge bx-blog' + (blog.status === '임시저장' ? ' bx-draft' : ''),
+            blog.status === '임시저장' ? '블로그(임시)' : '블로그',
+            (blog.title || '') + (blog.date ? ' · ' + blog.date : ''));
         }
-        if (dg && dg.count && !host.querySelector('.bx-dg')) {
-          var g = el('span', 'bx-badge bx-dg', '당 ' + dg.count);
-          g.title = '당근 광고 중 ' + dg.count + '건 — 건물을 눌러 확인';
-          host.appendChild(g);
+        if (dg && dg.count) {
+          badge(host, 'bx-badge bx-dg', '당 ' + dg.count,
+            '당근 광고 중 ' + dg.count + '건 — 건물을 눌러 확인');
         }
       }
     }
@@ -269,7 +285,6 @@
     return location.pathname.indexOf('/buildings') >= 0;
   }
 
-  var pending = false;
   function apply() {
     if (!onBuildings()) return;
     buildIndex();
@@ -277,21 +292,60 @@
     applyRows();
     applyPanel();
   }
-  function schedule() {
-    if (pending) return;
-    pending = true;
-    (window.requestAnimationFrame || window.setTimeout)(function () {
-      pending = false;
-      try { apply(); } catch (e) { /* 화면에 영향 없이 조용히 넘어감 */ }
-    }, 16);
+
+  /* ---------- 화면 따라가기 ----------
+   * 2026-12-04 — document.body 전체를 감시하던 MutationObserver 를 없앴다.
+   *   (앱이 화면을 다시 그릴 때마다 콜백이 DOM 을 또 건드려 되먹임이 생길 수 있었다)
+   *   top-music.js 와 같은 방식으로 가볍게 확인만 한다.
+   *     · setInterval 900ms — /buildings 화면일 때만 DOM 을 훑는다
+   *     · popstate · 경로 변화 · 탭이 다시 보일 때 바로 한 번
+   *     · 붙이는 값은 위 badge() 가 기존 글자·클래스와 비교해 다를 때만 바꾼다
+   */
+  var lastPath = '';
+  var busy = false;
+
+  function tick() {
+    if (busy) return;
+    busy = true;
+    try {
+      if (document.hidden) return;
+      var p = location.pathname;
+      if (p !== lastPath) lastPath = p;
+      apply();
+    } catch (e) {
+      /* 화면에 영향 없이 조용히 넘어감 */
+    } finally {
+      busy = false;
+    }
+  }
+
+  function boot() {
+    lastPath = location.pathname;
+    tick();
+    setInterval(tick, POLL_MS);
+    window.addEventListener('popstate', tick);
+    window.addEventListener('hashchange', tick);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
+    window.addEventListener('focus', tick);
   }
 
   Promise.all([loadJson('blog_buildings.json'), loadJson('daangn_buildings.json')])
     .then(function (res) {
       data.blog = res[0];
       data.daangn = res[1];
-      schedule();
-      new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
-      window.addEventListener('popstate', schedule);
+      blogIdx = null;
+      daangnIdx = null;
+      boot();
     });
+
+  /* 확인용(읽기 전용) */
+  window.__bxInfo = function () {
+    return {
+      onBuildings: onBuildings(),
+      blog: !!(blogIdx && Object.keys(blogIdx).length),
+      daangn: !!(daangnIdx && Object.keys(daangnIdx).length),
+      badges: document.querySelectorAll('.bx-badge').length,
+      panel: !!document.querySelector('.bx-sec[data-bx-panel]')
+    };
+  };
 })();

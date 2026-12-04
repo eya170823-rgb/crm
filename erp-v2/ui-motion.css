@@ -1,0 +1,207 @@
+/* ------------------------------------------------------------------
+ * ui-motion.css — 브리즈 ERP V2 화면 모션 다듬기 (2026-12-04 대표 지시)
+ *   · 색·레이아웃은 그대로 두고 '움직임'만 더한다.
+ *   · 빌드 산출물(assets/)은 건드리지 않고 이 파일 하나로만 얹는다.
+ *   · `prefers-reduced-motion: reduce` 에서는 모두 끈다(맨 아래).
+ * ------------------------------------------------------------------ */
+
+:root {
+  --um-ease: cubic-bezier(.22, .8, .26, 1);
+  --um-quick: 140ms;
+  --um-press: 90ms;
+}
+
+/* ---------- 1. 버튼·탭·칩: 부드러운 전환과 눌림 피드백 ---------- */
+button,
+[role="tab"],
+.tabs-tab,
+.feat-tabs button,
+.m-seg button,
+.quick-seg button,
+.room-seg button,
+.feat-chip,
+.date-chips button,
+.tb-recent-chip,
+.ll-reset,
+.bld-ad,
+.ll-del-btn,
+.side-menu-item,
+.side-menu-group-label,
+.mobile-nav-item,
+.topbar-title-btn,
+.topbar-home,
+.topbar-newwin {
+  transition:
+    background-color var(--um-quick) var(--um-ease),
+    color var(--um-quick) var(--um-ease),
+    border-color var(--um-quick) var(--um-ease),
+    box-shadow var(--um-quick) var(--um-ease),
+    opacity var(--um-quick) var(--um-ease),
+    transform var(--um-press) var(--um-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 표의 줄에 마우스를 올릴 때 색이 툭 바뀌지 않게 */
+main table tbody tr {
+  transition: background-color var(--um-quick) var(--um-ease);
+}
+
+/* 실제로 눌리는 것만 아주 살짝 줄인다 (저장 버튼의 ✓ 상태는 건드리지 않음) */
+button:not(:disabled):not(.save-morph):active,
+[role="tab"]:active,
+.tabs-tab:active,
+.feat-chip:active,
+.date-chips button:active,
+.tb-recent-chip:active,
+.mobile-nav-item:active,
+a.side-menu-item:active,
+.side-menu-group-label:active,
+.topbar-title-btn:active {
+  transform: scale(.97);
+}
+
+/* 탭이 바뀔 때 내용이 살짝 떠오른다 (패널 자체는 앱이 다시 그린다) */
+.tabs-panel {
+  animation: um-fade-up .18s var(--um-ease) both;
+}
+
+/* ---------- 2. 목록이 기다리는 동안: 위쪽 가는 진행선(은은한 시머) ---------- */
+.um-net {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 100060;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s var(--um-ease);
+}
+.um-net.on { opacity: 1; }
+.um-net i {
+  display: block;
+  width: 38%;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(29, 78, 216, 0) 0%, #1d4ed8 45%, rgba(29, 78, 216, 0) 100%);
+  animation: um-net-run 1.15s linear infinite;
+}
+
+/* ---------- 3. 화면 아래 토스트 ---------- */
+.um-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  z-index: 100050;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: calc(100vw - 32px);
+  padding: 9px 15px;
+  border-radius: 999px;
+  background: rgba(15, 37, 68, .93);
+  color: #fff;
+  font: 600 13.5px/1.35 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  letter-spacing: -.2px;
+  box-shadow: 0 8px 22px rgba(15, 37, 68, .22);
+  opacity: 0;
+  translate: 0 10px;
+  transition: opacity .18s var(--um-ease), translate .22s var(--um-ease);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.um-toast.on { opacity: 1; translate: 0 0; }
+.um-toast .um-ic { font-size: 13px; line-height: 1; }
+.um-toast.err { background: rgba(153, 27, 27, .94); }
+
+/* 모바일은 아래쪽 탭 바 위로 */
+@media (max-width: 767px) {
+  .um-toast { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); font-size: 13px; }
+}
+
+/* 앱이 이미 띄우는 토스트(저장·복사)는 살짝 떠오르며 나타난다.
+ * 앱이 겹침 위치를 transform 으로 잡기 때문에 translate 속성만 움직인다. */
+.copy-toast.app-toast,
+.copy-toast.save-toast {
+  animation: um-toast-in .22s var(--um-ease) both;
+}
+
+/* ---------- 4. 작은 상태 표시 ---------- */
+.news-dot,
+.bx-badge,
+.m-new {
+  animation: um-pop .26s var(--um-ease) both;
+}
+/* 새 버전이 있을 때만 은은하게 숨쉬듯 (그 외에는 조용히) */
+.status-version.has-update {
+  animation: um-breathe 2.6s ease-in-out infinite;
+}
+/* 클래식 음악 재생 중 점 */
+.erp-audio[data-on="1"]::before {
+  animation: um-breathe 2.4s ease-in-out infinite;
+}
+
+/* ---------- keyframes ---------- */
+@keyframes um-fade-up {
+  from { opacity: .4; translate: 0 4px; }
+  to   { opacity: 1;  translate: 0 0; }
+}
+@keyframes um-net-run {
+  from { transform: translateX(-40%); }
+  to   { transform: translateX(280%); }
+}
+@keyframes um-toast-in {
+  from { opacity: 0; translate: 0 8px; }
+  to   { opacity: 1; translate: 0 0; }
+}
+@keyframes um-pop {
+  0%   { transform: scale(.72); opacity: .4; }
+  70%  { transform: scale(1.06); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes um-breathe {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: .62; }
+}
+
+/* ---------- 움직임을 줄여 달라고 한 기기 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  button,
+  [role="tab"],
+  .tabs-tab,
+  .feat-chip,
+  .date-chips button,
+  .tb-recent-chip,
+  .side-menu-item,
+  .side-menu-group-label,
+  .mobile-nav-item,
+  .topbar-title-btn,
+  main table tbody tr,
+  .um-toast,
+  .um-net {
+    transition: none !important;
+  }
+  button:active,
+  [role="tab"]:active,
+  .tabs-tab:active,
+  .feat-chip:active,
+  .mobile-nav-item:active,
+  a.side-menu-item:active,
+  .side-menu-group-label:active {
+    transform: none !important;
+  }
+  .tabs-panel,
+  .news-dot,
+  .bx-badge,
+  .m-new,
+  .status-version.has-update,
+  .erp-audio[data-on="1"]::before,
+  .um-toast,
+  .copy-toast.app-toast,
+  .copy-toast.save-toast {
+    animation: none !important;
+  }
+  .um-net i { animation: none !important; width: 100%; opacity: .6; }
+  .um-toast { translate: 0 0; }
+}
