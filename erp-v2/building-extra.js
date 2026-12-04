@@ -13,7 +13,7 @@
   window.__bxLoaded = true;
 
   var BASE = '/crm/erp-v2/';
-  var VER = '20261204a';
+  var VER = '20261204b';
   var POLL_MS = 900;   /* 화면을 다시 그려도 뱃지·표가 따라오도록 하는 가벼운 확인 주기 */
   var data = { blog: null, daangn: null };
   var blogIdx = null;
@@ -143,9 +143,8 @@
    * 2026-12-04 — 이미 붙어 있는 뱃지는 글자·클래스·툴팁이 달라졌을 때만 고친다.
    * (주기적으로 다시 훑어도 DOM 을 새로 쓰지 않게 하는 값 비교 가드)
    */
-  function badge(host, cls, text, title) {
-    var first = cls.split(' ')[0];
-    var b = host.querySelector ? host.querySelector('.' + first) : null;
+  function badge(host, key, cls, text, title) {
+    var b = host.querySelector ? host.querySelector('.' + key) : null;
     if (!b) {
       b = el('span', cls, text);
       b.title = title;
@@ -155,6 +154,11 @@
     if (b.className !== cls) b.className = cls;
     if (b.textContent !== text) b.textContent = text;
     if (b.title !== title) b.title = title;
+  }
+
+  function dropBadge(host, key) {
+    var b = host && host.querySelector ? host.querySelector('.' + key) : null;
+    if (b && b.parentNode) b.parentNode.removeChild(b);
   }
 
   function applyRows() {
@@ -178,13 +182,17 @@
         var host = hit.td;
         if (host.className.indexOf('bx-cell') < 0) host.className = (host.className ? host.className + ' ' : '') + 'bx-cell';
         if (blog) {
-          badge(host, 'bx-badge bx-blog' + (blog.status === '임시저장' ? ' bx-draft' : ''),
+          badge(host, 'bx-blog', 'bx-badge bx-blog' + (blog.status === '임시저장' ? ' bx-draft' : ''),
             blog.status === '임시저장' ? '블로그(임시)' : '블로그',
             (blog.title || '') + (blog.date ? ' · ' + blog.date : ''));
+        } else {
+          dropBadge(host, 'bx-blog');
         }
         if (dg && dg.count) {
-          badge(host, 'bx-badge bx-dg', '당 ' + dg.count,
+          badge(host, 'bx-dg', 'bx-badge bx-dg', '당 ' + dg.count,
             '당근 광고 중 ' + dg.count + '건 — 건물을 눌러 확인');
+        } else {
+          dropBadge(host, 'bx-dg');
         }
       }
     }
