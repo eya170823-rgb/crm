@@ -72,6 +72,7 @@
     fab.type = 'button';
     fab.className = 'um-fab';
     fab.setAttribute('aria-label', '새로 등록');
+    fab.setAttribute('title', '새로 등록');
     var s = document.createElement('span');
     s.setAttribute('aria-hidden', 'true');
     s.textContent = '+';
