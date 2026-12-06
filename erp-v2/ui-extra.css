@@ -135,6 +135,16 @@
   .ux-sum { font-size: 11.5px; }
 }
 
+/* 손바닥 폭(아이폰 390 등)에서는 칩 하나를 조금 더 줄여
+ * [사진 있음][사진 없음][당근불][공실예정][초기화][12 / 269건] 이 한 줄에 다 보이게 한다 */
+@media (max-width: 430px) {
+  .ux-chips { gap: 4px; padding: 0 7px; }
+  .ux-chip { height: 25px; padding: 0 8px; font-size: 11.5px; }
+  .ux-chip .ux-tick { font-size: 9px; }
+  .ux-reset { height: 25px; padding: 0 8px; font-size: 11px; }
+  .ux-sum { font-size: 11px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ux-badge { animation: none !important; }
   .ux-chip:active { transform: none !important; }
