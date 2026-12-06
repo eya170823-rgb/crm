@@ -272,7 +272,11 @@
       var sum = bar.querySelector('.ux-sum');
       if (sum) {
         if (active) {
-          var html = '<b>' + shown + '</b> / ' + total + '건';
+          /* 손바닥 폭에서는 '15/269' 처럼 짧게 — 칩 줄이 한 화면에 들어오게 */
+          var narrow = (window.innerWidth || 0) <= 430;
+          var html = narrow
+            ? '<b>' + shown + '</b>/' + total
+            : '<b>' + shown + '</b> / ' + total + '건';
           if (sum.getAttribute('data-ux-txt') !== html) {
             sum.innerHTML = html;
             sum.setAttribute('data-ux-txt', html);
