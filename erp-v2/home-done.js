@@ -154,8 +154,8 @@
   }
 
   /* 계약일: 계약서 작성일시 → 계약일 → 수정일 → 접수일
-   *   · 2020년 이전이거나 한 달 넘게 미래인 값은 입력 오류로 보고 건너뛴다
-   *     (예: 2026년 계약인데 '2025-11-25' 로 적힌 건) */
+   *   · 2020년 이전, 한 달 넘게 미래, 접수일보다 3일 넘게 앞선 값은 입력 오류로 보고 건너뛴다
+   *     (예: 2026-10-26 접수 건에 계약서 작성일시가 '2025-11-25' 로 적힌 경우) */
   function plausible(d) {
     if (!d) return false;
     var t = Date.parse(d + 'T00:00:00');
@@ -163,14 +163,23 @@
     return t > Date.parse('2020-01-01T00:00:00') && t < Date.now() + 30 * 864e5;
   }
 
+  function vsRecv(d, recv) {
+    if (!recv) return true;
+    var a = Date.parse(recv + 'T00:00:00'), b = Date.parse(d + 'T00:00:00');
+    if (!isFinite(a) || !isFinite(b)) return true;
+    return (b - a) / 864e5 >= -3;
+  }
+
   function doneDate(r) {
+    var recv = ymd(r.recvDate);
+    function ok(d) { return !!d && plausible(d) && vsRecv(d, recv); }
     var c = ymd(r.ctMeet);
-    if (plausible(c)) return c;
+    if (ok(c)) return c;
     c = ymd(r.contractDate);
-    if (plausible(c)) return c;
+    if (ok(c)) return c;
     c = ymd(r.updatedAt);
-    if (plausible(c)) return c;
-    return ymd(r.recvDate);
+    if (ok(c)) return c;
+    return recv;
   }
 
   function shortAddr(v) {
