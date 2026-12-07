@@ -135,6 +135,13 @@
 
   function s(v) { return String(v == null ? '' : v).trim(); }
 
+  /* 값이 '.', '-', '없음' 처럼 비어 있는 것과 같으면 '' 로 */
+  function clean(v) {
+    var t = s(v);
+    if (!t || t === '.' || t === '-' || t === '없음') return '';
+    return t;
+  }
+
   function isDone(r) { return s(r.status) === '계약완료'; }
 
   function ymd(v) {
@@ -152,7 +159,7 @@
   }
 
   function shortAddr(v) {
-    return s(v)
+    return clean(v)
       .replace(/제주특별자치도|제주도|서귀포시|제주시/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
@@ -168,9 +175,9 @@
 
   function money(r) {
     var t = s(r.type);
-    var p = s(r.price);
-    var q = s(r.rentAmt);
-    function ok(v) { return v && v !== '.' && v !== '-' && /\d/.test(v); }
+    var p = clean(r.price);
+    var q = clean(r.rentAmt);
+    function ok(v) { return v && /[1-9]/.test(v); }
     if (!ok(p) && !ok(q)) return null;
     return { label: t ? t.charAt(0) : '', price: ok(p) ? p : '', rent: ok(q) ? q : '' };
   }
@@ -178,10 +185,10 @@
   /* ---------------- 그리기 ---------------- */
 
   function title(r) {
-    var a = s(r.apt), h = s(r.addr2);
-    if (a && h && h !== '.') return a + ' ' + h;
+    var a = clean(r.apt), h = clean(r.addr2);
+    if (a && h) return a + ' ' + h;
     if (a) return a;
-    if (h && h !== '.') return h;
+    if (h) return h;
     return shortAddr(r.addr) || s(r.id);
   }
 
@@ -365,11 +372,18 @@
 
   /* 확인용(읽기 전용) */
   window.__hdInfo = function () {
-    var D = (rows || []).filter(isDone);
+    var D = (rows || []).filter(isDone).sort(function (a, b) {
+      var da = doneDate(a), db = doneDate(b);
+      if (da !== db) { if (!da) return 1; if (!db) return -1; return da < db ? 1 : -1; }
+      return s(b.recvDate).localeCompare(s(a.recvDate));
+    });
     return {
       onHome: onHome(),
       saved: rows ? rows.length : 0,
       done: D.length,
+      order: D.map(function (r) {
+        return s(r.id) + ' ' + doneDate(r) + ' [' + s(r.ctMeet) + '|' + s(r.contractDate) + '|' + s(r.updatedAt) + '|' + s(r.recvDate) + ']';
+      }),
       rowsDrawn: document.querySelectorAll('.hx-done .hx-row').length,
       expanded: expanded
     };
