@@ -153,9 +153,24 @@
     return '';
   }
 
-  /* 계약일: 계약서 작성일시 → 계약일 → 수정일 → 접수일 */
+  /* 계약일: 계약서 작성일시 → 계약일 → 수정일 → 접수일
+   *   · 2020년 이전이거나 한 달 넘게 미래인 값은 입력 오류로 보고 건너뛴다
+   *     (예: 2026년 계약인데 '2025-11-25' 로 적힌 건) */
+  function plausible(d) {
+    if (!d) return false;
+    var t = Date.parse(d + 'T00:00:00');
+    if (!isFinite(t)) return false;
+    return t > Date.parse('2020-01-01T00:00:00') && t < Date.now() + 30 * 864e5;
+  }
+
   function doneDate(r) {
-    return ymd(r.ctMeet) || ymd(r.contractDate) || ymd(r.updatedAt) || ymd(r.recvDate);
+    var c = ymd(r.ctMeet);
+    if (plausible(c)) return c;
+    c = ymd(r.contractDate);
+    if (plausible(c)) return c;
+    c = ymd(r.updatedAt);
+    if (plausible(c)) return c;
+    return ymd(r.recvDate);
   }
 
   function shortAddr(v) {
