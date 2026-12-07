@@ -347,7 +347,7 @@
       main.appendChild(b);
       var sl = subLine(r, dg);
       var small = el('small');
-      if (sl) small.appendChild(document.createTextNode(sl));
+      if (sl) small.appendChild(el('span', 'hx-subtxt', sl));
       if (dg && dg.no) {
         small.appendChild(el('span', 'hx-dg', '당근 ' + dg.no));
       } else if (dg) {

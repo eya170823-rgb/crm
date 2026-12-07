@@ -96,14 +96,20 @@
   text-overflow: ellipsis;
 }
 .hx-main small {
-  display: block;
+  display: flex;
+  align-items: center;
   margin-top: 1px;
   font: 500 11.5px/1.25 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   color: #667085;
   letter-spacing: -.2px;
   white-space: nowrap;
+  min-width: 0;
+}
+.hx-subtxt {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .hx-money {
@@ -132,6 +138,7 @@
 /* 당근 글번호 배지 */
 .hx-dg {
   display: inline-block;
+  flex: 0 0 auto;
   margin-left: 6px;
   padding: 1px 5px 2px;
   border-radius: 5px;
