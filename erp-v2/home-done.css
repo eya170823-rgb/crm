@@ -1,6 +1,6 @@
 /* ------------------------------------------------------------------
- * home-done.css — 홈(대시보드) '계약완료' 목록 (2026-12-07 대표 지시)
- *   · "계약완료 처리한 건은 대시보드에 써 줘"
+ * home-done.css — 홈(대시보드) '🥕 당근 거래완료' 목록 (2026-12-07 대표 지시)
+ *   · "당근부동산 거래완료 된 거를 표시해 달라"
  *   · 색·레이아웃은 앱 그대로 두고, 홈 KPI 카드 아래에 카드 하나만 덧붙인다.
  *   · 빌드 산출물(assets/)은 건드리지 않는다.
  * ------------------------------------------------------------------ */
@@ -129,6 +129,21 @@
   vertical-align: 1px;
 }
 
+/* 당근 글번호 배지 */
+.hx-dg {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 5px 2px;
+  border-radius: 5px;
+  background: #fff3e4;
+  color: #b45309;
+  font: 600 10.5px/1.45 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  letter-spacing: 0;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+.hx-dg.off { background: #f4f5f7; color: #98a2b3; }
+
 /* 더 있을 때 */
 .hx-more {
   display: block;
@@ -151,4 +166,5 @@
   .hx-row { grid-template-columns: 42px minmax(0, 1fr) auto; gap: 8px; padding: 7px 4px; }
   .hx-main b { font-size: 12.5px; }
   .hx-money { font-size: 12px; }
+  .hx-dg { margin-left: 5px; font-size: 10px; }
 }
