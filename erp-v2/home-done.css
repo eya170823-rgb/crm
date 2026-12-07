@@ -1,0 +1,154 @@
+/* ------------------------------------------------------------------
+ * home-done.css — 홈(대시보드) '계약완료' 목록 (2026-12-07 대표 지시)
+ *   · "계약완료 처리한 건은 대시보드에 써 줘"
+ *   · 색·레이아웃은 앱 그대로 두고, 홈 KPI 카드 아래에 카드 하나만 덧붙인다.
+ *   · 빌드 산출물(assets/)은 건드리지 않는다.
+ * ------------------------------------------------------------------ */
+
+.hx-done {
+  margin: 10px 0 14px;
+  padding: 12px 14px 10px;
+  background: #fff;
+  border: 1px solid #e3e8f0;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+.hx-done-h {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+  min-width: 0;
+}
+.hx-done-h .hx-title {
+  font: 700 13.5px/1.2 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color: var(--color-text, #1f2937);
+  letter-spacing: -.2px;
+  white-space: nowrap;
+}
+.hx-done-h .hx-title em {
+  font-style: normal;
+  font-weight: 600;
+  font-size: 12px;
+  color: #667085;
+  margin-left: 2px;
+}
+.hx-done-h .hx-sub {
+  margin-left: auto;
+  font: 600 11.5px/1.2 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color: #667085;
+  letter-spacing: -.2px;
+  white-space: nowrap;
+}
+
+.hx-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.hx-list > li + li .hx-row { border-top: 1px solid #f1f4f8; }
+
+.hx-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 6px;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 130ms ease;
+}
+.hx-row:hover { background: var(--color-row-hover, #f2f6fb); }
+.hx-row:active { background: #eaf0f9; }
+
+.hx-date {
+  display: block;
+  padding: 4px 0 3px;
+  border-radius: 6px;
+  background: var(--color-navy-050, #eaf0f9);
+  color: var(--color-navy-600, #1f4e8c);
+  font: 700 11.5px/1.1 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  letter-spacing: -.2px;
+  text-align: center;
+  white-space: nowrap;
+}
+.hx-date small {
+  display: block;
+  margin-top: 2px;
+  font-size: 9px;
+  font-weight: 600;
+  color: #667085;
+  letter-spacing: 0;
+}
+.hx-date.none { background: #f4f5f7; color: #98a2b3; }
+
+.hx-main { min-width: 0; }
+.hx-main b {
+  display: block;
+  font: 700 13px/1.25 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color: var(--color-text, #1f2937);
+  letter-spacing: -.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hx-main small {
+  display: block;
+  margin-top: 1px;
+  font: 500 11.5px/1.25 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color: #667085;
+  letter-spacing: -.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hx-money {
+  font: 700 12.5px/1.2 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color: var(--color-navy-900, #0f2544);
+  letter-spacing: -.2px;
+  white-space: nowrap;
+}
+.hx-money em {
+  font-style: normal;
+  font-weight: 600;
+  color: #667085;
+  margin-right: 3px;
+}
+.hx-money span { color: #98a2b3; font-weight: 600; margin: 0 1px; }
+
+.hx-id {
+  display: inline-block;
+  margin-left: 5px;
+  font: 600 10.5px/1 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color: #98a2b3;
+  letter-spacing: 0;
+  vertical-align: 1px;
+}
+
+/* 더 있을 때 */
+.hx-more {
+  display: block;
+  margin-top: 6px;
+  padding: 6px 0 2px;
+  border: 0;
+  border-top: 1px solid #f1f4f8;
+  width: 100%;
+  background: none;
+  color: var(--color-navy-600, #1f4e8c);
+  font: 600 11.5px/1.2 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  letter-spacing: -.2px;
+  text-align: center;
+  cursor: pointer;
+}
+.hx-more:hover { text-decoration: underline; }
+
+@media (max-width: 767px) {
+  .hx-done { margin: 8px 0 12px; padding: 10px 10px 8px; }
+  .hx-row { grid-template-columns: 42px minmax(0, 1fr) auto; gap: 8px; padding: 7px 4px; }
+  .hx-main b { font-size: 12.5px; }
+  .hx-money { font-size: 12px; }
+}
