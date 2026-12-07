@@ -386,8 +386,10 @@
     window.addEventListener('focus', tick);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
     window.addEventListener('erp-listing-saved', function () {
+      /* 매물관리에서 저장하면 앱이 표를 다시 받아 저장한다 — 그 뒤에 한 번씩 다시 읽는다 */
       rows = null; rowsAt = 0;
-      window.setTimeout(function () { try { refresh(true); } catch (e) { } }, 700);
+      window.setTimeout(function () { try { refresh(true); } catch (e) { } }, 1200);
+      window.setTimeout(function () { try { refresh(true); } catch (e) { } }, 4500);
     });
     window.addEventListener('erp-photo-count', function () { rowsAt = 0; });
   }
