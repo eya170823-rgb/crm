@@ -3,158 +3,63 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>브리즈디자인 | 철거 · 수리 · 화장실 공사</title>
+<title>브리즈디자인 | 제주 철거 · 수리 · 화장실 공사</title>
 <meta name="description" content="제주 철거, 집수리, 화장실(욕실) 리모델링. 브리즈디자인이 직접 시공한 현장 사진을 확인하세요.">
-<meta name="theme-color" content="#FBF7EF">
+<meta name="theme-color" content="#f4f2ed">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=Josefin+Sans:wght@300;400;600;700&family=Noto+Serif+KR:wght@300;400&display=swap">
 <link rel="stylesheet" href="style.css">
 <script src="config.js"></script>
 </head>
-<body>
-
-<header class="hd" id="hd">
-  <div class="wrap hd-in">
-    <a href="#top" class="logo">BREEZE<span>DESIGN</span></a>
-    <nav class="pc-nav">
-      <a href="#service">공사 종류</a><a href="#works">작업 사례</a><a href="#process">진행 순서</a><a href="#about">업체 소개</a>
-    </nav>
-    <a class="hd-tel js-tel" href="#"><span class="js-phone"></span></a>
-    <button class="menu-btn" id="menuBtn" aria-label="메뉴 열기" aria-expanded="false"><i></i><i></i></button>
+<body class="is-home" data-page="home">
+<header class="site-header" id="hd">
+  <div class="bar">
+    <a class="logo" href="index.html" aria-label="브리즈디자인 홈"><svg viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 26c6-9 12-9 18 0s12 9 18 0M2 18c6-9 12-9 18 0s12 9 18 0M2 10c6-9 12-9 18 0s12 9 18 0"/></svg><span>BREEZE DESIGN</span></a>
+    <nav class="gnb" aria-label="주메뉴"><ul><li><a href="story.html">STORY</a></li><li><a href="portfolio.html">PORTFOLIO</a></li><li><a href="commercial.html">COMMERCIAL</a></li><li><a href="consulting.html">CONSULTANT</a></li><li><a href="about.html">ABOUT</a></li><li><a href="sns.html">SNS</a></li></ul></nav>
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="메뉴 열기"><i></i><i></i><i></i></button>
   </div>
 </header>
-
-<div class="ov" id="ov" hidden>
-  <div class="wrap ov-in">
-    <a href="#service"><em>SERVICE</em>공사 종류</a>
-    <a href="#works"><em>WORKS</em>작업 사례</a>
-    <a href="#process"><em>PROCESS</em>진행 순서</a>
-    <a href="#about"><em>ABOUT</em>업체 소개</a>
-    <a href="#contact"><em>CONTACT</em>견적 문의</a>
-    <p class="ov-tel"><a class="js-tel" href="#"><span class="js-phone"></span></a></p>
-  </div>
+<div class="m-menu" id="ov" aria-hidden="true">
+  <div class="top"><a class="logo" href="index.html"><span>BREEZE DESIGN</span></a><button class="close" id="menuClose" type="button">CLOSE</button></div>
+  <ul><li><a href="story.html">STORY<small>브리즈디자인 이야기</small></a></li><li><a href="portfolio.html">PORTFOLIO<small>작업 사례</small></a></li><li><a href="commercial.html">COMMERCIAL<small>상가 · 사무실</small></a></li><li><a href="consulting.html">CONSULTANT<small>견적 문의</small></a></li><li><a href="about.html">ABOUT<small>오시는 길</small></a></li><li><a href="sns.html">SNS<small>블로그</small></a></li></ul>
+  <p class="contact"><span class="js-addr"></span><br>TEL <a class="js-tel" href="#"><span class="js-phone"></span></a></p>
 </div>
-
-<main id="top">
-<section class="hero">
-  <div class="wrap hero-in">
-    <div class="hero-txt">
-      <p class="eyebrow">DEMOLITION · REPAIR · BATHROOM</p>
-      <h1>필요한 만큼만,<br>깔끔하게 고칩니다.</h1>
-      <p class="lead">철거부터 수리, 화장실 공사까지.<br>현장 확인 후 항목별로 견적을 드리고, 공사 과정은 사진으로 공유합니다.</p>
-      <div class="cta">
-        <a class="btn js-tel" href="#">전화로 견적 문의</a>
-        <a class="btn btn-line js-sms" href="#">문자로 사진 보내기</a>
-      </div>
-    </div>
-    <div class="hero-pics" id="heroPics" aria-hidden="true">
-      <div class="hp hp1"><span>철거</span></div>
-      <div class="hp hp2"><span>수리</span></div>
-      <div class="hp hp3"><span>화장실</span></div>
-    </div>
+<main id="top" class=""><section class="hero" aria-label="대표 시공 사례">
+  <div id="slides"></div>
+  <div class="center">
+    <p class="lead"><b>BREEZE DESIGN</b>필요한 만큼만, 깔끔하게 고칩니다</p>
+    <a class="btn-pill" href="consulting.html">견적 문의하기</a>
   </div>
+  <div class="ctrl" id="ctrl" hidden><span class="now">01</span><span class="track"><i></i></span><span class="total">01</span>
+    <button class="prev" type="button" aria-label="이전 사진"><svg viewBox="0 0 9 15" fill="none" stroke="currentColor"><path d="M8 1 1.5 7.5 8 14"/></svg></button>
+    <button class="next" type="button" aria-label="다음 사진"><svg viewBox="0 0 9 15" fill="none" stroke="currentColor"><path d="m1 1 6.5 6.5L1 14"/></svg></button></div>
 </section>
-
-<section class="strip">
-  <div class="wrap strip-in">
-    <div><b>01</b><strong>현장 방문 견적</strong><span>항목별 금액 안내</span></div>
-    <div><b>02</b><strong>직접 시공</strong><span>재하청 없는 책임 시공</span></div>
-    <div><b>03</b><strong>사진 기록</strong><span>공사 전·중·후 공유</span></div>
-    <div><b>04</b><strong>사후 관리</strong><span>시공 부위 하자 대응</span></div>
-  </div>
-</section>
-
-<section id="service" class="sec">
+<section class="section"><div class="wrap greeting">
+  <div><p class="eyebrow">Jeju Demolition · Repair · Bathroom</p><h2 class="title">제주 철거 · 수리<br>화장실 공사 브리즈디자인</h2></div>
+  <div class="body"><p>브리즈디자인은 철거와 수리, 화장실 공사를 직접 시공하는 팀입니다. 불필요한 공정은 권하지 않고, 필요한 공사만 정확하게 설명드립니다.</p>
+  <p>현장을 직접 보고 항목별로 견적을 드리며, 공사 과정은 사진으로 공유합니다. <span class="js-area"></span> 방문 견적이 가능합니다.</p>
+  <p><a class="btn-line" href="story.html">브리즈디자인 이야기</a></p></div></div></section>
+<section class="section points-sec"><div class="wrap"><p class="eyebrow">How We Work</p><h2 class="title">브리즈디자인이 일하는 방식</h2>
+  <ul class="points">
+    <li><b>현장 방문 견적</b><span>집을 직접 보고 상태를 확인한 뒤 항목별 금액을 안내합니다.</span></li>
+    <li><b>직접 시공</b><span>재하청 없이 책임지고 시공합니다.</span></li>
+    <li><b>필요한 공사만</b><span>불필요한 공정은 권하지 않습니다.</span></li>
+    <li><b>사진 기록 공유</b><span>공사 전·중·후 사진을 남기고 공유합니다.</span></li>
+    <li><b>투명한 견적</b><span>공정별 금액을 미리 확인하고 시작합니다.</span></li>
+    <li><b>사후 관리</b><span>시공 부위 하자는 끝까지 대응합니다.</span></li></ul></div></section>
+<section class="section"><div class="wrap"><p class="eyebrow">Recent Works</p><h2 class="title">최근 시공 사례</h2>
+  <div id="grid" class="grid"></div><p id="empty" class="empty" hidden>현장 사진을 준비하고 있습니다. 공사 사진은 올라오는 즉시 이곳에 표시됩니다.</p>
+  <p class="home-more"><a class="btn-line" href="portfolio.html">시공 사례 전체 보기</a> <a class="btn-pill dark" href="consulting.html">무료 방문 견적 문의</a></p></div></section></main>
+<footer class="site-footer">
   <div class="wrap">
-    <header class="sh"><p>SERVICE</p><h2>공사 종류</h2></header>
-    <article class="svc">
-      <b>01</b><h3>철거</h3>
-      <p>주방·욕실·벽체·바닥 등 필요한 부분만 철거하고, 폐기물 처리와 원상복구까지 마무리합니다.</p>
-      <ul><li>부분·전체 철거</li><li>폐기물 처리</li><li>원상복구</li></ul>
-    </article>
-    <article class="svc">
-      <b>02</b><h3>집수리</h3>
-      <p>누수, 타일 깨짐, 문·창호, 도배·장판 등 생활 속 하자를 원인부터 확인하고 고칩니다.</p>
-      <ul><li>누수·방수 보수</li><li>타일·실리콘</li><li>문·창호·도배·장판</li></ul>
-    </article>
-    <article class="svc">
-      <b>03</b><h3>화장실 공사</h3>
-      <p>방수부터 타일, 도기·수전 교체까지. 욕실 한 곳을 처음부터 끝까지 시공합니다.</p>
-      <ul><li>방수·배관</li><li>타일 시공</li><li>도기·수전·욕실장</li></ul>
-    </article>
-  </div>
-</section>
-
-<section id="works" class="sec sec-tint">
-  <div class="wrap">
-    <header class="sh sh-row">
-      <div><p>WORKS</p><h2>작업 사례</h2></div>
-      <div class="tabs" role="tablist">
-        <button class="on" data-k="">전체</button><button data-k="철거">철거</button><button data-k="수리">수리</button><button data-k="화장실">화장실</button>
-      </div>
-    </header>
-    <div id="grid" class="grid"></div>
-    <p id="empty" class="empty" hidden>현장 사진을 준비하고 있습니다.<br>공사 사진은 올라오는 즉시 이곳에 표시됩니다.</p>
-    <button id="more" class="btn btn-line more" hidden>더 보기</button>
-  </div>
-</section>
-
-<section id="process" class="sec">
-  <div class="wrap">
-    <header class="sh"><p>PROCESS</p><h2>진행 순서</h2></header>
-    <ol class="steps">
-      <li><b>1</b><strong>문의</strong><span>전화·문자로 현장 사진과 상황을 알려주세요.</span></li>
-      <li><b>2</b><strong>현장 방문·견적</strong><span>직접 확인 후 항목별 견적을 드립니다.</span></li>
-      <li><b>3</b><strong>계약·일정</strong><span>범위와 금액, 착공일을 정합니다.</span></li>
-      <li><b>4</b><strong>시공</strong><span>진행 상황을 사진으로 공유합니다.</span></li>
-      <li><b>5</b><strong>마감·사후관리</strong><span>뒷정리 후 하자 발생 시 대응합니다.</span></li>
-    </ol>
-  </div>
-</section>
-
-<section id="about" class="sec sec-tint">
-  <div class="wrap about">
-    <div>
-      <header class="sh"><p>ABOUT</p><h2>업체 소개</h2></header>
-      <p class="about-p">브리즈디자인은 철거와 수리, 화장실 공사를 직접 시공하는 팀입니다. 불필요한 공정은 권하지 않고, 필요한 공사만 정확하게 설명드립니다.</p>
-    </div>
-    <dl class="info">
-      <div><dt>시공 분야</dt><dd>철거 · 수리 · 화장실 공사</dd></div>
-      <div><dt>시공 지역</dt><dd class="js-area"></dd></div>
-      <div><dt>상담 시간</dt><dd class="js-hours"></dd></div>
-      <div><dt>전화</dt><dd><a class="js-tel" href="#"><span class="js-phone"></span></a></dd></div>
-    </dl>
-  </div>
-</section>
-
-<section id="contact" class="sec sec-dark">
-  <div class="wrap contact">
-    <header class="sh"><p>CONTACT</p><h2>견적 · 상담 문의</h2></header>
-    <a class="big-tel js-tel" href="#"><span class="js-phone"></span></a>
-    <p class="c-note">현장 사진을 문자로 보내주시면 대략적인 공사 범위를 먼저 안내해 드립니다.</p>
-    <div class="cta">
-      <a class="btn btn-light js-tel" href="#">전화하기</a>
-      <a class="btn btn-line-light js-sms" href="#">문자 보내기</a>
-    </div>
-  </div>
-</section>
-</main>
-
-<footer class="ft">
-  <div class="wrap">
-    <a href="#top" class="logo">BREEZE<span>DESIGN</span></a>
-    <p class="ft-l" id="ftInfo"></p>
-    <p class="copy">© BREEZE DESIGN. All Rights Reserved.</p>
+    <a class="logo" href="index.html"><span>BREEZE DESIGN</span></a>
+    <address id="ftInfo"></address>
+    <p class="copy"><span class="sns-links" id="ftSns"></span>Copyright © BREEZE DESIGN. All Rights Reserved.</p>
   </div>
 </footer>
-
-<div class="dock" aria-label="빠른 연락">
-  <a class="js-tel" href="#">전화 상담</a><a class="js-sms" href="#">문자 문의</a>
-</div>
-
-<div id="lb" class="lb" hidden>
-  <button class="lb-x" aria-label="닫기">×</button>
-  <button class="lb-n lb-p" aria-label="이전">‹</button>
-  <figure><img alt=""><figcaption></figcaption></figure>
-  <button class="lb-n lb-nx" aria-label="다음">›</button>
+<a class="float-btn js-kakao" href="#" aria-label="상담하기"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.53 2 10.88c0 2.8 1.86 5.26 4.66 6.65l-.95 3.48c-.08.3.26.54.52.37l4.13-2.74c.54.07 1.08.11 1.64.11 5.52 0 10-3.53 10-7.87S17.52 3 12 3z"/></svg><span>상담</span></a>
+<div id="lb" class="lightbox" hidden>
+  <button class="x" aria-label="닫기">CLOSE</button><button class="prev" aria-label="이전">‹</button><img alt=""><button class="next" aria-label="다음">›</button><p class="count"></p>
 </div>
 <script src="app.js"></script>
 </body>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SNS | 브리즈디자인</title>
+<meta name="description" content="브리즈디자인 카카오톡 채널, 인스타그램, 블로그.">
+<meta name="theme-color" content="#f4f2ed">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=Josefin+Sans:wght@300;400;600;700&family=Noto+Serif+KR:wght@300;400&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+</head>
+<body class="is-sub" data-page="sns">
+<header class="site-header solid" id="hd">
+  <div class="bar">
+    <a class="logo" href="index.html" aria-label="브리즈디자인 홈"><svg viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 26c6-9 12-9 18 0s12 9 18 0M2 18c6-9 12-9 18 0s12 9 18 0M2 10c6-9 12-9 18 0s12 9 18 0"/></svg><span>BREEZE DESIGN</span></a>
+    <nav class="gnb" aria-label="주메뉴"><ul><li><a href="story.html">STORY</a></li><li><a href="portfolio.html">PORTFOLIO</a></li><li><a href="commercial.html">COMMERCIAL</a></li><li><a href="consulting.html">CONSULTANT</a></li><li><a href="about.html">ABOUT</a></li><li><a href="sns.html" aria-current="page">SNS</a></li></ul></nav>
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="메뉴 열기"><i></i><i></i><i></i></button>
+  </div>
+</header>
+<div class="m-menu" id="ov" aria-hidden="true">
+  <div class="top"><a class="logo" href="index.html"><span>BREEZE DESIGN</span></a><button class="close" id="menuClose" type="button">CLOSE</button></div>
+  <ul><li><a href="story.html">STORY<small>브리즈디자인 이야기</small></a></li><li><a href="portfolio.html">PORTFOLIO<small>작업 사례</small></a></li><li><a href="commercial.html">COMMERCIAL<small>상가 · 사무실</small></a></li><li><a href="consulting.html">CONSULTANT<small>견적 문의</small></a></li><li><a href="about.html">ABOUT<small>오시는 길</small></a></li><li><a href="sns.html">SNS<small>블로그</small></a></li></ul>
+  <p class="contact"><span class="js-addr"></span><br>TEL <a class="js-tel" href="#"><span class="js-phone"></span></a></p>
+</div>
+<main id="top" class="page"><div class="wrap page-head"><h1>SNS</h1><p>시공 과정과 완공 소식을 올립니다.</p></div><section class="section tight"><div class="wrap"><div class="sns-blocks" id="snsBlocks"></div>
+  <p id="snsEmpty" class="empty" hidden>SNS 채널을 준비하고 있습니다. 그동안은 전화나 문자로 문의해 주세요.</p></div></section></main>
+<footer class="site-footer">
+  <div class="wrap">
+    <a class="logo" href="index.html"><span>BREEZE DESIGN</span></a>
+    <address id="ftInfo"></address>
+    <p class="copy"><span class="sns-links" id="ftSns"></span>Copyright © BREEZE DESIGN. All Rights Reserved.</p>
+  </div>
+</footer>
+<a class="float-btn js-kakao" href="#" aria-label="상담하기"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.53 2 10.88c0 2.8 1.86 5.26 4.66 6.65l-.95 3.48c-.08.3.26.54.52.37l4.13-2.74c.54.07 1.08.11 1.64.11 5.52 0 10-3.53 10-7.87S17.52 3 12 3z"/></svg><span>상담</span></a>
+<div id="lb" class="lightbox" hidden>
+  <button class="x" aria-label="닫기">CLOSE</button><button class="prev" aria-label="이전">‹</button><img alt=""><button class="next" aria-label="다음">›</button><p class="count"></p>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
