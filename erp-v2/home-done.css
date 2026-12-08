@@ -243,9 +243,16 @@
   .home-news > .home-news-item.home-ai,
   .home-news > .home-news-fold { grid-column: 1 / -1; }
 
-  /* 🥕 당근 거래완료 — 접힌 동안은 '공실예정' 옆 한 칸 */
-  .home-news > .hx-done { grid-column: auto; align-self: center; }
+  /* 🥕 당근 거래완료 — 접힌 동안은 '공실예정' 옆 한 칸, 알약처럼 보이게 */
+  .home-news > .hx-done { grid-column: auto; align-self: stretch; }
   .home-news > .hx-done.is-open { grid-column: 1 / -1; }
+  .home-news > .hx-done:not(.is-open) {
+    display: flex;
+    align-items: center;
+    background: #f2f4f7;
+    border: 1px solid #e4e7ec;
+    border-radius: 14px;
+  }
   .home-news > .hx-done .hx-done-head { gap: 5px; padding: 3px 9px; }
   .home-news > .hx-done .hx-title { font-size: 12.5px; }
   .home-news > .hx-done .hx-total { font-size: 11px; padding: 0 5px; border-radius: 9px; }
