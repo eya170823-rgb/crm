@@ -253,7 +253,7 @@
         if (o && o.id) map[String(o.id)] = String(o.name || o.id);
       });
       S.staff = map;
-      if (S.view === 'form') renderDrawer();
+      /* 입력 중인 화면은 건드리지 않는다(치던 값이 날아가지 않게) */
       if (S.open && S.view === 'list') renderDrawer();
     });
   }
