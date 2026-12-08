@@ -283,11 +283,23 @@
 
   /* ---------------- 일정 읽기 ---------------- */
 
+  /* 여러 날 일정은 사무실일정 시트가 endDate 칸을 저장하지 않는다(2026-12-08 확인).
+     그래서 끝나는 날은 비고(note) 앞머리 표식 '[~YYYY-MM-DD]' 로 함께 남긴다. */
+  var RANGE_RE = /^\[~(\d{4}-\d{2}-\d{2})\]\s*/;
+
+  function splitNote(note) {
+    var t = s(note);
+    var m = t.match(RANGE_RE);
+    if (!m) return { endDate: '', note: t };
+    return { endDate: ymd(m[1]), note: t.replace(RANGE_RE, '') };
+  }
+
   function normEvent(r) {
     var o = r || {};
     var date = ymd(o.date);
     if (!date) return null;
-    var end = ymd(o.endDate);
+    var got = splitNote(o.note);
+    var end = ymd(o.endDate) || got.endDate;
     if (!end || end < date) end = '';
     return {
       id: s(o.id),
@@ -299,7 +311,7 @@
       kind: s(o.kind) || '기타',
       agent: s(o.agent),
       listingId: s(o.listingId),
-      note: s(o.note),
+      note: got.note,
       updatedAt: s(o.updatedAt)
     };
   }
@@ -857,6 +869,7 @@
       if (!dd) { S.err = '날짜를 골라 주세요'; renderDrawer(); return; }
       var de = ymd(d2.value);
       if (de && de < dd) { S.err = '종료일이 시작일보다 앞입니다'; renderDrawer(); return; }
+      var memo = s(note.value);
       var data = {
         id: e.id || ('EV' + Date.now() + Math.random().toString(36).slice(2, 5)),
         date: dd,
@@ -866,19 +879,23 @@
         title: t,
         kind: picked,
         agent: s(agent.value) || agentName(),
-        note: s(note.value),
+        note: (de ? '[~' + de + '] ' : '') + memo,
         listingId: e.listingId || '',
         updatedAt: nowStr()
       };
-      doSave(data);
+      var shown = {
+        id: data.id, date: dd, endDate: de || '', time: data.time, endTime: data.endTime,
+        title: t, kind: picked, agent: data.agent, note: memo, listingId: data.listingId
+      };
+      doSave(data, shown);
     });
 
     try { title.focus(); } catch (err) { }
   }
 
-  function doSave(data) {
+  function doSave(data, shown) {
     S.saving = true; S.err = '';
-    S.edit = data;                 /* 실패해도 입력한 값이 남아 있게 */
+    S.edit = shown || data;        /* 실패해도 입력한 값이 남아 있게 */
     S.view = 'form';
     renderDrawer();
     apiPost({ action: 'upsert', type: 'events', data: data }).then(function (res) {
