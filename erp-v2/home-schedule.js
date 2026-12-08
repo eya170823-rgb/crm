@@ -37,7 +37,7 @@
   var S = {
     events: null, evAt: 0, evLoading: false,
     rows: null, rowsAt: 0, rowsLoading: false, rowsRev: 0,
-    who: '',
+    who: '', meId: '', staff: null,   /* staffList: id → 이름 */
     open: null,          /* 열려 있는 날짜 YYYY-MM-DD */
     view: 'list',        /* 'list' | 'form' */
     edit: null,          /* 수정 중인 일정 객체 */
@@ -218,9 +218,43 @@
 
   function actionJoin(u) { return u.indexOf('?') < 0 ? '?' : '&'; }
 
+  /* 로그인한 사람의 이름. ping 의 who 는 권한명('대표')이라 그대로 쓰지 않고,
+     앱의 직원 명부(staffList)에서 ping 의 id 로 찾아 이름(예: 박정희소장)을 쓴다. */
+  function staffName(id) {
+    if (!id) return '';
+    var m = S.staff && S.staff[id];
+    return m ? String(m) : '';
+  }
+
   function agentName() {
-    /* 앱이 로그인 때 저장해 둔 계정명(예: 박정희소장)을 우선 — ping 의 who 는 '대표'로 온다 */
+    var byId = staffName(S.meId);
+    if (byId) return byId;
+    if (S.staff && S.who) {
+      for (var k in S.staff) { if (String(S.staff[k]) === S.who) return S.who; }
+    }
     return ls('erp2_last_account') || S.who || '박정희소장';
+  }
+
+  /* 담당자 표시: 명부의 staff_… 번호면 이름으로 바꿔 보여 준다(옛 줄 포함) */
+  function showAgent(a) {
+    var v = s(a);
+    if (!v) return '';
+    return staffName(v) || v;
+  }
+
+  function refreshStaff() {
+    if (S.staff) return;
+    apiPost({ action: 'staffList' }).then(function (res) {
+      var arr = Array.isArray(res.result) ? res.result : null;
+      if (!arr) return;
+      var map = {};
+      arr.forEach(function (o) {
+        if (o && o.id) map[String(o.id)] = String(o.name || o.id);
+      });
+      S.staff = map;
+      if (S.view === 'form') renderDrawer();
+      if (S.open && S.view === 'list') renderDrawer();
+    });
   }
 
   function apiPost(body) {
@@ -292,7 +326,11 @@
   function refreshWho() {
     if (S.who) return;
     apiPing().then(function (j) {
-      if (j && j.who) S.who = s(j.who);
+      if (j) {
+        if (j.who) S.who = s(j.who);
+        if (j.id) S.meId = s(j.id);
+      }
+      refreshStaff();
       if (S.view === 'form') renderDrawer();
     });
   }
@@ -504,7 +542,7 @@
       list.slice(0, 2).forEach(function (e) {
         var b = el('button', 'hs-chip hs-c-' + kindCls(e.kind));
         b.type = 'button';
-        b.title = e.title + ' · ' + e.kind + (e.agent ? ' · ' + e.agent : '') +
+        b.title = e.title + ' · ' + e.kind + (e.agent ? ' · ' + showAgent(e.agent) : '') +
           (e.note ? '\n' + e.note : '') + '\n(눌러서 수정·삭제)';
         if (e.time) b.appendChild(el('span', 'hs-ct', e.time + ' '));
         b.appendChild(el('span', 'hs-cn', e.title.length > 9 ? e.title.slice(0, 9) + '…' : e.title));
@@ -659,7 +697,7 @@
         var b = el('b', null, timeLabel(e) + ' ' + e.title);
         edit.appendChild(b);
         var span = e.endDate && e.endDate !== e.date ? ' ~ ' + md(e.endDate) : '';
-        edit.appendChild(el('small', null, e.kind + (e.agent ? ' · ' + e.agent : '') + span));
+        edit.appendChild(el('small', null, e.kind + (e.agent ? ' · ' + showAgent(e.agent) : '') + span));
         if (e.note) edit.appendChild(el('small', 'hs-note', e.note));
         edit.addEventListener('click', function (ev) {
           ev.preventDefault();
@@ -982,7 +1020,8 @@
       events: (S.events || []).length,
       eventsLoaded: S.events !== null,
       rows: (S.rows || []).length,
-      who: S.who,
+      who: S.who, meId: S.meId, staff: S.staff ? Object.keys(S.staff).length : 0,
+      agent: agentName(),
       open: S.open,
       view: S.view,
       chips: document.querySelectorAll('.hs-cell .hs-chip').length,
