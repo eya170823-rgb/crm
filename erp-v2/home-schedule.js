@@ -222,17 +222,18 @@
      앱의 직원 명부(staffList)에서 ping 의 id 로 찾아 이름(예: 박정희소장)을 쓴다. */
   function staffName(id) {
     if (!id) return '';
+    /* 백엔드는 대표 계정을 id 'admin'(권한명 '대표')으로 준다 — 앱도 이때 이름을 박정희소장으로 보여 준다 */
+    if (id === 'admin') return '박정희소장';
     var m = S.staff && S.staff[id];
-    return m ? String(m) : '';
+    if (!m || m === '대표') return '';
+    return String(m);
   }
 
   function agentName() {
     var byId = staffName(S.meId);
     if (byId) return byId;
-    if (S.staff && S.who) {
-      for (var k in S.staff) { if (String(S.staff[k]) === S.who) return S.who; }
-    }
-    return ls('erp2_last_account') || S.who || '박정희소장';
+    var a = ls('erp2_last_account');
+    return a && a !== '대표' ? a : '박정희소장';
   }
 
   /* 담당자 표시: 명부의 staff_… 번호면 이름으로 바꿔 보여 준다(옛 줄 포함) */
