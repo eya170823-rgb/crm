@@ -218,6 +218,11 @@
 
   function actionJoin(u) { return u.indexOf('?') < 0 ? '?' : '&'; }
 
+  function agentName() {
+    /* 앱이 로그인 때 저장해 둔 계정명(예: 박정희소장)을 우선 — ping 의 who 는 '대표'로 온다 */
+    return ls('erp2_last_account') || S.who || '박정희소장';
+  }
+
   function apiPost(body) {
     var u = gasUrl(), t = token();
     if (!u || !t) return Promise.resolve({ ok: false, error: '로그인이 필요합니다' });
@@ -762,7 +767,7 @@
     f5.appendChild(el('span', 'hs-lb', '담당자'));
     var agent = el('input', 'hs-in');
     agent.type = 'text';
-    agent.value = e.agent || S.who || '박정희소장';
+    agent.value = e.agent || agentName();
     f5.appendChild(agent);
     body.appendChild(f5);
 
@@ -821,7 +826,7 @@
         endTime: hhmm(t2.value),
         title: t,
         kind: picked,
-        agent: s(agent.value) || S.who || '박정희소장',
+        agent: s(agent.value) || agentName(),
         note: s(note.value),
         listingId: e.listingId || '',
         updatedAt: nowStr()
