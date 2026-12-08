@@ -4,8 +4,11 @@
  *   → 1차의 '계약완료' 카드를 대신해, 당근부동산에 올렸던 매물 중
  *     상태가 '거래완료'로 바뀐 건만 모아 보여 준다.
  *
- *   · 앱 코드(assets/)와 메뉴·동선은 그대로 두고, 홈 KPI 카드 바로 아래에
- *     카드 하나를 얹는다(완료일·건물/호실·지번·담당자·거래유형/금액, 당근 글번호).
+ *   · 2026-12-09 대표 지시: "당근거래완료건 도 펼쳐서말고 위로"
+ *                       "위에줄이 너무많아서 스크롤이길어짐"
+ *     → KPI 아래 크게 펼쳐 두었던 카드를 내리고, 홈 상단 요약 줄(home-news) 안
+ *       '🥕 당근 거래완료 34건 ▾' 한 줄 접힘으로 올린다. 누를 때만 목록이 펼쳐진다
+ *       (완료일·건물/호실·지번·담당자·금액·당근 글번호).
  *   · 줄을 누르면 매물관리 화면이 그 매물번호로 걸러 열린다(앱의 erp.findQ 사용).
  *   · 데이터는 앱이 이미 받아 IndexedDB(breeze-erp2-cache > tables)에 저장해 둔
  *     '매물관리|<토큰해시>' 행을 그대로 읽는다. 없을 때만 GAS API를 한 번 부른다.
@@ -24,7 +27,6 @@
 
   var HOME_RE = /\/erp-v2\/?$/;
   var POLL_MS = 900;
-  var MAX_ROWS = 6;          /* 처음에 보여 줄 줄 수(넘으면 '더 보기') */
   var STALE_MS = 5 * 60e3;   /* 저장본이 이보다 오래되면 다시 읽는다 */
 
   var rows = null;           /* 매물관리 전체 행 */
@@ -279,18 +281,37 @@
     return parts.join(' · ');
   }
 
+  /* 접힌 한 줄 — 홈 상단 요약 줄(home-news)의 '새 소식' 접힘과 같은 모양.
+   * 처음에는 제목·건수만 보이고, 누를 때만 그 자리에서 목록이 내려온다. */
   function buildSection() {
-    var sec = el('section', 'hx-done');
-    sec.setAttribute('data-hx', 'dg-done');
-    sec.setAttribute('aria-label', '당근 거래완료 매물');
+    sig = '';
+    var fold = el('div', 'home-news-fold hx-done');
+    fold.setAttribute('data-hx', 'dg-done');
+    fold.setAttribute('aria-label', '당근 거래완료 매물');
 
-    var head = el('div', 'hx-done-h');
-    head.appendChild(el('span', 'hx-title', '🥕 당근 거래완료'));
-    head.appendChild(el('span', 'hx-sub'));
-    sec.appendChild(head);
+    var head = el('button', 'home-news-fold-head hx-done-head');
+    head.type = 'button';
+    head.setAttribute('aria-expanded', 'false');
+    head.setAttribute('aria-controls', 'hx-done-body');
+    head.appendChild(el('span', 'hx-car', '🥕'));
+    head.appendChild(el('b', 'home-news-title hx-title', '당근 거래완료'));
+    head.appendChild(el('em', 'hx-total', '0건'));
+    head.appendChild(el('span', 'hx-week'));
+    head.appendChild(el('i', 'hx-caret', '▾'));
+    head.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      expanded = !expanded;
+      sig = '';
+      try { tick(); } catch (e) { }
+    });
+    fold.appendChild(head);
 
-    sec.appendChild(el('ul', 'hx-list'));
-    return sec;
+    var body = el('div', 'hx-done-body');
+    body.id = 'hx-done-body';
+    body.hidden = true;
+    fold.appendChild(body);
+
+    return fold;
   }
 
   function paint(sec, D) {
@@ -300,32 +321,41 @@
       next += s(r.id) + '|' + s(r.status) + '|' + doneDate(r) + '|' + s(r.price) + '/' + s(r.rentAmt)
         + '|' + (dg && dg.no ? dg.no : '') + ';';
     });
-    next += '#' + expanded;
+    next += '#' + (expanded ? 'E' : 'C');
     if (next === sig) return;
     sig = next;
 
-    var head = sec.querySelector('.hx-done-h');
-    if (head) {
-      var t = head.querySelector('.hx-title');
-      if (t) {
-        t.textContent = '🥕 당근 거래완료 ';
-        t.appendChild(el('em', null, D.length + '건'));
-      }
-      var sub = head.querySelector('.hx-sub');
-      if (sub) {
-        var td = countToday(D);
-        sub.textContent = td > 0
-          ? '오늘 ' + td + '건'
-          : (countWeek(D) > 0 ? '최근 7일 ' + countWeek(D) + '건' : '');
-      }
+    var total = sec.querySelector('.hx-total');
+    if (total) total.textContent = D.length + '건';
+
+    var week = sec.querySelector('.hx-week');
+    if (week) {
+      var td = countToday(D), wk = countWeek(D);
+      week.textContent = td > 0
+        ? '오늘 ' + td + '건'
+        : (wk > 0 ? '최근 7일 ' + wk + '건' : '');
     }
 
-    var list = sec.querySelector('.hx-list');
-    if (!list) return;
-    while (list.firstChild) list.removeChild(list.firstChild);
+    var head = sec.querySelector('.hx-done-head');
+    if (head) head.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    var caret = sec.querySelector('.hx-caret');
+    if (caret) caret.textContent = expanded ? '▴' : '▾';
+    if (expanded) {
+      if (sec.className.indexOf('is-open') < 0) sec.className += ' is-open';
+    } else {
+      sec.className = sec.className.replace(/\s*is-open/g, '');
+    }
 
-    var show = expanded ? D : D.slice(0, MAX_ROWS);
-    show.forEach(function (r) {
+    var body = sec.querySelector('.hx-done-body');
+    if (!body) return;
+    while (body.firstChild) body.removeChild(body.firstChild);
+    if (!expanded) { body.hidden = true; return; }
+    body.hidden = false;
+
+    var list = el('ul', 'hx-list');
+    body.appendChild(list);
+
+    D.forEach(function (r) {
       var dg = dgInfo(r);
       var li = el('li');
       var a = el('a', 'hx-row');
@@ -371,22 +401,6 @@
       li.appendChild(a);
       list.appendChild(li);
     });
-
-    var old = sec.querySelector('.hx-more');
-    if (old && old.parentNode) old.parentNode.removeChild(old);
-    if (D.length > MAX_ROWS) {
-      var more = el('button', 'hx-more', expanded
-        ? '접기 ▴'
-        : '당근 거래완료 ' + D.length + '건 모두 보기 ▾');
-      more.type = 'button';
-      more.addEventListener('click', function (ev) {
-        ev.preventDefault();
-        expanded = !expanded;
-        sig = '';
-        try { tick(); } catch (e) { }
-      });
-      sec.appendChild(more);
-    }
   }
 
   function removeSection() {
@@ -411,19 +425,43 @@
     return D;
   }
 
+  /* 홈 상단 요약 줄(home-news) 안, 짧은 요약 알약(공실예정) 바로 뒤에 앉힌다.
+   *   · 휴대폰: 알약 칸이 2열이라 '공실예정 | 당근 거래완료'로 나란히 한 줄이 된다.
+   *   · 넓은 화면: CSS order 로 '새 소식' 접힘 바로 위에 놓인다(home-done.css).
+   * 요약 줄이 없는 화면이면 KPI 카드 위에 한 줄로 붙인다. */
   function applyHome() {
     if (!onHome()) { removeSection(); return; }
     if (!rows) { refresh(false); return; }
     var D = pick();
 
-    var anchor = document.querySelector('main .home-kpi');
-    if (!anchor) return;
+    var box = document.querySelector('main .home-news');
+    var kpi = document.querySelector('main .home-kpi');
+    if (!box && !kpi) return;
     if (!D.length) { removeSection(); return; }
 
     var sec = document.querySelector('[data-hx="dg-done"]');
     if (!sec) sec = buildSection();
-    if (sec.parentNode !== anchor.parentNode || sec.previousElementSibling !== anchor) {
-      anchor.parentNode.insertBefore(sec, anchor.nextSibling);
+
+    if (box) {
+      if (sec.className.indexOf('hx-in-news') < 0) sec.className += ' hx-in-news';
+      /* AI 업무비서 알약 앞(=짧은 요약 알약들 뒤)에 둔다 */
+      var mark = null, kids = box.children, i;
+      for (i = 0; i < kids.length; i++) {
+        if (kids[i] !== sec && kids[i].classList
+          && (kids[i].classList.contains('home-ai') || kids[i].classList.contains('home-news-fold'))) {
+          mark = kids[i]; break;
+        }
+      }
+      if (mark) {
+        if (sec.parentNode !== box || sec.nextElementSibling !== mark) box.insertBefore(sec, mark);
+      } else if (sec.parentNode !== box) {
+        box.appendChild(sec);
+      }
+    } else {
+      sec.className = sec.className.replace(/\s*hx-in-news/g, '');
+      if (sec.parentNode !== kpi.parentNode || sec.nextElementSibling !== kpi) {
+        kpi.parentNode.insertBefore(sec, kpi);
+      }
     }
     paint(sec, D);
   }

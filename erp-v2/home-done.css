@@ -1,46 +1,97 @@
 /* ------------------------------------------------------------------
- * home-done.css — 홈(대시보드) '🥕 당근 거래완료' 목록 (2026-12-07 대표 지시)
- *   · "당근부동산 거래완료 된 거를 표시해 달라"
- *   · 색·레이아웃은 앱 그대로 두고, 홈 KPI 카드 아래에 카드 하나만 덧붙인다.
- *   · 빌드 산출물(assets/)은 건드리지 않는다.
+ * home-done.css — 홈(대시보드) '🥕 당근 거래완료'
+ *   2026-12-07 대표 지시 "당근부동산 거래완료 된 거를 표시해 달라" → KPI 아래 카드
+ *   2026-12-09 대표 지시 "당근거래완료건 도 펼쳐서말고 위로"
+ *                       "위에줄이 너무많아서 스크롤이길어짐"
+ *     → 상단 요약 줄(home-news) 안에 한 줄 접힘으로 올리고(누를 때만 펼침),
+ *       휴대폰에서는 짧은 요약 알약을 2열로 모아 위쪽 세로 길이를 줄인다.
+ *   · 색·메뉴·다른 배지(ui-extra)·일정(home-schedule)은 건드리지 않는다.
  * ------------------------------------------------------------------ */
 
-.hx-done {
-  margin: 10px 0 14px;
-  padding: 12px 14px 10px;
+/* ---------- 1. 한 줄 접힘 머리 ---------- */
+.hx-done.hx-in-news {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.hx-done:not(.hx-in-news) {
+  margin: 0 0 10px;
+  padding: 6px 12px 4px;
   background: #fff;
-  border: 1px solid #e3e8f0;
-  border-radius: 12px;
-  box-sizing: border-box;
+  border: 1px solid #d9e2ef;
+  border-left: 4px solid #1f4e8c;
+  border-radius: 8px;
 }
 
-.hx-done-h {
+.hx-done .hx-done-head {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 6px;
-  min-width: 0;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  margin: 0;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.hx-done-h .hx-title {
-  font: 700 13.5px/1.2 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  color: var(--color-text, #1f2937);
+.hx-car {
+  flex: 0 0 auto;
+  font-size: 13.5px;
+  line-height: 1;
+}
+.hx-done .hx-title {
+  margin: 0;
+  color: var(--color-navy-600, #1f4e8c);
+  font: 700 13.5px/1.3 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   letter-spacing: -.2px;
   white-space: nowrap;
 }
-.hx-done-h .hx-title em {
+.hx-total {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: var(--color-navy-050, #eaf0f9);
+  border: 1px solid #b9cdea;
+  color: var(--color-navy-600, #1f4e8c);
+  font: 700 12px/1.5 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   font-style: normal;
-  font-weight: 600;
-  font-size: 12px;
-  color: #667085;
-  margin-left: 2px;
+  white-space: nowrap;
 }
-.hx-done-h .hx-sub {
+.hx-week {
   margin-left: auto;
-  font: 600 11.5px/1.2 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   color: #667085;
+  font: 600 11.5px/1.2 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   letter-spacing: -.2px;
   white-space: nowrap;
 }
+.hx-week:empty { display: none; }
+
+/* '새 소식' 꺾쇠와 같은 자리에 작게 */
+.home-news-fold-head.hx-done-head .hx-caret {
+  flex: 0 0 auto;
+  margin-left: 2px;
+  color: #667085;
+  font-size: 12px;
+  font-style: normal;
+}
+.home-news-fold-head.hx-done-head .hx-week:empty + .hx-caret { margin-left: auto; }
+
+/* ---------- 2. 펼쳤을 때의 목록 ---------- */
+.hx-done-body {
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px solid #f1f4f8;
+  max-height: 58vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.hx-done-body[hidden] { display: none; }
 
 .hx-list {
   list-style: none;
@@ -151,26 +202,62 @@
 }
 .hx-dg.off { background: #f4f5f7; color: #98a2b3; }
 
-/* 더 있을 때 */
-.hx-more {
-  display: block;
-  margin-top: 6px;
-  padding: 6px 0 2px;
-  border: 0;
-  border-top: 1px solid #f1f4f8;
-  width: 100%;
-  background: none;
-  color: var(--color-navy-600, #1f4e8c);
-  font: 600 11.5px/1.2 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  letter-spacing: -.2px;
-  text-align: center;
-  cursor: pointer;
+/* ---------- 3. 넓은 화면: '새 소식' 접힘 바로 위에 ---------- *
+ * 요약 줄은 flex 이므로 order 로만 자리를 바꾼다(DOM 순서는 휴대폰 2열에 맞춰 둠).
+ *   0 = 계약·임장예정·공실확인·공실예정·AI 업무비서
+ *   1 = 🥕 당근 거래완료   2 = 새 소식   3 = 앱 아이콘 안내
+ */
+@media (min-width: 768px) {
+  .home-news > .hx-done { order: 1; }
+  .home-news > .home-news-fold:not([data-hx]) { order: 2; }
+  .home-news > .home-news-item:last-child { order: 3; }
 }
-.hx-more:hover { text-decoration: underline; }
 
+/* ---------- 4. 휴대폰: 위쪽 요약 줄을 2열로 접어 세로 길이를 줄인다 ---------- */
 @media (max-width: 767px) {
-  .hx-done { margin: 8px 0 12px; padding: 10px 10px 8px; }
-  .hx-row { grid-template-columns: 42px minmax(0, 1fr) auto; gap: 8px; padding: 7px 4px; }
+  .home-news {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+    gap: 6px !important;
+    padding: 7px 8px !important;
+    margin-bottom: 6px !important;
+  }
+  .home-news > * {
+    min-width: 0;
+    grid-column: 1 / -1;          /* 기본은 한 줄 전체 폭 */
+  }
+  .home-news > .home-news-item {
+    grid-column: auto;            /* 짧은 건수 알약은 두 칸씩 나란히 */
+    margin: 0 !important;
+    padding: 4px 9px !important;
+    border-radius: 14px !important;
+    font-size: 12.5px !important;
+    line-height: 1.35;
+  }
+  .home-news > .home-news-item.on { border: 1px solid #f7c58a; }
+  .home-news > .home-news-item b { font-size: 12.5px; }
+
+  /* 긴 글씨는 폭 전체 */
+  .home-news > a.home-news-item,
+  .home-news > .home-news-item.home-ai,
+  .home-news > .home-news-fold { grid-column: 1 / -1; }
+
+  /* 🥕 당근 거래완료 — 접힌 동안은 '공실예정' 옆 한 칸 */
+  .home-news > .hx-done { grid-column: auto; align-self: center; }
+  .home-news > .hx-done.is-open { grid-column: 1 / -1; }
+  .home-news > .hx-done .hx-done-head { gap: 5px; padding: 3px 0; }
+  .home-news > .hx-done .hx-title { font-size: 12.5px; }
+  .home-news > .hx-done .hx-total { font-size: 11px; padding: 0 5px; border-radius: 9px; }
+  .home-news > .hx-done .hx-week { display: none; }        /* 좁은 칸에서는 건수만 */
+  .home-news > .hx-done.is-open .hx-week { display: inline; font-size: 11px; }
+
+  .home-news > .home-news-fold-head .home-news-title { font-size: 13px; }
+  .home-news > .home-news-fold-head { padding: 1px 0; }
+
+  /* 펼친 목록은 휴대폰에서 조금 더 촘촘하게 */
+  .hx-done-body { max-height: 62vh; }
+  .hx-row { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 8px; padding: 6px 3px; }
   .hx-main b { font-size: 12.5px; }
   .hx-money { font-size: 12px; }
   .hx-dg { margin-left: 5px; font-size: 10px; }
