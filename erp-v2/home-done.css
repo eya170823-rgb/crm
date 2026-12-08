@@ -246,11 +246,13 @@
   /* 🥕 당근 거래완료 — 접힌 동안은 '공실예정' 옆 한 칸 */
   .home-news > .hx-done { grid-column: auto; align-self: center; }
   .home-news > .hx-done.is-open { grid-column: 1 / -1; }
-  .home-news > .hx-done .hx-done-head { gap: 5px; padding: 3px 0; }
+  .home-news > .hx-done .hx-done-head { gap: 5px; padding: 3px 9px; }
   .home-news > .hx-done .hx-title { font-size: 12.5px; }
   .home-news > .hx-done .hx-total { font-size: 11px; padding: 0 5px; border-radius: 9px; }
-  .home-news > .hx-done .hx-week { display: none; }        /* 좁은 칸에서는 건수만 */
-  .home-news > .hx-done.is-open .hx-week { display: inline; font-size: 11px; }
+  .home-news > .hx-done .hx-week { display: none; }          /* 좁은 칸에서는 건수만 */
+  .home-news > .hx-done .hx-caret { margin-left: auto; }
+  .home-news > .hx-done.is-open .hx-week { display: inline; margin-left: auto; font-size: 11px; }
+  .home-news > .hx-done.is-open .hx-caret { margin-left: 4px; }
 
   .home-news > .home-news-fold-head .home-news-title { font-size: 13px; }
   .home-news > .home-news-fold-head { padding: 1px 0; }
