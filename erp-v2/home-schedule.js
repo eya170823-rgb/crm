@@ -45,7 +45,8 @@
     rootEl: null,
     autoCache: {},       /* 날짜 → 자동 일정 (rowsRev 바뀌면 비운다) */
     cellSig: '',
-    applying: false
+    applying: false,
+    diag: ''
   };
 
   function el(tag, cls, text) {
@@ -144,6 +145,32 @@
     try { return JSON.parse(t); } catch (e) { return null; }
   }
 
+  /* GAS 웹앱은 첫 요청(콜드 스타트)에 JSON 대신 HTML 안내면을 돌려주기도 한다.
+     앱도 같은 까닭으로 3번까지 다시 부른다 — 똑같이 맞춘다. */
+  function readJson(url, opt) {
+    var attempt = 0;
+    function once() {
+      attempt++;
+      return fetch(url, opt || { cache: 'no-store' })
+        .then(function (r) {
+          return r.text().then(function (t) { return { status: r.status, text: t }; });
+        })
+        .then(function (o) {
+          var t = String(o.text || '').trim();
+          if (t.charAt(0) === '{') {
+            var j = parseJson(t);
+            if (j) return j;
+          }
+          throw new Error('서버가 JSON 대신 다른 응답을 보냈습니다(HTTP ' + o.status + ')');
+        })
+        .catch(function (e) {
+          if (attempt >= 3) throw e;
+          return new Promise(function (res) { window.setTimeout(res, 500 * attempt); }).then(once);
+        });
+    }
+    return once();
+  }
+
   function rowsOf(j) {
     if (!j) return null;
     if (j.ok === false) return null;
@@ -171,20 +198,22 @@
     if (!u || !t) return Promise.resolve(null);
     var url = u + actionJoin(u) + 'action=getAll&type=' + encodeURIComponent(type) +
       '&token=' + encodeURIComponent(t);
-    return fetch(url, { cache: 'no-store' })
-      .then(function (r) { return r.text(); })
-      .then(function (txt) { return rowsOf(parseJson(txt)); })
-      .catch(function () { return null; });
+    return readJson(url)
+      .then(function (j) {
+        if (!j) { S.diag = 'getAll ' + type + ': 빈 응답'; return null; }
+        if (j.ok === false) { S.diag = 'getAll ' + type + ': ' + s(j.error); return null; }
+        return rowsOf(j);
+      })
+      .catch(function (e) { S.diag = 'getAll ' + type + ': ' + ((e && e.message) || e); return null; });
   }
 
   function apiPing() {
     var u = gasUrl(), t = token();
     if (!u || !t) return Promise.resolve(null);
     var url = u + actionJoin(u) + 'action=ping&token=' + encodeURIComponent(t);
-    return fetch(url, { cache: 'no-store' })
-      .then(function (r) { return r.text(); })
-      .then(function (txt) { var j = parseJson(txt); return j && j.ok !== false ? j : null; })
-      .catch(function () { return null; });
+    return readJson(url)
+      .then(function (j) { return j && j.ok !== false ? j : null; })
+      .catch(function (e) { S.diag = 'ping: ' + ((e && e.message) || e); return null; });
   }
 
   function actionJoin(u) { return u.indexOf('?') < 0 ? '?' : '&'; }
@@ -193,21 +222,23 @@
     var u = gasUrl(), t = token();
     if (!u || !t) return Promise.resolve({ ok: false, error: '로그인이 필요합니다' });
     body.token = t;
-    return fetch(u, {
+    return readJson(u, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify(body)
+      body: JSON.stringify(body),
+      cache: 'no-store'
     })
-      .then(function (r) { return r.text(); })
-      .then(function (txt) {
-        var j = parseJson(txt);
+      .then(function (j) {
         if (!j) return { ok: false, error: '서버 응답을 읽지 못했습니다' };
         if (j.ok === false) return { ok: false, error: s(j.error) || '저장하지 못했습니다' };
         var res = j.result || j.data || {};
         if (res && res.error) return { ok: false, error: s(res.error) };
         return { ok: true, result: res };
       })
-      .catch(function (e) { return { ok: false, error: (e && e.message) || '통신 오류' }; });
+      .catch(function (e) {
+        S.diag = 'post ' + s(body.action) + ': ' + ((e && e.message) || e);
+        return { ok: false, error: (e && e.message) || '통신 오류' };
+      });
   }
 
   /* ---------------- 일정 읽기 ---------------- */
@@ -807,6 +838,18 @@
     S.view = 'form';
     renderDrawer();
     apiPost({ action: 'upsert', type: 'events', data: data }).then(function (res) {
+      if (res.ok) return { ok: true };
+      /* 응답이 실패로 왔어도 실제로는 저장됐을 수 있다 — 서버 값을 확인한다 */
+      return apiGetAll('events').then(function (rows2) {
+        if (!rows2) return { ok: false, error: res.error };
+        var hit = false;
+        rows2.forEach(function (r) {
+          var e2 = normEvent(r);
+          if (e2 && e2.id === data.id && (!e2.updatedAt || e2.updatedAt === data.updatedAt)) hit = true;
+        });
+        return hit ? { ok: true } : { ok: false, error: res.error };
+      });
+    }).then(function (res) {
       S.saving = false;
       if (!res.ok) {
         S.err = '저장하지 못했습니다 — ' + res.error;
@@ -832,11 +875,21 @@
     S.saving = true; S.err = '';
     renderDrawer();
     apiPost({ action: 'trash', type: 'events', data: { id: id } }).then(function (res) {
-      if (!res.ok) {
-        /* 백엔드에 trash 가 없으면 delete 로 한 번 더 */
-        return apiPost({ action: 'delete', type: 'events', data: { id: id } });
-      }
-      return res;
+      if (res.ok) return { ok: true };
+      /* 백엔드에 trash 가 없으면 delete 로 한 번 더 */
+      return apiPost({ action: 'delete', type: 'events', data: { id: id } }).then(function (r2) {
+        if (r2.ok) return { ok: true };
+        /* 그래도 실패면 정말 남아 있는지 서버에 물어본다 */
+        return apiGetAll('events').then(function (rows2) {
+          if (!rows2) return { ok: false, error: r2.error };
+          var still = false;
+          rows2.forEach(function (r) {
+            var e2 = normEvent(r);
+            if (e2 && e2.id === id) still = true;
+          });
+          return still ? { ok: false, error: r2.error } : { ok: true };
+        });
+      });
     }).then(function (res) {
       S.saving = false;
       if (!res || !res.ok) {
@@ -930,6 +983,7 @@
       chips: document.querySelectorAll('.hs-cell .hs-chip').length,
       bar: !!document.querySelector('.hs-bar'),
       month: gridMonth(),
+      diag: S.diag || '',
       mine: (S.events || []).map(function (e) { return e.date + ' ' + e.time + ' ' + e.kind + ' ' + e.title; })
     };
   };
