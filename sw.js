@@ -43,6 +43,8 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(req, opts)
       .then((res) => {
+        // 2026-12-10 성능·안정 — 404/500 같은 오류 응답은 캐시에 넣지 않는다(오류 화면이 남아 계속 뜨는 것을 막음). 정상(200)만 저장
+        if (!res || res.status !== 200) return res;
         const copy = res.clone();
         // 🔴 2026-09-21 대표 지시(배포 직후 옛 화면이 여러 번 스쳐감) — 캐시 쓰기를
         //   event.waitUntil 밖에서 하면 응답을 돌려준 직후 브라우저가 SW를 끝낼 수 있어

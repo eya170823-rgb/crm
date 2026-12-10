@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <title>브리즈부동산중개 CRM</title>
-<!-- xlsx-js-style: SheetJS 0.18.5 동일 API + 셀 서식(색상) 지원 — 당근 엑셀 필수칼럼 노랑 표시용 --><script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<!-- xlsx-js-style: SheetJS 0.18.5 동일 API + 셀 서식(색상) 지원 — 당근 엑셀 필수칼럼 노랑 표시용 --><script defer src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <style>
 /* PWA 설치 배너 */
 #pwa-banner{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #E2E6EA;padding:14px 20px;display:none;align-items:center;gap:12px;z-index:1000;box-shadow:0 -4px 20px rgba(0,0,0,.1)}
@@ -723,7 +723,7 @@ select.action-sel{font-size:11px;padding:4px 8px;border-radius:6px;border:1px so
       <div class="listing-search-bar">
         <div class="lsb-search">
           <span style="color:var(--t3);font-size:15px">🔍</span>
-          <input id="l-search" placeholder="매물명 / 고객명 / 연락처 / 날짜 검색..." oninput="renderListings()" autocomplete="off">
+          <input id="l-search" placeholder="매물명 / 고객명 / 연락처 / 날짜 검색..." oninput="bzDeb('l','renderListings')" autocomplete="off">
           <button onclick="document.getElementById('l-search').value='';renderListings()" style="background:none;border:none;cursor:pointer;color:var(--t3);font-size:12px">✕</button>
         </div>
         <select id="l-filter-type" onchange="renderListings()">
@@ -860,7 +860,7 @@ select.action-sel{font-size:11px;padding:4px 8px;border-radius:6px;border:1px so
       <div class="listing-search-bar">
         <div class="lsb-search">
           <span style="color:var(--t3);font-size:15px">🔍</span>
-          <input id="cust-search" placeholder="이름 / 연락처 / 메모 / 예산 검색..." oninput="renderCustomers()" autocomplete="off">
+          <input id="cust-search" placeholder="이름 / 연락처 / 메모 / 예산 검색..." oninput="bzDeb('cust','renderCustomers')" autocomplete="off">
           <button onclick="document.getElementById('cust-search').value='';renderCustomers()" style="background:none;border:none;cursor:pointer;color:var(--t3);font-size:12px">✕</button>
         </div>
         <select id="cust-role" onchange="renderCustomers()">
@@ -916,7 +916,7 @@ select.action-sel{font-size:11px;padding:4px 8px;border-radius:6px;border:1px so
       <div class="listing-search-bar">
         <div class="lsb-search">
           <span style="color:var(--t3);font-size:15px">🔍</span>
-          <input id="ct-search" placeholder="매물명 / 임대인 / 임차인 / 연락처 검색..." oninput="renderContracts()" autocomplete="off">
+          <input id="ct-search" placeholder="매물명 / 임대인 / 임차인 / 연락처 검색..." oninput="bzDeb('ct','renderContracts')" autocomplete="off">
           <button onclick="document.getElementById('ct-search').value='';renderContracts()" style="background:none;border:none;cursor:pointer;color:var(--t3);font-size:12px">✕</button>
         </div>
         <select id="ct-filter-type" onchange="renderContracts()">
@@ -966,7 +966,7 @@ select.action-sel{font-size:11px;padding:4px 8px;border-radius:6px;border:1px so
       <div class="listing-search-bar">
         <div class="lsb-search">
           <span style="color:var(--t3);font-size:15px">🔍</span>
-          <input id="ll-search" placeholder="이름 / 연락처 / 주소 / 건물 검색..." oninput="renderLandlords()" autocomplete="off">
+          <input id="ll-search" placeholder="이름 / 연락처 / 주소 / 건물 검색..." oninput="bzDeb('ll','renderLandlords')" autocomplete="off">
           <button onclick="document.getElementById('ll-search').value='';renderLandlords()" style="background:none;border:none;cursor:pointer;color:var(--t3);font-size:12px">✕</button>
         </div>
         <select id="ll-filter" onchange="renderLandlords()">
@@ -2853,16 +2853,18 @@ function gsDeleteRow(type,id){
 }
 
 // 구글 시트에서 전체 데이터 가져오기
+/* 2026-12-10 성능 — 목록 검색 입력은 글자를 멈춘 뒤 150ms 에 한 번만 다시 그린다(한 글자마다 전체 목록을 그리지 않음).
+   함수는 이름으로 그때그때 찾아 부른다 — saas 쪽에서 renderListings 를 덮어써도 그대로 따라간다 */
+var __bzDebT={};
+function bzDeb(key,fn){ clearTimeout(__bzDebT[key]); __bzDebT[key]=setTimeout(function(){ window[fn](); },150); }
 async function gsLoadAll(){
   const url=getGsUrl();
   if(!url) return null;
   const types=['listings','customers','contracts','landlords'];
   const result={};
-  for(const type of types){
-    // 불러오기도 간헐 HTML 응답을 맞으면 그 타입만 통째로 비어버렸다 → 재시도 적용(2026-08-06)
-    const json=await gsFetchJson(`${url}?action=getAll&type=${type}&t=${Date.now()}${tokQ()}`, null, type+' 불러오기');
-    if(json.ok) result[type]=json.data||[];
-  }
+  // 2026-12-10 성능 — 4종을 차례로 기다리지 않고 동시에 받는다. 간헐 HTML 응답 재시도(4회)는 gsFetchJson 안에 그대로 있다(2026-08-06)
+  const jsons=await Promise.all(types.map(type=>gsFetchJson(`${url}?action=getAll&type=${type}&t=${Date.now()}${tokQ()}`, null, type+' 불러오기')));
+  types.forEach((type,i)=>{ if(jsons[i].ok) result[type]=jsons[i].data||[]; });
   return result;
 }
 
@@ -3012,12 +3014,13 @@ async function gsSyncAllGuarded(){
 
 /* 🔴 G10-3A: 전체저장 단추는 대표 확인이 끝난 뒤에만 보여 준다 */
 function gsBulkBtnSync(){
+  if(document.hidden) return;   /* 2026-12-10 성능 — 배경 탭에서는 3초 점검을 쉰다 */
   try{
     const b = document.getElementById('gs-bulk-btn');
-    if(b) b.style.display = (window.__crmRole === 'admin') ? '' : 'none';
+    if(b){ const v = (window.__crmRole === 'admin') ? '' : 'none'; if(b.style.display !== v) b.style.display = v; }   /* 같은 값이면 쓰지 않는다 */
   }catch(e){}
 }
-try{ setInterval(gsBulkBtnSync, 3000); document.addEventListener('DOMContentLoaded', gsBulkBtnSync); }catch(e){}
+try{ setInterval(gsBulkBtnSync, 3000); document.addEventListener('DOMContentLoaded', gsBulkBtnSync); document.addEventListener('visibilitychange', gsBulkBtnSync); }catch(e){}
 async function gsSyncAllConfirm(){
   const n = (typeof listings!=='undefined'&&Array.isArray(listings)) ? listings.length : 0;
   if(!confirm(`이 화면의 목록으로 구글시트를 **통째로 맞춥니다**.\n\n· 매물 ${n}건을 시트에 그대로 씁니다\n· 시트에만 있고 이 화면에 없는 매물은 사라질 수 있습니다\n\n평소에는 누를 필요가 없습니다 — 고친 내용은 자동으로 올라갑니다.\n그래도 진행할까요?`)) return;
