@@ -8,7 +8,7 @@
   ④ 발행은 사람이 네이버에서 확인한 뒤 직접 누른다 → 다 올렸으면 [발행 완료 표시]
   비밀번호·토큰은 코드에 없다. ERP 로그인으로 받은 토큰만 이 PC(%APPDATA%\\BreezeBlog)에 둔다. 네이버 비밀번호는 저장하지 않는다.
 """
-import os, sys, json, base64, time, threading, queue, traceback, re, io, tempfile, urllib.parse
+import os, sys, json, base64, time, threading, queue, traceback, re, io, tempfile, urllib.parse, subprocess
 from html.parser import HTMLParser
 import tkinter as tk
 from tkinter import ttk, messagebox
@@ -309,11 +309,41 @@ class Naver:
             except Exception:
                 self.ctx = None
         from playwright.sync_api import sync_playwright
+        # 2026-12-15 크롬 창이 열리자마자 닫히던 오류(TargetClosedError) 대응 — 이 프로그램 전용 프로필을 쥐고 있는 옛 크롬을 먼저 정리하고,
+        #   창이 닫히면 ctx 를 비워 다음 시도에서 새로 연다
+        self._kill_stale()
         self.pw = sync_playwright().start()
         self.ctx = self.pw.chromium.launch_persistent_context(
             os.path.join(APP_DIR, 'chrome'), channel='chrome', headless=False, no_viewport=True,
             args=['--start-maximized', '--disable-blink-features=AutomationControlled'], ignore_default_args=['--enable-automation'])
+        try:
+            self.ctx.on('close', lambda *_: setattr(self, 'ctx', None))
+        except Exception:
+            pass
         self.ctx.grant_permissions(['clipboard-read', 'clipboard-write'], origin='https://blog.naver.com')
+
+    def _kill_stale(self):
+        """이 프로그램 전용 프로필(BreezeBlog\\chrome)을 쓰는 크롬만 종료한다(대표가 쓰는 다른 크롬 창은 건드리지 않는다)"""
+        if os.name != 'nt':
+            return
+        try:
+            cmd = ("Get-CimInstance Win32_Process -Filter \"Name='chrome.exe'\" | "
+                   "Where-Object { $_.CommandLine -like '*BreezeBlog\\chrome*' } | "
+                   "ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }")
+            subprocess.run(['powershell', '-NoProfile', '-Command', cmd], timeout=20, creationflags=0x08000000,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            time.sleep(1.5)
+        except Exception:
+            pass
+
+    def _reset(self):
+        """닫힌 크롬·playwright 를 버리고 다음 시도에서 새로 열게 한다"""
+        self.ctx = None
+        try:
+            self.pw.stop()
+        except Exception:
+            pass
+        self._kill_stale()
 
     def _page(self):
         return self.ctx.pages[0] if self.ctx.pages else self.ctx.new_page()
@@ -390,7 +420,37 @@ class Naver:
         return False
 
     def write(self, job, done):
-        """job: url, title, body(html), thumb, card, photos(list 경로)"""
+        # 2026-12-15 어떤 이유로든 끝까지 못 가면 ERP 에 '임시저장실패'(+이유)를 남기도록 done(False, 이유)을 부른다
+        try:
+            return self._write_retry(job, done)
+        except Exception as e:
+            if not getattr(self, '_saved', False):   # 이미 임시저장이 끝났으면 실패로 덮어쓰지 않는다
+                try:
+                    done(False, str(e).splitlines()[0][:80] if str(e) else type(e).__name__)
+                except Exception:
+                    pass
+            raise
+
+    def _write_retry(self, job, done):
+        """job: url, title, body(html), thumb, card, photos(list 경로)
+        2026-12-15 크롬이 열리자마자 닫히면(2분 안) 정리하고 최대 3번까지 새로 열어 다시 한다. 임시저장이 끝난 뒤에는 다시 하지 않는다(중복 방지)."""
+        self._saved = False
+        for attempt in (1, 2, 3):
+            t0 = time.time()
+            try:
+                return self._write_once(job, done)
+            except Exception as e:
+                closed = type(e).__name__ == 'TargetClosedError' or 'has been closed' in str(e)
+                if not closed or self._saved or attempt == 3 or time.time() - t0 > 120:
+                    if closed and not self._saved:
+                        raise RuntimeError('크롬 창이 계속 닫힙니다 — 크롬을 모두 끄고 프로그램을 다시 켜 주세요(오류기록.txt 확인)')
+                    raise
+                self.log(f'⚠ 크롬 창이 닫혀서 다시 엽니다({attempt}/2)')
+                crash_log(f'크롬 창 닫힘 — 정리 후 재시도 {attempt}: {e}'.splitlines()[0])
+                self._reset()
+                time.sleep(2)
+
+    def _write_once(self, job, done):
         self._ensure()
         page = self._page()
         page.bring_to_front()
@@ -493,8 +553,20 @@ class Naver:
                     page.keyboard.press('Enter')
                     used_thumb = True
                     self.log('✔ 썸네일(대표 사진)')
-            paste(job['body'])
-            self.log('✔ 본문')
+            # 2026-12-15 사진 자리가 없는 원고는 사진이 맨 끝에 몰리지 않게, 문단 사이에 고르게 끼워 넣는다
+            chunks = [c for c in re.split(r'(?<=</p>)|(?<=</table>)|(?<=</h2>)|(?<=</h3>)', job['body']) if c.strip()]
+            extra = list(photos)
+            gap = max(1, len(chunks) // (len(extra) + 1)) if extra else 0
+            n_mid = 0
+            for ci, ch in enumerate(chunks):
+                paste(ch)
+                if extra and gap and (ci + 1) % gap == 0 and ci + 1 < len(chunks):
+                    if self._upload(page, frame, [extra[0]]):
+                        page.keyboard.press('Enter')
+                        n_mid += 1
+                    extra.pop(0)
+            photos[:] = extra
+            self.log('✔ 본문' + (f' · 사진 {n_mid}장 문단 사이에' if n_mid else ''))
         page.keyboard.press('Control+End')
         page.keyboard.press('Enter')
         if job.get('card'):
@@ -508,6 +580,7 @@ class Naver:
         page.mouse.move(0, 0)
         if self._click_any(frame, SAVE_SELS, 5000) or self._click_any(page, SAVE_SELS, 5000):
             time.sleep(2)
+            self._saved = True
             self.log('💾 네이버 임시저장 완료 — 크롬 창에서 확인하고 [발행]을 눌러 주세요')
             done(True)
         else:
@@ -526,6 +599,7 @@ class App:
         except Exception:
             pass
         self.rows, self.cur, self.conf, self.lst = [], None, None, None
+        self.busy, self.handled = False, set()
         self.naver = Naver(self.log)
         top = ttk.Frame(root, padding=8)
         top.pack(fill='x')
@@ -558,6 +632,7 @@ class App:
         self.logbox = tk.Text(root, height=8, state='disabled', bg='#f6f8fb')
         self.logbox.pack(fill='x', padx=8, pady=8)
         root.after(200, self.start)
+        root.after(8000, self.poll)
 
     def log(self, msg):
         def f():
@@ -663,19 +738,32 @@ class App:
             self.v_card.set(bool(self.cur.get('listingId')))
             self.v_photo.set(bool(self.cur.get('listingId')))
 
-    def publish(self):
-        d = self.cur
+    def publish(self, d=None, auto=False):
+        # 2026-12-15 대표 지시 — ERP [네이버 임시저장 요청] 버튼으로 오면 auto=True: 묻지 않고 바로 하고, 결과(성공·실패)를 ERP 에 남긴다
+        d = d or self.cur
         if not d:
             messagebox.showinfo(APP, '원고를 먼저 고르세요')
             return
-        if d.get('status') in ('옮김', '비공개') and not messagebox.askyesno(APP, '이미 발행한 원고입니다. 그래도 다시 임시저장할까요?'):
-            return
-        # 2026-11-26 대표 지시 — 이미 네이버 임시저장을 누른 원고는 표시하고, 다시 하면 중복된다고 묻는다
-        if d.get('status') == '임시저장' and not messagebox.askyesno(APP, '이미 네이버에 임시저장한 원고입니다.\n또 하면 네이버에 같은 글이 두 개 생깁니다. 그래도 할까요?'):
-            return
+        if not auto:
+            if d.get('status') in ('옮김', '비공개') and not messagebox.askyesno(APP, '이미 발행한 원고입니다. 그래도 다시 임시저장할까요?'):
+                return
+            # 2026-11-26 대표 지시 — 이미 네이버 임시저장을 누른 원고는 표시하고, 다시 하면 중복된다고 묻는다
+            if d.get('status') == '임시저장' and not messagebox.askyesno(APP, '이미 네이버에 임시저장한 원고입니다.\n또 하면 네이버에 같은 글이 두 개 생깁니다. 그래도 할까요?'):
+                return
         if not self.conf or not self.conf.get('id'):
-            messagebox.showerror(APP, '네이버 블로그 설정(블로그 아이디)을 못 받았습니다')
-            return
+            if auto:
+                try:
+                    self.conf = api('blogConf')
+                except Exception:
+                    self.conf = None
+            if not self.conf or not self.conf.get('id'):
+                if auto:
+                    self.busy = False
+                    self.mark_for(d, '임시저장실패', memo='네이버 블로그 설정을 못 받음')
+                else:
+                    messagebox.showerror(APP, '네이버 블로그 설정(블로그 아이디)을 못 받았습니다')
+                return
+        self.busy = True
         self.go.config(state='disabled')
         self.log(f"▶ {d.get('title', '')}")
         os.makedirs(TMP, exist_ok=True)
@@ -684,7 +772,10 @@ class App:
                 os.remove(os.path.join(TMP, f))
             except Exception:
                 pass
-        want_t, want_c, want_p = self.v_thumb.get(), self.v_card.get(), self.v_photo.get()
+        if auto:
+            want_t, want_c, want_p = True, bool(d.get('listingId')), bool(d.get('listingId'))
+        else:
+            want_t, want_c, want_p = self.v_thumb.get(), self.v_card.get(), self.v_photo.get()
 
         def prep():
             html = api('blogDraftGet', fileId=d['fileId']).get('html') or ''
@@ -737,27 +828,63 @@ class App:
         def after(job):
             self.log('크롬 여는 중…')
             self.naver.naver_id = str((self.conf or {}).get('id') or '')
-            def fin(ok):
+            def fin(ok, why=''):
+                self.busy = False
                 self.root.after(0, lambda: self.go.config(state='normal'))
-                if ok:
-                    self.root.after(0, lambda: self.mark_for(d, '임시저장'))   # 2026-11-26 임시저장까지 됐으면 원고 목록에 '임시저장됨'
+                hm = time.strftime('%m-%d %H:%M')
+                if ok:   # 2026-11-26 임시저장까지 됐으면 원고 목록에 '임시저장됨' (2026-12-15 ERP 에 성공 시각·사진 수도 남긴다)
+                    nph = len(job.get('photos') or [])
+                    self.root.after(0, lambda: self.mark_for(d, '임시저장', memo=f'{hm} 임시저장 완료 · 사진 {nph}장'))
+                else:
+                    self.root.after(0, lambda: self.mark_for(d, '임시저장실패', memo=f'{hm} 실패 · {why or "임시저장 버튼을 못 찾음"}'))
             self.naver.submit(self.naver.write, job, fin)
         def guard():
             try:
                 return prep()
-            except Exception:
+            except Exception as e:
+                self.busy = False
                 self.root.after(0, lambda: self.go.config(state='normal'))
+                hm = time.strftime('%m-%d %H:%M')
+                msg = (str(e).splitlines() or [type(e).__name__])[0][:80]
+                self.root.after(0, lambda: self.mark_for(d, '임시저장실패', memo=f'{hm} 실패 · 준비 단계: {msg}'))
                 raise
         self.bg(guard, after)
+
+    # ── 2026-12-15 대표 지시: ERP [네이버 임시저장 요청]('옮김요청') 을 5초마다 확인해 자동으로 실행 ──
+    def poll(self):
+        def run():
+            if self.busy or not CONF.get('token') or not self.conf:
+                return None
+            rows = api('blogDrafts').get('rows') or []
+            for r in rows:   # 요청이 끝난(상태가 바뀐) 원고는 '이미 처리' 목록에서 뺀다 → 다시 요청하면 또 처리
+                if r.get('status') != '옮김요청':
+                    self.handled.discard(r.get('fileId'))
+            todo = sorted([r for r in rows if r.get('status') == '옮김요청' and r.get('fileId') not in self.handled], key=lambda r: str(r.get('date', '')))
+            return todo[0] if todo else None
+        def after(d):
+            if d:
+                self.handled.add(d.get('fileId'))
+                self.log(f"📨 ERP 요청 받음 — {d.get('title', '')}")
+                self.publish(d, auto=True)
+        def safe():
+            try:
+                r = run()
+                if r:
+                    self.root.after(0, lambda: after(r))
+            except Exception as e:
+                crash_log('요청 확인 실패: ' + (str(e).splitlines()[0] if str(e) else 'poll'))
+        threading.Thread(target=safe, daemon=True).start()
+        self.root.after(5000, self.poll)
 
     def mark(self, status):
         self.mark_for(self.cur, status)
 
-    def mark_for(self, d, status):
+    def mark_for(self, d, status, memo=None):
         if not d:
             return
         def run():
-            return api('blogDraftMark', fileId=d['fileId'], status=status, naverUrl='')
+            kw = {'memo': memo} if memo is not None else {}
+            return api('blogDraftMark', fileId=d['fileId'], status=status, naverUrl='', **kw)
         def after(_):
             d['status'] = status
             self.log(f"'{status}'(으)로 표시했습니다")
