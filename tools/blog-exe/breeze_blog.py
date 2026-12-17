@@ -24,7 +24,7 @@ TMP = os.path.join(APP_DIR, 'tmp')
 OFFICE = {'name': '브리즈부동산중개', 'reg': '50110-2026-00057', 'addr': '제주시 삼무로1길 13, 1층', 'ceo': '박정희', 'phone': '010-2601-0110'}
 
 
-CODE_VERSION = 'dedupe-lid-20261217g'   # 사진 매칭 점검(커밋 dd3f5e7) + 자동 요청 보류
+CODE_VERSION = 'photo-folder-20261217h'   # 사진 매칭 점검(커밋 dd3f5e7) + 자동 요청 보류
 
 
 def crash_log(msg):
@@ -901,7 +901,7 @@ class App:
             except Exception:
                 pass
         if auto:
-            want_t, want_c, want_p = True, bool(d.get('listingId')), bool(d.get('listingId'))
+            want_t, want_c, want_p = True, bool(d.get('listingId')), True   # 2026-12-17 단지·정보 글도 사진 폴더가 있으면 사진을 받는다
         else:
             want_t, want_c, want_p = self.v_thumb.get(), self.v_card.get(), self.v_photo.get()
 
@@ -954,8 +954,13 @@ class App:
                     job['card'] = draw_info_card(row, os.path.join(TMP, f'매물정보표_{lid}.png'))
                 else:
                     self.log('⚠ 매물장에서 매물을 못 찾아 매물정보표는 뺍니다')
-            if lid and want_p:
-                ph = api('blogPhotos', fileId=d['fileId']).get('photos') or []
+            if (lid or auto) and want_p:
+                try:
+                    ph = api('blogPhotos', fileId=d['fileId']).get('photos') or []
+                except Exception as e_ph:
+                    if lid:
+                        raise
+                    ph = []   # 사진 폴더가 연결되지 않은 단지·정보 글 — 아래 점검이 자리 수와 비교해 막는다
                 paths = []
                 for i, x in enumerate(ph[:10]):
                     ext = '.png' if 'png' in x.get('mime', '') else '.jpg'
@@ -964,7 +969,7 @@ class App:
                     open(p, 'wb').write(base64.b64decode(x['b64']))
                     paths.append(p)
                 job['photos'] = paths
-                if not paths:
+                if not paths and lid:
                     if auto:
                         raise RuntimeError('검토 필요 · 사진 매칭 오류 · 사진 누락 · 사진 폴더에 사진 없음')
                     self.log('⚠ 이 매물 사진 폴더에 사진이 없습니다')
