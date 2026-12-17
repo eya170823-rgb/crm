@@ -919,7 +919,26 @@ class App:
         if last == today or time.strftime('%H:%M') < hhmm:
             return
         waiting = sum(1 for r in rows if r.get('status') == '옮김요청')
-        pick = sorted([r for r in rows if r.get('status') == '새 원고'], key=lambda r: str(r.get('date', '')))[:max(0, n - waiting)]
+        # 2026-12-17 최근 auto_days(기본 3)일 이내 원고만 · 이미 임시저장·발행된 제목과 같은 원고, 같은 제목 중복은 제외 → 묵은 원고(거래완료 매물 등)를 되살려 저장하지 않는다
+        days = int(CONF.get('auto_days', 3))
+        def age(r):
+            m = re.match(r'(\d{2,4})-(\d{1,2})-(\d{1,2})', str(r.get('date', '')).strip())
+            if not m:
+                return 999
+            y = int(m.group(1)); y = y + 2000 if y < 100 else y
+            try:
+                return (time.mktime(time.strptime(today, '%Y-%m-%d')) - time.mktime((y, int(m.group(2)), int(m.group(3)), 0, 0, 0, 0, 0, -1))) / 86400
+            except Exception:
+                return 999
+        done_t = {str(r.get('title', '')).strip() for r in rows if r.get('status') in ('임시저장', '옮김', '옮김요청', '비공개')}
+        seen, cand = set(), []
+        for r in sorted(rows, key=lambda r: -age(r)):
+            t = str(r.get('title', '')).strip()
+            if r.get('status') != '새 원고' or age(r) > days or t in done_t or t in seen or '임시저장 완료' in str(r.get('memo', '')):
+                continue
+            seen.add(t)
+            cand.append(r)
+        pick = cand[:max(0, n - waiting)]
         for r in pick:
             api('blogDraftMark', fileId=r['fileId'], status='옮김요청', naverUrl='', memo='자동 요청 ' + time.strftime('%m-%d %H:%M'))
         if pick or time.strftime('%H:%M') >= '12:00':   # 요청할 원고가 아직 없으면 오늘 안에 다시 확인(12시까지)
