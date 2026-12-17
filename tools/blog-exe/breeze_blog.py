@@ -1007,7 +1007,35 @@ class App:
         self.bg(run, after)
 
 
+UPDATE_URL = 'https://raw.githubusercontent.com/eya170823-rgb/crm/main/tools/blog-exe/breeze_blog.py'
+
+
+def _self_update():
+    """2026-12-17 자동 갱신 — 켤 때마다 GitHub(본인 저장소)의 최신 소스를 받아 문법이 맞으면 그것으로 실행. 실패하면 exe 안의 코드로 그대로 실행"""
+    try:
+        r = requests.get(UPDATE_URL, timeout=10)
+        src = r.text
+        if r.status_code != 200 or 'def main' not in src or "BreezeBlogSingleInstance" not in src:
+            return False
+        code = compile(src, 'breeze_blog_update.py', 'exec')
+        os.makedirs(APP_DIR, exist_ok=True)
+        open(os.path.join(APP_DIR, 'update_last.txt'), 'w', encoding='utf-8').write(time.strftime('%Y-%m-%d %H:%M:%S') + ' ' + str(len(src)))
+    except Exception:
+        crash_log('자동 갱신 실패(내장 코드로 실행): ' + traceback.format_exc().splitlines()[-1])
+        return False
+    try:   # 여기부터는 이미 프로그램이 실행된 뒤라, 오류가 나도 두 번 켜지 않는다
+        exec(code, {'__name__': '__main__', '_UPDATED': True, '__file__': os.path.abspath(sys.argv[0])})
+    except SystemExit:
+        pass
+    except Exception:
+        crash_log('갱신본 실행 중 오류: ' + traceback.format_exc())
+    return True
+
+
 def main():
+    if getattr(sys, 'frozen', False) and not globals().get('_UPDATED') and '--no-update' not in sys.argv:
+        if _self_update():
+            return
     def hook(t, v, tb):
         crash_log(''.join(traceback.format_exception(t, v, tb)))
     sys.excepthook = hook
