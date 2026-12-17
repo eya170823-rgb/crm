@@ -23,7 +23,7 @@ TMP = os.path.join(APP_DIR, 'tmp')
 OFFICE = {'name': '브리즈부동산중개', 'reg': '50110-2026-00057', 'addr': '제주시 삼무로1길 13, 1층', 'ceo': '박정희', 'phone': '010-2601-0110'}
 
 
-CODE_VERSION = 'blank-card-cap-20261217c'   # 사진 매칭 점검(커밋 dd3f5e7) + 자동 요청 보류
+CODE_VERSION = 'lid-banner-20261217d'   # 사진 매칭 점검(커밋 dd3f5e7) + 자동 요청 보류
 
 
 def crash_log(msg):
@@ -932,8 +932,10 @@ class App:
             # 2026-11-26 대표 지시 — 매물 블로그에는 매물번호를 꼭 쓴다(원고에 없으면 첫 사진 자리 바로 뒤, 없으면 맨 앞에 한 줄)
             lid0 = str(d.get('listingId') or '').strip()
             vis0 = re.sub(r'<[^>]+>', '', re.sub(r'<div[^>]*data-photo="[^"]*"[^>]*>.*?</div>', '', job['body'], flags=re.S | re.I))   # 사진 자리 이름은 글에 안 보이므로 빼고 본다
-            if lid0 and lid0 not in vis0:
-                line = f'<p style="font-size:17px;font-weight:700;margin:0 0 18px;">매물번호 {lid0}<br><span style="font-weight:400;font-size:15px;">매물번호를 알려주시면 빠르게 상담가능합니다.</span></p>'
+            if lid0 and 'breeze-lid-banner' not in job['body']:   # 2026-12-17 대표 지시 — 본문에 이미 적혀 있어도 큰 글씨 매물번호 상자를 항상 넣는다
+                line = (f'<table class="breeze-lid-banner" style="width:100%;border-collapse:collapse;margin:0 0 20px;"><tr><td style="padding:18px 10px;background:#1f2f4d;text-align:center;">'
+                        f'<span style="font-size:15px;color:#e8dfc8;">매물번호</span><br><b style="font-size:34px;color:#ffffff;letter-spacing:2px;">{lid0}</b><br>'
+                        f'<span style="font-size:14px;color:#e8dfc8;">매물번호를 알려주시면 빠르게 상담가능합니다.</span></td></tr></table>')
                 m0 = re.search(r'<div[^>]*data-photo="[^"]*"[^>]*>.*?</div>', job['body'], re.S | re.I)
                 job['body'] = (job['body'][:m0.end()] + line + job['body'][m0.end():]) if m0 and m0.start() < 50 else line + job['body']
             cat = (self.conf.get('cat') or {}).get(d.get('kind', ''), '')
