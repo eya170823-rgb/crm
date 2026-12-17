@@ -9887,6 +9887,8 @@ function adsFlatten(o){
   //   시트를 타고 블로그 발행기까지 전달되는 통로. 발행되어 blog~가 생기면 자연 소멸.
   const bq = ad(o,'blog');
   if(bq && bq.req && !adOn(o,'blog')) parts.push(['blogreq', bq.req].join('~'));
+  // 2026-12-17 블로그 3단계(미작성/초안/발행): 임시저장(초안) 표시는 발행 전에만 실어 나른다. 발행(blog~)되면 자연 소멸.
+  if(bq && bq.draft && !adOn(o,'blog')) parts.push(['blogdraft', bq.draft].join('~'));
   o.adsFlat  = parts.join('|');
   o.adList   = PLATFORMS.filter(p => adOn(o,p.key)).map(p => p.label).join(',');
   o.daangnNo = (ad(o,'daangn') || {}).no || '';
@@ -9902,8 +9904,9 @@ function adsRestore(o){
     const a = s.split('~'), k = a[0];
     if(PF[k]) o.ads[k] = Object.assign(adBlank(), { on:true, no:a[1]||'', at:a[2]||'', url:a[3]||'' });
     else if(k === 'blogreq'){ o.ads.blog = o.ads.blog || adBlank(); o.ads.blog.req = a[1]||''; }
+    else if(k === 'blogdraft'){ o.ads.blog = o.ads.blog || adBlank(); o.ads.blog.draft = a[1]||''; }
   });
-  if(o.ads.blog && o.ads.blog.on) o.ads.blog.req = '';   // 발행됐으면 요청 플래그는 무의미
+  if(o.ads.blog && o.ads.blog.on){ o.ads.blog.req = ''; o.ads.blog.draft = ''; }   // 발행됐으면 요청·초안 플래그는 무의미
   if(!o.ads.naver  && o.naverUrl)     o.ads.naver  = Object.assign(adBlank(), { on:true, url:o.naverUrl });
   if(!o.ads.daangn && (o.daangnPosted || o.daangnPostedAt))
     o.ads.daangn = Object.assign(adBlank(), { on:true, no:o.daangnNo||'', at:o.daangnPostedAt||'' });
@@ -10254,7 +10257,8 @@ function renderAds(){
         : '';
       return `<td style="text-align:center;cursor:pointer;padding:6px 4px"
                   onclick="adToggle('${o.id}','${p.key}')" title="${a.memo||''}">
-        <div style="font-size:11px;font-weight:700;color:${on ? p.color : '#D1D5DB'}">${on ? '광고중' : '＋'}</div>
+        <div style="font-size:11px;font-weight:700;color:${on ? p.color : ((p.key === 'blog' && a.draft) ? '#D97706' : '#D1D5DB')}">${on ? '광고중' : ((p.key === 'blog' && a.draft) ? '초안' : '＋')}</div>
+        ${(p.key === 'blog' && !on && a.draft) ? `<div style="font-size:9px;color:#D97706">${String(a.draft).slice(5,10)}</div>` : ''}
         ${blogReq}
         ${on ? `<div style="font-size:9px;color:#6B7280;cursor:pointer"
                   onclick="event.stopPropagation();adEditNo('${o.id}','${p.key}')">${a.no || '번호'}</div>` : ''}
