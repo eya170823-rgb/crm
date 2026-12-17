@@ -9887,8 +9887,6 @@ function adsFlatten(o){
   //   시트를 타고 블로그 발행기까지 전달되는 통로. 발행되어 blog~가 생기면 자연 소멸.
   const bq = ad(o,'blog');
   if(bq && bq.req && !adOn(o,'blog')) parts.push(['blogreq', bq.req].join('~'));
-  // 2026-12-17 블로그 3단계(미작성/초안/발행): 임시저장(초안) 표시는 발행 전에만 실어 나른다. 발행(blog~)되면 자연 소멸.
-  if(bq && bq.draft && !adOn(o,'blog')) parts.push(['blogdraft', bq.draft].join('~'));
   o.adsFlat  = parts.join('|');
   o.adList   = PLATFORMS.filter(p => adOn(o,p.key)).map(p => p.label).join(',');
   o.daangnNo = (ad(o,'daangn') || {}).no || '';
