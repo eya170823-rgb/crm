@@ -383,13 +383,18 @@ class Naver:
                 page.focus('#pw')
             except Exception:
                 pass
-        if getattr(self, 'unattended', False):   # 2026-12-17 무인 자동 요청: 로그인 창에서 사람을 10분 기다리지 않고 바로 실패로 남긴다
-            raise RuntimeError('네이버 로그인 필요 — PC에서 한 번 로그인해 주세요')
-        self.log('🔑 열린 크롬 창에서 네이버에 로그인해 주세요 ("로그인 상태 유지" 체크하면 다음부터 생략) — 10분 기다립니다')
+        wait_s = 600
+        if getattr(self, 'unattended', False):   # 2026-12-17 무인 자동 요청: 로그인 창을 앞으로 띄우고 30분 기다린다(로그인되면 이어서 자동 저장). 끝내 안 되면 실패로 남긴다
+            wait_s = 1800
+            try:
+                page.bring_to_front()
+            except Exception:
+                pass
+        self.log(f'🔑 열린 크롬 창에서 네이버에 로그인해 주세요 ("로그인 상태 유지" 체크하면 다음부터 생략) — {wait_s // 60}분 기다립니다')
         t0 = time.time()
         # 2026-11-26 로그인을 해도 글이 안 써지던 문제 — time.sleep 으로 기다리면 크롬의 주소 변화가 프로그램에 전달되지 않아 '아직 로그인 화면'으로 알았다.
         #   크롬에 직접 주소를 물어보고(열린 탭 전부), 로그인된 탭을 찾으면 그 탭에서 글쓰기 화면을 연다
-        while time.time() - t0 < 600:
+        while time.time() - t0 < wait_s:
             page.wait_for_timeout(1500)
             for pg in list(self.ctx.pages):
                 try:
@@ -410,7 +415,7 @@ class Naver:
                         break
                     self.log('✔ 네이버 로그인 확인')
                     return True
-        raise RuntimeError('네이버 로그인을 기다리다 시간이 지났습니다(10분)')
+        raise RuntimeError(f'네이버 로그인 대기 시간 초과({wait_s // 60}분) — 로그인 후 다시 요청해 주세요')
 
     def _click_any(self, frame, sels, timeout=2000):
         for s in sels:
@@ -916,6 +921,11 @@ class App:
             last = json.load(open(fp, encoding='utf-8')).get('date')
         except Exception:
             last = ''
+        # 2026-12-17 로그인 필요로 막혀 실패한 원고(예전 문구)는 한 번 다시 요청한다
+        for r in rows:
+            if r.get('status') == '임시저장실패' and '네이버 로그인 필요 — PC에서 한 번 로그인해 주세요' in str(r.get('memo', '')):
+                api('blogDraftMark', fileId=r['fileId'], status='옮김요청', naverUrl='', memo='자동 요청 재시도 ' + time.strftime('%m-%d %H:%M'))
+                r['status'] = '옮김요청'
         if last == today or time.strftime('%H:%M') < hhmm:
             return
         waiting = sum(1 for r in rows if r.get('status') == '옮김요청')
