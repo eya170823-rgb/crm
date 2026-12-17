@@ -24,7 +24,7 @@ TMP = os.path.join(APP_DIR, 'tmp')
 OFFICE = {'name': '브리즈부동산중개', 'reg': '50110-2026-00057', 'addr': '제주시 삼무로1길 13, 1층', 'ceo': '박정희', 'phone': '010-2601-0110'}
 
 
-CODE_VERSION = 'rss-sync-20261217e'   # 사진 매칭 점검(커밋 dd3f5e7) + 자동 요청 보류
+CODE_VERSION = 'blank-first-20261217f'   # 사진 매칭 점검(커밋 dd3f5e7) + 자동 요청 보류
 
 
 def crash_log(msg):
@@ -908,6 +908,7 @@ class App:
         def prep():
             html = api('blogDraftGet', fileId=d['fileId']).get('html') or ''
             title, body = parse_draft(html)
+            body, _nb0 = strip_blanks(body)   # 빈칸 [입력] 은 관문 점검 전에 줄째 지운다
             if auto:
                 bad = gate_check(html, d, body)
                 if bad:
@@ -922,7 +923,7 @@ class App:
                 raise RuntimeError('검토 필요 · 빈칸 [입력]이 문장 안에 있어 지우지 못함')
             HOME = 'https://eya170823-rgb.github.io/breeze/'
             if 'breeze-home-card' not in job['body']:
-                hp = (f'<p style="font-size:15px;margin:26px 0 10px;">브리즈부동산 홈페이지 <a href="{HOME}">{HOME}</a></p>'
+                hp = ((f'<p style="font-size:15px;margin:26px 0 10px;">브리즈부동산 홈페이지 <a href="{HOME}">{HOME}</a></p>') if 'github.io/breeze' not in job['body'] and 'breezejeju' not in job['body'] else '') + (
                       f'<table class="breeze-home-card" style="width:100%;border:1px solid #d9d2c3;border-collapse:collapse;"><tr><td style="padding:16px 18px;background:#f8f5ee;">'
                       f'<a href="{HOME}" style="text-decoration:none;color:#1f2f4d;"><b style="font-size:17px;">브리즈부동산중개 · 제주 원룸 매물 보기</b><br>'
                       f'<span style="font-size:14px;color:#555;">홈페이지에서 전체 매물과 사진을 확인하세요 → 바로가기</span></a></td></tr></table>')
@@ -1018,6 +1019,10 @@ class App:
         for r in rows:
             if r.get('status') == '임시저장실패' and '네이버 로그인 필요 — PC에서 한 번 로그인해 주세요' in str(r.get('memo', '')):
                 api('blogDraftMark', fileId=r['fileId'], status='옮김요청', naverUrl='', memo='자동 요청 재시도 ' + time.strftime('%m-%d %H:%M'))
+                r['status'] = '옮김요청'
+        for r in rows:   # 빈칸 때문에 막혔던 원고는 빈칸 삭제 기능이 들어간 뒤 한 번 다시 요청
+            if r.get('status') == '임시저장실패' and '본문에 [입력] 칸이 남아 있음' in str(r.get('memo', '')):
+                api('blogDraftMark', fileId=r['fileId'], status='옮김요청', naverUrl='', memo='자동 요청 재시도(빈칸 삭제) ' + time.strftime('%m-%d %H:%M'))
                 r['status'] = '옮김요청'
         # 2026-12-17 대표 지시: 임시저장은 비공개라 하루 횟수 제한 없이, 시작 시각 이후 계속 새 원고를 이어서 요청한다
         if time.strftime('%H:%M') < hhmm:
