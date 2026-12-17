@@ -23,7 +23,7 @@ TMP = os.path.join(APP_DIR, 'tmp')
 OFFICE = {'name': '브리즈부동산중개', 'reg': '50110-2026-00057', 'addr': '제주시 삼무로1길 13, 1층', 'ceo': '박정희', 'phone': '010-2601-0110'}
 
 
-CODE_VERSION = 'photo-match-20261217b'   # 사진 매칭 점검(커밋 dd3f5e7) + 자동 요청 보류
+CODE_VERSION = 'blank-card-cap-20261217c'   # 사진 매칭 점검(커밋 dd3f5e7) + 자동 요청 보류
 
 
 def crash_log(msg):
@@ -131,6 +131,26 @@ class BodyPick(HTMLParser):
     def handle_charref(self, n):
         if self.depth:
             self.out.append('&#%s;' % n)
+
+
+def strip_blanks(body):
+    """2026-12-17 대표 지시 — [입력] 빈칸은 남기지 않고 표 줄·목록 줄·짧은 문단째 지운다. 문장 중간이라 지우면 어색한 경우는 그대로 두고 호출쪽에서 막는다"""
+    if '[입력]' not in body:
+        return body, 0
+    n = 0
+    for tag, lim in (('tr', 9999), ('li', 80), ('p', 60)):
+        def f(m):
+            nonlocal n
+            blk = m.group(0)
+            if '[입력]' not in blk:
+                return blk
+            txt = re.sub(r'<[^>]+>', '', blk)
+            if tag == 'tr' or len(txt.strip()) <= lim:
+                n += 1
+                return ''
+            return blk
+        body = re.sub(r'(?is)<%s\b[^>]*>(?:(?!<%s\b).)*?</%s>' % (tag, tag, tag), f, body)
+    return body, n
 
 
 def gate_check(html, d, body):
@@ -894,9 +914,17 @@ class App:
             job = {'title': title or d.get('title', ''), 'body': body}
             # 2026-11-26 대표 지시 — 해시태그(#…) 줄 바로 위에 홈페이지 주소를 넣는다(원고에 이미 있으면 그대로)
             job['body'] = add_chars(job['body'])
+            job['body'], nblank = strip_blanks(job['body'])
+            if nblank:
+                self.log(f'🧹 빈칸 [입력] {nblank}곳을 줄째 지웠습니다')
+            if '[입력]' in re.sub(r'<[^>]+>', '', re.sub(r'(?is)<div[^>]*data-photo=.*?</div>', '', job['body'])):
+                raise RuntimeError('검토 필요 · 빈칸 [입력]이 문장 안에 있어 지우지 못함')
             HOME = 'https://eya170823-rgb.github.io/breeze/'
-            if 'github.io/breeze' not in job['body'] and 'breezejeju' not in job['body']:
-                hp = f'<p style="font-size:15px;margin:26px 0 0;">🏠 브리즈부동산 홈페이지 <a href="{HOME}">{HOME}</a></p>'
+            if 'breeze-home-card' not in job['body']:
+                hp = (f'<p style="font-size:15px;margin:26px 0 10px;">브리즈부동산 홈페이지 <a href="{HOME}">{HOME}</a></p>'
+                      f'<table class="breeze-home-card" style="width:100%;border:1px solid #d9d2c3;border-collapse:collapse;"><tr><td style="padding:16px 18px;background:#f8f5ee;">'
+                      f'<a href="{HOME}" style="text-decoration:none;color:#1f2f4d;"><b style="font-size:17px;">브리즈부동산중개 · 제주 원룸 매물 보기</b><br>'
+                      f'<span style="font-size:14px;color:#555;">홈페이지에서 전체 매물과 사진을 확인하세요 → 바로가기</span></a></td></tr></table>')
                 mt = None
                 for mt in re.finditer(r'<p[^>]*>\s*#[^<]+</p>', job['body']):
                     pass
@@ -1011,7 +1039,9 @@ class App:
                 continue
             seen.add(t)
             cand.append(r)
-        pick = cand[:max(0, n - waiting)]
+        md = time.strftime('%m-%d ')
+        done_today = sum(1 for r in rows if r.get('status') == '임시저장' and str(r.get('memo', '')).startswith(md))
+        pick = cand[:max(0, n - waiting - done_today)]   # 하루 auto_count 편까지(임시저장 완료 + 요청 대기 합계)
         for r in pick:
             api('blogDraftMark', fileId=r['fileId'], status='옮김요청', naverUrl='', memo='자동 요청 ' + time.strftime('%m-%d %H:%M'))
         if pick:
