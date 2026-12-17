@@ -24,7 +24,7 @@ TMP = os.path.join(APP_DIR, 'tmp')
 OFFICE = {'name': '브리즈부동산중개', 'reg': '50110-2026-00057', 'addr': '제주시 삼무로1길 13, 1층', 'ceo': '박정희', 'phone': '010-2601-0110'}
 
 
-CODE_VERSION = 'blank-first-20261217f'   # 사진 매칭 점검(커밋 dd3f5e7) + 자동 요청 보류
+CODE_VERSION = 'dedupe-lid-20261217g'   # 사진 매칭 점검(커밋 dd3f5e7) + 자동 요청 보류
 
 
 def crash_log(msg):
@@ -1041,10 +1041,18 @@ class App:
                 return 999
         done_t = {str(r.get('title', '')).strip() for r in rows if r.get('status') in ('임시저장', '옮김', '옮김요청', '비공개')}
         seen, cand = set(), []
+        # 2026-12-17 대표 지시: 같은 매물번호의 글이 이미 임시저장·발행·요청 중이면 다른 원고는 요청하지 않는다(매물 글 중복 발행 방지)
+        done_l = {str(r.get('listingId', '')).strip() for r in rows if r.get('status') in ('임시저장', '옮김', '옮김요청', '비공개') and str(r.get('listingId', '')).strip()}
+        seen_l = set()
         for r in sorted(rows, key=lambda r: -age(r)):
             t = str(r.get('title', '')).strip()
+            lid_ = str(r.get('listingId', '')).strip()
             if r.get('status') != '새 원고' or age(r) > days or t in done_t or t in seen or '임시저장 완료' in str(r.get('memo', '')):
                 continue
+            if lid_ and (lid_ in done_l or lid_ in seen_l):
+                continue
+            if lid_:
+                seen_l.add(lid_)
             seen.add(t)
             cand.append(r)
         md = time.strftime('%m-%d ')
