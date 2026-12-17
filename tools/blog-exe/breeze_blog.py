@@ -148,6 +148,53 @@ def gate_check(html, d, body):
     return ''
 
 
+_SLOT_RE = re.compile(r'<div[^>]*data-photo="([^"]*)"[^>]*>.*?</div>', re.S | re.I)
+
+
+def _pbase(x):
+    return re.sub(r'\.[^.]+$', '', os.path.basename(str(x))).lower()
+
+
+def photo_hit(photos, slot):
+    """사진 자리 이름과 맞는 파일을 찾는다. 맞는 것이 없으면 None — 첫 번째 사진으로 대신하지 않는다"""
+    want = _pbase(slot)
+    if not want:
+        return None
+    return next((x for x in photos if _pbase(x) == want or want.endswith(_pbase(x)) or _pbase(x).endswith(want)), None)
+
+
+def photo_match_check(body, photos, thumb=None, want_thumb=False):
+    """2026-12-17 사진 매칭 점검 — 문제가 있으면 구체적 사유(문장)를 돌려주고, 이 글은 네이버에 보내지 않는다.
+    ① 경로 오류(파일 없음·0바이트) ② 사진 누락(자리 수보다 사진이 모자람) ③ 파일명 불일치(자리 이름과 맞는 파일 없음)"""
+    photos = list(photos or [])
+    for x in photos + ([thumb] if want_thumb and thumb else []):
+        try:
+            if not os.path.isfile(x) or os.path.getsize(x) <= 0:
+                return f'경로 오류 · 사진 파일이 없거나 비어 있음({os.path.basename(str(x))})'
+        except Exception:
+            return f'경로 오류 · 사진 파일을 열 수 없음({os.path.basename(str(x))})'
+    slots = [m for m in _SLOT_RE.findall(body or '') if not m.startswith('CHAR:')]
+    pool = list(photos)
+    need, miss = 0, []
+    for sl in slots:
+        if '썸네일' in sl:
+            if want_thumb and not thumb:
+                return '사진 누락 · 썸네일 자리가 있는데 썸네일 파일이 없음'
+            continue
+        need += 1
+        hit = photo_hit(pool, sl)
+        if hit is None:
+            miss.append(sl)
+        else:
+            pool.remove(hit)
+    if need and not photos:
+        return f'사진 누락 · 사진 자리 {need}곳인데 받은 사진 0장'
+    if miss:
+        names = ', '.join(miss[:3]) + (f' 외 {len(miss) - 3}곳' if len(miss) > 3 else '')
+        return f'파일명 불일치 · 사진 자리 {need}곳 중 {len(miss)}곳에 맞는 파일 없음({names}), 받은 사진 {len(photos)}장'
+    return ''
+
+
 def parse_draft(html):
     p = BodyPick()
     p.feed(html)
@@ -558,6 +605,7 @@ class Naver:
         photos = list(job.get('photos') or [])
         base = lambda x: re.sub(r'\.[^.]+$', '', os.path.basename(str(x))).lower()
         used_thumb = False
+        bad_slots = []
         if len(parts) > 1:
             n_in = 0
             for i in range(0, len(parts), 2):
@@ -575,11 +623,10 @@ class Naver:
                 if '썸네일' in slot and job.get('thumb') and not used_thumb:
                     pick, used_thumb = job['thumb'], True
                 else:
-                    want = base(slot)
-                    hit = next((x for x in photos if base(x) == want or want.endswith(base(x)) or base(x).endswith(want)), None)
-                    if hit is None and photos:
-                        hit = photos[0]
-                    if hit is not None:
+                    hit = photo_hit(photos, slot)   # 2026-12-17 맞는 파일이 없으면 첫 번째 사진으로 대신하지 않는다
+                    if hit is None:
+                        bad_slots.append(slot)
+                    else:
                         photos.remove(hit)
                         pick = hit
                         n_in += 1
@@ -616,6 +663,10 @@ class Naver:
             if self._upload(page, frame, photos):
                 self.log(f"✔ 남은 매물 사진 {len(photos)}장(맨 끝)")
         time.sleep(2)
+        if bad_slots:   # 2026-12-17 사진 매칭 오류 — 저장 차단(미리 점검에서 걸러지지만 마지막으로 한 번 더)
+            self.log('⛔ 사진 자리와 맞는 파일이 없어 임시저장을 하지 않았습니다: ' + ', '.join(bad_slots[:3]))
+            done(False, '검토 필요 · 사진 매칭 오류 · 파일명 불일치 ' + ', '.join(bad_slots[:3]))
+            return
         page.mouse.move(0, 0)
         before = self._draft_count(page, frame)
         if self._click_any(frame, SAVE_SELS, 5000) or self._click_any(page, SAVE_SELS, 5000):
@@ -880,8 +931,13 @@ class App:
                 job['photos'] = paths
                 if not paths:
                     if auto:
-                        raise RuntimeError('검토 필요 · 사진 폴더에 사진 없음')
+                        raise RuntimeError('검토 필요 · 사진 매칭 오류 · 사진 누락 · 사진 폴더에 사진 없음')
                     self.log('⚠ 이 매물 사진 폴더에 사진이 없습니다')
+            # 2026-12-17 사진 매칭 사전 점검 — 하나라도 어긋나면 크롬을 열기 전에 막고 ERP 에 사유를 남긴다
+            if auto or (lid and want_p):
+                pbad = photo_match_check(job['body'], job.get('photos'), job.get('thumb'), want_t)
+                if pbad:
+                    raise RuntimeError('검토 필요 · 사진 매칭 오류 · ' + pbad)
             return job
 
         def after(job):
@@ -904,7 +960,8 @@ class App:
                 self.busy = False
                 self.root.after(0, lambda: self.go.config(state='normal'))
                 hm = time.strftime('%m-%d %H:%M')
-                msg = (str(e).splitlines() or [type(e).__name__])[0][:80]
+                msg = (str(e).splitlines() or [type(e).__name__])[0]
+                msg = msg[:240] if '사진 매칭 오류' in msg else msg[:80]
                 self.root.after(0, lambda: self.mark_for(d, '임시저장실패', memo=f'{hm} 실패 · 준비 단계: {msg}'))
                 raise
         self.bg(guard, after)
