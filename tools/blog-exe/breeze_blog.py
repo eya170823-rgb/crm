@@ -23,6 +23,9 @@ TMP = os.path.join(APP_DIR, 'tmp')
 OFFICE = {'name': '브리즈부동산중개', 'reg': '50110-2026-00057', 'addr': '제주시 삼무로1길 13, 1층', 'ceo': '박정희', 'phone': '010-2601-0110'}
 
 
+CODE_VERSION = 'photo-match-20261217b'   # 사진 매칭 점검(커밋 dd3f5e7) + 자동 요청 보류
+
+
 def crash_log(msg):
     try:
         with open(os.path.join(EXE_DIR, '오류기록.txt'), 'a', encoding='utf-8') as f:
@@ -973,7 +976,7 @@ class App:
         if not CONF.get('auto_on', True):
             return
         hhmm = str(CONF.get('auto_time', '07:30'))
-        n = int(CONF.get('auto_count', 50))
+        n = int(CONF.get('auto_count', 0))   # 2026-12-17 사진 매칭 검증이 끝나기 전에는 자동 요청 보류(0) — breeze_blog_config.json 의 auto_count 로 켠다
         today = time.strftime('%Y-%m-%d')
         fp = os.path.join(APP_DIR, 'auto.json')
         try:
@@ -1097,6 +1100,7 @@ def main():
     def hook(t, v, tb):
         crash_log(''.join(traceback.format_exception(t, v, tb)))
     sys.excepthook = hook
+    crash_log('시작 · 코드버전 ' + CODE_VERSION + ' · 자동갱신 ' + ('적용' if globals().get('_UPDATED') else '미적용(내장 코드)') + ' · 자동요청 한도 ' + str(CONF.get('auto_count', 0)))
     try:   # 이미 켜져 있으면 두 번 켜지 않는다(시작프로그램 + 바로가기 중복 방지)
         import ctypes
         h = ctypes.windll.kernel32.CreateMutexW(None, False, 'BreezeBlogSingleInstance')
