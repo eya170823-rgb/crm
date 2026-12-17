@@ -916,7 +916,7 @@ class App:
         if not CONF.get('auto_on', True):
             return
         hhmm = str(CONF.get('auto_time', '07:30'))
-        n = int(CONF.get('auto_count', 3))
+        n = int(CONF.get('auto_count', 50))
         today = time.strftime('%Y-%m-%d')
         fp = os.path.join(APP_DIR, 'auto.json')
         try:
@@ -928,7 +928,8 @@ class App:
             if r.get('status') == '임시저장실패' and '네이버 로그인 필요 — PC에서 한 번 로그인해 주세요' in str(r.get('memo', '')):
                 api('blogDraftMark', fileId=r['fileId'], status='옮김요청', naverUrl='', memo='자동 요청 재시도 ' + time.strftime('%m-%d %H:%M'))
                 r['status'] = '옮김요청'
-        if last == today or time.strftime('%H:%M') < hhmm:
+        # 2026-12-17 대표 지시: 임시저장은 비공개라 하루 횟수 제한 없이, 시작 시각 이후 계속 새 원고를 이어서 요청한다
+        if time.strftime('%H:%M') < hhmm:
             return
         waiting = sum(1 for r in rows if r.get('status') == '옮김요청')
         # 2026-12-17 최근 auto_days(기본 3)일 이내 원고만 · 이미 임시저장·발행된 제목과 같은 원고, 같은 제목 중복은 제외 → 묵은 원고(거래완료 매물 등)를 되살려 저장하지 않는다
@@ -953,8 +954,6 @@ class App:
         pick = cand[:max(0, n - waiting)]
         for r in pick:
             api('blogDraftMark', fileId=r['fileId'], status='옮김요청', naverUrl='', memo='자동 요청 ' + time.strftime('%m-%d %H:%M'))
-        if pick or time.strftime('%H:%M') >= '12:00':   # 요청할 원고가 아직 없으면 오늘 안에 다시 확인(12시까지)
-            json.dump({'date': today}, open(fp, 'w', encoding='utf-8'))
         if pick:
             self.log(f'⏰ 오늘 자동 요청 {len(pick)}편')
             crash_log(f'자동 요청 {len(pick)}편')
