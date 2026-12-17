@@ -130,6 +130,24 @@ class BodyPick(HTMLParser):
             self.out.append('&#%s;' % n)
 
 
+def gate_check(html, d, body):
+    """2026-12-17 무인 임시저장 관문 — 문제가 있으면 이유(문장)를 돌려주고, 이 글은 네이버에 보내지 않는다(ERP 에 '임시저장실패 · 검토 필요')"""
+    vis = re.sub(r'<[^>]+>', ' ', re.sub(r'(?is)<div[^>]*data-photo=.*?</div>', '', body))
+    if '[입력]' in vis:
+        return '본문에 [입력] 칸이 남아 있음'
+    m = re.search(r'id="naver-meta"[^>]*>(.*?)</script>', html, re.S)
+    try:
+        meta = json.loads(m.group(1)) if m else {}
+    except Exception:
+        meta = {}
+    lid = str(d.get('listingId') or '').strip()
+    if lid and meta.get('listing') and str(meta['listing']).strip() != lid:
+        return f"매물번호 불일치(원고 {meta['listing']} / ERP {lid})"
+    if not d.get('thumbId'):
+        return '썸네일 없음'
+    return ''
+
+
 def parse_draft(html):
     p = BodyPick()
     p.feed(html)
@@ -433,6 +451,18 @@ class Naver:
                     pass
             raise
 
+    def _draft_count(self, page, frame):
+        """네이버 에디터 위쪽 '저장 N' 개수를 읽는다(못 읽으면 None). 임시저장 뒤 N 이 늘었는지로 저장 성공을 확인한다"""
+        js = "() => { for (const e of document.querySelectorAll('button,a,span')) { const t = (e.innerText || '').trim(); const m = t.match(/^저장\\s*(\\d+)$/); if (m) return +m[1]; } return null; }"
+        for sc in (frame, page):
+            try:
+                v = sc.evaluate(js)
+                if v is not None:
+                    return v
+            except Exception:
+                pass
+        return None
+
     def _write_retry(self, job, done):
         """job: url, title, body(html), thumb, card, photos(list 경로)
         2026-12-15 크롬이 열리자마자 닫히면(2분 안) 정리하고 최대 3번까지 새로 열어 다시 한다. 임시저장이 끝난 뒤에는 다시 하지 않는다(중복 방지)."""
@@ -580,10 +610,23 @@ class Naver:
                 self.log(f"✔ 남은 매물 사진 {len(photos)}장(맨 끝)")
         time.sleep(2)
         page.mouse.move(0, 0)
+        before = self._draft_count(page, frame)
         if self._click_any(frame, SAVE_SELS, 5000) or self._click_any(page, SAVE_SELS, 5000):
-            time.sleep(2)
+            time.sleep(3)
             self._saved = True
-            self.log('💾 네이버 임시저장 완료 — 크롬 창에서 확인하고 [발행]을 눌러 주세요')
+            after = self._draft_count(page, frame)
+            if before is not None and after is not None:
+                ok = after > before
+                note = f'저장 {before}→{after}'
+            else:
+                ok, note = None, '저장 개수 확인 불가'
+            if ok is False:   # 눌렀는데 개수가 안 늘었다 → 성공으로 치지 않는다
+                self._saved = False
+                self.log(f'⚠ 임시저장 개수가 늘지 않았습니다({note}) — 크롬 창에서 확인해 주세요')
+                done(False, '저장 확인 실패 · ' + note)
+                return
+            self.log('💾 네이버 임시저장 ' + ('확인됨 (' + note + ')' if ok else '눌림 — 개수 확인 불가(미확인), 네이버 임시보관함에서 확인해 주세요') + ' — 발행은 대표님이 직접')
+            job['verify'] = note if ok else '미확인 · ' + note
             done(True)
         else:
             self.log('⚠ 임시저장 버튼을 못 찾았습니다 — 크롬 창에서 직접 [저장]을 눌러 주세요')
@@ -783,6 +826,10 @@ class App:
         def prep():
             html = api('blogDraftGet', fileId=d['fileId']).get('html') or ''
             title, body = parse_draft(html)
+            if auto:
+                bad = gate_check(html, d, body)
+                if bad:
+                    raise RuntimeError('검토 필요 · ' + bad)
             job = {'title': title or d.get('title', ''), 'body': body}
             # 2026-11-26 대표 지시 — 해시태그(#…) 줄 바로 위에 홈페이지 주소를 넣는다(원고에 이미 있으면 그대로)
             job['body'] = add_chars(job['body'])
@@ -825,6 +872,8 @@ class App:
                     paths.append(p)
                 job['photos'] = paths
                 if not paths:
+                    if auto:
+                        raise RuntimeError('검토 필요 · 사진 폴더에 사진 없음')
                     self.log('⚠ 이 매물 사진 폴더에 사진이 없습니다')
             return job
 
@@ -837,7 +886,7 @@ class App:
                 hm = time.strftime('%m-%d %H:%M')
                 if ok:   # 2026-11-26 임시저장까지 됐으면 원고 목록에 '임시저장됨' (2026-12-15 ERP 에 성공 시각·사진 수도 남긴다)
                     nph = len(job.get('photos') or [])
-                    self.root.after(0, lambda: self.mark_for(d, '임시저장', memo=f'{hm} 임시저장 완료 · 사진 {nph}장'))
+                    self.root.after(0, lambda: self.mark_for(d, '임시저장', memo=f'{hm} 임시저장 {"완료" if "→" in str(job.get("verify")) else "눌림(미확인)"} · {job.get("verify", "")} · 사진 {nph}장'))
                 else:
                     self.root.after(0, lambda: self.mark_for(d, '임시저장실패', memo=f'{hm} 실패 · {why or "임시저장 버튼을 못 찾음"}'))
             self.naver.submit(self.naver.write, job, fin)
