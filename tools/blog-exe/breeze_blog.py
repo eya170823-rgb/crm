@@ -270,7 +270,8 @@ def char_path(slot):
 
 
 def add_chars(body):
-    """원고 html 에 캐릭터 자리(data-photo="CHAR:…")를 넣는다 — 인사 뒤 · 금액 앞 · 중간 · 문의 앞 · 서명 뒤"""
+    """2026-12-17 대표 지시 — 캐릭터 사진은 모두 뺀다(넣지 않고, 원고에 캐릭터 자리가 있어도 지운다)"""
+    return re.sub(r'<div[^>]*data-photo="CHAR:[^"]*"[^>]*>\s*</div>', '', body, flags=re.I)
     if 'CHAR:' in body:
         return body
     mk = lambda k: f'<div data-photo="CHAR:{k}"></div>'
@@ -566,6 +567,7 @@ class Naver:
                 slot = parts[i + 1]
                 pick = None
                 if slot.startswith('CHAR:'):
+                    continue   # 캐릭터 사진은 넣지 않는다(2026-12-17 대표 지시)
                     pick = char_path(slot[5:])
                     if pick and self._upload(page, frame, [pick]):
                         page.keyboard.press('Enter')
