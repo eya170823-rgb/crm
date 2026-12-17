@@ -13,6 +13,7 @@ from html.parser import HTMLParser
 import tkinter as tk
 from tkinter import ttk, messagebox
 import requests
+import html as _html
 
 APP = '브리즈 블로그 발행'
 APP_DIR = os.path.join(os.environ.get('APPDATA', os.path.expanduser('~')), 'BreezeBlog')
@@ -23,7 +24,7 @@ TMP = os.path.join(APP_DIR, 'tmp')
 OFFICE = {'name': '브리즈부동산중개', 'reg': '50110-2026-00057', 'addr': '제주시 삼무로1길 13, 1층', 'ceo': '박정희', 'phone': '010-2601-0110'}
 
 
-CODE_VERSION = 'lid-banner-20261217d'   # 사진 매칭 점검(커밋 dd3f5e7) + 자동 요청 보류
+CODE_VERSION = 'rss-sync-20261217e'   # 사진 매칭 점검(커밋 dd3f5e7) + 자동 요청 보류
 
 
 def crash_log(msg):
@@ -1058,6 +1059,7 @@ class App:
                 self.conf = api('blogConf')
             rows = api('blogDrafts').get('rows') or []
             self.auto_queue(rows)
+            self.sync_published(rows)
             for r in rows:   # 요청이 끝난(상태가 바뀐) 원고는 '이미 처리' 목록에서 뺀다 → 다시 요청하면 또 처리
                 if r.get('status') != '옮김요청':
                     self.handled.discard(r.get('fileId'))
@@ -1083,6 +1085,36 @@ class App:
             self.polling = True
             threading.Thread(target=safe, daemon=True).start()
         self.root.after(15000, self.poll)
+
+    def sync_published(self, rows):
+        """2026-12-17 대표 지시 — 네이버에서 발행되면 ERP 에도 '발행됨'(→ 매물 블로그 광고 표시)이 되게 한다.
+        내 블로그 공개 RSS 의 제목과 같은 '임시저장' 원고를 5분마다 찾아 '옮김'으로 표시. 읽기만 하고 네이버에는 아무것도 쓰지 않는다. 실패해도 다른 기능에 영향 없음"""
+        if time.time() - getattr(self, '_rss_t', 0) < 300:
+            return
+        self._rss_t = time.time()
+        pend = [r for r in rows if r.get('status') == '임시저장']
+        if not pend or not (self.conf or {}).get('id'):
+            return
+        try:
+            x = requests.get('https://rss.blog.naver.com/%s.xml' % urllib.parse.quote(self.conf['id']), timeout=20)
+            x.raise_for_status()
+            items = re.findall(r'<item>.*?<title>(.*?)</title>.*?<link>(.*?)</link>', x.text, re.S)
+        except Exception as e:
+            crash_log('발행 확인(RSS) 실패: ' + type(e).__name__)
+            return
+        def norm(t):
+            return re.sub(r'\s+', '', _html.unescape(re.sub(r'<!\[CDATA\[|\]\]>', '', t)))
+        pub = {norm(t): l.strip().split('?')[0] for t, l in items}
+        for r in pend:
+            link = pub.get(norm(str(r.get('title', ''))))
+            if link:
+                try:
+                    api('blogDraftMark', fileId=r['fileId'], status='옮김', naverUrl=link, memo=time.strftime('%m-%d %H:%M') + ' 네이버 발행 확인(자동)')
+                    r['status'] = '옮김'
+                    self.log('✅ 네이버 발행 확인 → ERP 발행됨 표시: ' + str(r.get('title', ''))[:30])
+                    crash_log('발행 확인 표시 ' + str(r.get('listingId') or r.get('kind')))
+                except Exception as e:
+                    crash_log('발행 표시 실패: ' + (str(e).splitlines() or ['?'])[0][:80])
 
     def mark(self, status):
         self.mark_for(self.cur, status)
