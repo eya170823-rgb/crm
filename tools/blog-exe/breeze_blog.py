@@ -1072,17 +1072,37 @@ UPDATE_URL = 'https://raw.githubusercontent.com/eya170823-rgb/crm/main/tools/blo
 
 
 def _self_update():
-    """2026-12-17 자동 갱신 — 켤 때마다 GitHub(본인 저장소)의 최신 소스를 받아 문법이 맞으면 그것으로 실행. 실패하면 exe 안의 코드로 그대로 실행"""
+    """2026-12-17 자동 갱신 — 켤 때마다 GitHub(본인 저장소)의 최신 소스를 받아 문법이 맞으면 그것으로 실행. 실패하면 exe 안의 코드로 그대로 실행.
+    실패 사유는 종류별로 오류기록.txt 에 남긴다(토큰·로그인 정보는 기록하지 않는다)"""
     try:
-        r = requests.get(UPDATE_URL, timeout=10)
-        src = r.text
-        if r.status_code != 200 or 'def main' not in src or "BreezeBlogSingleInstance" not in src:
+        try:
+            r = requests.get(UPDATE_URL, timeout=10)
+        except Exception as e:
+            crash_log('자동 갱신 실패 · 다운로드 실패(' + type(e).__name__ + ') — 인터넷·방화벽·보안프로그램 확인 · 내장 코드로 실행')
             return False
-        code = compile(src, 'breeze_blog_update.py', 'exec')
+        if r.status_code != 200:
+            crash_log(f'자동 갱신 실패 · HTTP 응답 오류 {r.status_code} · 내장 코드로 실행')
+            return False
+        src = r.text
+        if 'def main' not in src or 'BreezeBlogSingleInstance' not in src:
+            crash_log(f'자동 갱신 실패 · 내려받은 파일이 프로그램 코드가 아님(길이 {len(src)}) · 내장 코드로 실행')
+            return False
+        mv = re.search(r"CODE_VERSION\s*=\s*'([^']+)'", src)
+        if not mv:
+            crash_log('자동 갱신 경고 · 버전 비교 실패(갱신본에 CODE_VERSION 없음) — 문법이 맞으면 그래도 적용')
+            new_v = '알 수 없음'
+        else:
+            new_v = mv.group(1)
+        try:
+            code = compile(src, 'breeze_blog_update.py', 'exec')
+        except SyntaxError as e:
+            crash_log(f'자동 갱신 실패 · 갱신본 문법 오류(줄 {e.lineno}) · 내장 코드로 실행')
+            return False
         os.makedirs(APP_DIR, exist_ok=True)
-        open(os.path.join(APP_DIR, 'update_last.txt'), 'w', encoding='utf-8').write(time.strftime('%Y-%m-%d %H:%M:%S') + ' ' + str(len(src)))
+        open(os.path.join(APP_DIR, 'update_last.txt'), 'w', encoding='utf-8').write(time.strftime('%Y-%m-%d %H:%M:%S') + ' 갱신본 ' + new_v + ' 내장 ' + CODE_VERSION + ' 길이 ' + str(len(src)))
+        crash_log(f'자동 갱신 적용 · 갱신본 버전 {new_v} · 내장 버전 {CODE_VERSION}' + (' (같음)' if new_v == CODE_VERSION else ' (다름)'))
     except Exception:
-        crash_log('자동 갱신 실패(내장 코드로 실행): ' + traceback.format_exc().splitlines()[-1])
+        crash_log('자동 갱신 실패 · 예상 밖 오류 · ' + traceback.format_exc().splitlines()[-1][:160] + ' · 내장 코드로 실행')
         return False
     try:   # 여기부터는 이미 프로그램이 실행된 뒤라, 오류가 나도 두 번 켜지 않는다
         exec(code, {'__name__': '__main__', '_UPDATED': True, '__file__': os.path.abspath(sys.argv[0])})
