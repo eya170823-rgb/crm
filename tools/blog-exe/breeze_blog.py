@@ -51,7 +51,7 @@ CONF = load_conf()
 
 
 # ───────────────────────── ERP 서버 ─────────────────────────
-def post(body, timeout=180):
+def post(body, timeout=60):
     r = requests.post(CONF['gas_url'], data=json.dumps(body), headers={'Content-Type': 'text/plain'}, timeout=timeout)
     return r.json()
 
@@ -365,6 +365,8 @@ class Naver:
                 page.focus('#pw')
             except Exception:
                 pass
+        if getattr(self, 'unattended', False):   # 2026-12-17 무인 자동 요청: 로그인 창에서 사람을 10분 기다리지 않고 바로 실패로 남긴다
+            raise RuntimeError('네이버 로그인 필요 — PC에서 한 번 로그인해 주세요')
         self.log('🔑 열린 크롬 창에서 네이버에 로그인해 주세요 ("로그인 상태 유지" 체크하면 다음부터 생략) — 10분 기다립니다')
         t0 = time.time()
         # 2026-11-26 로그인을 해도 글이 안 써지던 문제 — time.sleep 으로 기다리면 크롬의 주소 변화가 프로그램에 전달되지 않아 '아직 로그인 화면'으로 알았다.
@@ -764,6 +766,7 @@ class App:
                     messagebox.showerror(APP, '네이버 블로그 설정(블로그 아이디)을 못 받았습니다')
                 return
         self.busy = True
+        self.naver.unattended = bool(auto and str(d.get('memo') or '').startswith('자동 요청'))
         self.go.config(state='disabled')
         self.log(f"▶ {d.get('title', '')}")
         os.makedirs(TMP, exist_ok=True)
@@ -850,12 +853,40 @@ class App:
                 raise
         self.bg(guard, after)
 
-    # ── 2026-12-15 대표 지시: ERP [네이버 임시저장 요청]('옮김요청') 을 5초마다 확인해 자동으로 실행 ──
+    # ── 2026-12-15 대표 지시: ERP [네이버 임시저장 요청]('옮김요청') 을 확인해 자동으로 실행 ──
+    # ── 2026-12-17 대표 지시: 무인 운영 — ① 조회가 겹치지 않게(15초, 이전 조회가 끝나야 다음) ② 매일 정해진 시각에 '새 원고' N편을 스스로 요청 ──
+    def auto_queue(self, rows):
+        """breeze_blog_config.json 의 auto_time(기본 07:30) 이 지나면 하루 한 번, 오래된 '새 원고' auto_count(기본 3)편을 '옮김요청'으로 바꾼다"""
+        if not CONF.get('auto_on', True):
+            return
+        hhmm = str(CONF.get('auto_time', '07:30'))
+        n = int(CONF.get('auto_count', 3))
+        today = time.strftime('%Y-%m-%d')
+        fp = os.path.join(APP_DIR, 'auto.json')
+        try:
+            last = json.load(open(fp, encoding='utf-8')).get('date')
+        except Exception:
+            last = ''
+        if last == today or time.strftime('%H:%M') < hhmm:
+            return
+        waiting = sum(1 for r in rows if r.get('status') == '옮김요청')
+        pick = sorted([r for r in rows if r.get('status') == '새 원고'], key=lambda r: str(r.get('date', '')))[:max(0, n - waiting)]
+        for r in pick:
+            api('blogDraftMark', fileId=r['fileId'], status='옮김요청', naverUrl='', memo='자동 요청 ' + time.strftime('%m-%d %H:%M'))
+        if pick or time.strftime('%H:%M') >= '12:00':   # 요청할 원고가 아직 없으면 오늘 안에 다시 확인(12시까지)
+            json.dump({'date': today}, open(fp, 'w', encoding='utf-8'))
+        if pick:
+            self.log(f'⏰ 오늘 자동 요청 {len(pick)}편')
+            crash_log(f'자동 요청 {len(pick)}편')
+
     def poll(self):
         def run():
-            if self.busy or not CONF.get('token') or not self.conf:
+            if self.busy or not CONF.get('token'):
                 return None
+            if not self.conf:
+                self.conf = api('blogConf')
             rows = api('blogDrafts').get('rows') or []
+            self.auto_queue(rows)
             for r in rows:   # 요청이 끝난(상태가 바뀐) 원고는 '이미 처리' 목록에서 뺀다 → 다시 요청하면 또 처리
                 if r.get('status') != '옮김요청':
                     self.handled.discard(r.get('fileId'))
@@ -872,9 +903,15 @@ class App:
                 if r:
                     self.root.after(0, lambda: after(r))
             except Exception as e:
-                crash_log('요청 확인 실패: ' + (str(e).splitlines()[0] if str(e) else 'poll'))
-        threading.Thread(target=safe, daemon=True).start()
-        self.root.after(5000, self.poll)
+                m = (str(e).splitlines() or ['poll'])[0]
+                crash_log('요청 확인 실패: ' + m)
+                self.log('⚠ ERP 확인 실패: ' + m[:60])
+            finally:
+                self.polling = False
+        if not getattr(self, 'polling', False):
+            self.polling = True
+            threading.Thread(target=safe, daemon=True).start()
+        self.root.after(15000, self.poll)
 
     def mark(self, status):
         self.mark_for(self.cur, status)
@@ -896,12 +933,31 @@ def main():
     def hook(t, v, tb):
         crash_log(''.join(traceback.format_exception(t, v, tb)))
     sys.excepthook = hook
+    try:   # 이미 켜져 있으면 두 번 켜지 않는다(시작프로그램 + 바로가기 중복 방지)
+        import ctypes
+        h = ctypes.windll.kernel32.CreateMutexW(None, False, 'BreezeBlogSingleInstance')
+        if ctypes.windll.kernel32.GetLastError() == 183:
+            return
+        globals()['_mtx'] = h
+    except Exception:
+        pass
     root = tk.Tk()
     try:
         ttk.Style().theme_use('vista')
     except Exception:
         pass
+    # 2026-12-17 무인 운영 — 윈도우가 켜질 때 저절로 실행(현재 사용자 시작프로그램 등록, 이미 있으면 그대로), --min 이면 창을 내려 둔다
+    try:
+        if getattr(sys, 'frozen', False) and os.name == 'nt':
+            import winreg
+            k = winreg.CreateKey(winreg.HKEY_CURRENT_USER, r'Software\Microsoft\Windows\CurrentVersion\Run')
+            winreg.SetValueEx(k, 'BreezeBlog', 0, winreg.REG_SZ, f'"{sys.executable}" --min')
+            winreg.CloseKey(k)
+    except Exception:
+        crash_log('시작프로그램 등록 실패: ' + traceback.format_exc().splitlines()[-1])
     App(root)
+    if '--min' in sys.argv:
+        root.iconify()
     root.mainloop()
 
 
