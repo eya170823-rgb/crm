@@ -24,7 +24,7 @@ TMP = os.path.join(APP_DIR, 'tmp')
 OFFICE = {'name': '브리즈부동산중개', 'reg': '50110-2026-00057', 'addr': '제주시 삼무로1길 13, 1층', 'ceo': '박정희', 'phone': '010-2601-0110'}
 
 
-CODE_VERSION = 'photo-folder-20261217h'   # 사진 매칭 점검(커밋 dd3f5e7) + 자동 요청 보류
+CODE_VERSION = 'photo-timeout-20261217i'   # 사진 매칭 점검(커밋 dd3f5e7) + 자동 요청 보류
 
 
 def crash_log(msg):
@@ -55,7 +55,7 @@ CONF = load_conf()
 
 
 # ───────────────────────── ERP 서버 ─────────────────────────
-def post(body, timeout=60):
+def post(body, timeout=170):   # 2026-12-17 사진 여러 장을 받는 서버 응답이 60초를 넘어 끊기던 문제
     r = requests.post(CONF['gas_url'], data=json.dumps(body), headers={'Content-Type': 'text/plain'}, timeout=timeout)
     return r.json()
 
