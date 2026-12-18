@@ -24,7 +24,7 @@ TMP = os.path.join(APP_DIR, 'tmp')
 OFFICE = {'name': '브리즈부동산중개', 'reg': '50110-2026-00057', 'addr': '제주시 삼무로1길 13, 1층', 'ceo': '박정희', 'phone': '010-2601-0110'}
 
 
-CODE_VERSION = 'active-only-20261218j'   # 사진 매칭 점검(커밋 dd3f5e7) + 자동 요청 보류
+CODE_VERSION = 'thumb-verify-20261218k'   # 사진 매칭 점검(커밋 dd3f5e7) + 자동 요청 보류
 
 
 def crash_log(msg):
@@ -501,19 +501,26 @@ class Naver:
         return False
 
     def _upload(self, page, frame, paths):
-        for s in IMG_BTN:
-            try:
-                btn = frame.locator(s).first
-                if not (btn.count() and btn.is_visible()):
+        for attempt in range(3):   # 2026-12-18 썸네일·사진이 조용히 빠지지 않도록 실패하면 두 번 더 시도
+            for s in IMG_BTN:
+                try:
+                    btn = frame.locator(s).first
+                    if not (btn.count() and btn.is_visible()):
+                        continue
+                    with page.expect_file_chooser(timeout=8000) as fc:
+                        btn.click(timeout=3000)
+                    fc.value.set_files(paths)
+                    time.sleep(2 + 1.5 * len(paths))
+                    return True
+                except Exception:
                     continue
-                with page.expect_file_chooser(timeout=8000) as fc:
-                    btn.click(timeout=3000)
-                fc.value.set_files(paths)
-                time.sleep(2 + 1.5 * len(paths))
-                return True
-            except Exception:
-                continue
-        self.log('⚠ 사진 버튼을 못 찾았습니다 — 사진은 직접 넣어 주세요')
+            if attempt < 2:
+                time.sleep(3)
+        self.log('⚠ 사진 버튼을 못 찾았습니다 — ' + ', '.join(os.path.basename(str(x)) for x in paths[:2]))
+        try:
+            self._upfail.append(os.path.basename(str(paths[0])))
+        except Exception:
+            pass
         return False
 
     def write(self, job, done):
@@ -629,6 +636,7 @@ class Naver:
         photos = list(job.get('photos') or [])
         base = lambda x: re.sub(r'\.[^.]+$', '', os.path.basename(str(x))).lower()
         used_thumb = False
+        self._upfail = []
         bad_slots = []
         if len(parts) > 1:
             n_in = 0
@@ -656,7 +664,9 @@ class Naver:
                         n_in += 1
                 if pick and self._upload(page, frame, [pick]):
                     page.keyboard.press('Enter')
-            self.log(f'✔ 본문 · 사진 {n_in}장 제자리' + (' · 썸네일' if used_thumb else ''))
+                elif pick and pick == job.get('thumb'):
+                    used_thumb = False
+            self.log(f'✔ 본문 · 사진 {n_in}장 제자리' + (' · 썸네일' if used_thumb else ' · ⚠ 썸네일 없음'))
         else:
             if job.get('thumb'):
                 if self._upload(page, frame, [job['thumb']]):
@@ -687,6 +697,10 @@ class Naver:
             if self._upload(page, frame, photos):
                 self.log(f"✔ 남은 매물 사진 {len(photos)}장(맨 끝)")
         time.sleep(2)
+        if self._upfail:   # 2026-12-18 썸네일·사진 업로드가 실패한 채로는 저장하지 않는다
+            self.log('⛔ 사진 올리기에 실패해 임시저장을 하지 않았습니다: ' + ', '.join(self._upfail[:3]))
+            done(False, '검토 필요 · 사진 올리기 실패 · ' + ', '.join(self._upfail[:3]))
+            return
         if bad_slots:   # 2026-12-17 사진 매칭 오류 — 저장 차단(미리 점검에서 걸러지지만 마지막으로 한 번 더)
             self.log('⛔ 사진 자리와 맞는 파일이 없어 임시저장을 하지 않았습니다: ' + ', '.join(bad_slots[:3]))
             done(False, '검토 필요 · 사진 매칭 오류 · 파일명 불일치 ' + ', '.join(bad_slots[:3]))
