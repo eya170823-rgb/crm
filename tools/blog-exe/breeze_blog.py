@@ -24,7 +24,7 @@ TMP = os.path.join(APP_DIR, 'tmp')
 OFFICE = {'name': '브리즈부동산중개', 'reg': '50110-2026-00057', 'addr': '제주시 삼무로1길 13, 1층', 'ceo': '박정희', 'phone': '010-2601-0110'}
 
 
-CODE_VERSION = 'photo-timeout-20261217i'   # 사진 매칭 점검(커밋 dd3f5e7) + 자동 요청 보류
+CODE_VERSION = 'active-only-20261218j'   # 사진 매칭 점검(커밋 dd3f5e7) + 자동 요청 보류
 
 
 def crash_log(msg):
@@ -1034,7 +1034,7 @@ class App:
             return
         waiting = sum(1 for r in rows if r.get('status') == '옮김요청')
         # 2026-12-17 최근 auto_days(기본 3)일 이내 원고만 · 이미 임시저장·발행된 제목과 같은 원고, 같은 제목 중복은 제외 → 묵은 원고(거래완료 매물 등)를 되살려 저장하지 않는다
-        days = int(CONF.get('auto_days', 3))
+        days = int(CONF.get('auto_days', 14))
         def age(r):
             m = re.match(r'(\d{2,4})-(\d{1,2})-(\d{1,2})', str(r.get('date', '')).strip())
             if not m:
@@ -1049,12 +1049,24 @@ class App:
         # 2026-12-17 대표 지시: 같은 매물번호의 글이 이미 임시저장·발행·요청 중이면 다른 원고는 요청하지 않는다(매물 글 중복 발행 방지)
         done_l = {str(r.get('listingId', '')).strip() for r in rows if r.get('status') in ('임시저장', '옮김', '옮김요청', '비공개') and str(r.get('listingId', '')).strip()}
         seen_l = set()
-        for r in sorted(rows, key=lambda r: -age(r)):
+        # 2026-12-18 묵은 원고까지 쓰되 매물장에서 '접수·공실예정'인 매물만 대상(거래완료·계약완료·보류 매물 글은 제외) — 확인 실패 시 매물 글은 건너뜀
+        act = getattr(self, '_act_cache', None)
+        if not act or time.time() - act[0] > 600:
+            try:
+                act = (time.time(), {str(x.get('id', '')).strip(): str(x.get('status', '')).strip() for x in listings()})
+            except Exception as e:
+                crash_log('매물 상태 확인 실패: ' + (str(e).splitlines() or ['?'])[0])
+                act = (time.time() - 540, None)
+            self._act_cache = act
+        stat = act[1]
+        for r in sorted(rows, key=lambda r: age(r)):
             t = str(r.get('title', '')).strip()
             lid_ = str(r.get('listingId', '')).strip()
             if r.get('status') != '새 원고' or age(r) > days or t in done_t or t in seen or '임시저장 완료' in str(r.get('memo', '')):
                 continue
             if lid_ and (lid_ in done_l or lid_ in seen_l):
+                continue
+            if lid_ and (stat is None or stat.get(lid_) not in ('접수', '공실예정')):
                 continue
             if lid_:
                 seen_l.add(lid_)
