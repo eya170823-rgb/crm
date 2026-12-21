@@ -1,14 +1,26 @@
 {
- "updatedAt": "2026-12-21 08:41",
+ "updatedAt": "2026-12-22 08:39",
  "source": "당근부동산 비즈프로필(브리즈부동산중개) 광고 중 목록",
- "totalAds": 174,
- "matchedAds": 103,
+ "totalAds": 178,
+ "matchedAds": 104,
  "buildings": [
   {
    "name": "에코드파리",
    "addr": "제주특별자치도 제주시 연동 260-15",
    "count": 34,
    "ads": [
+    {
+     "no": "가-3030",
+     "ho": "221호",
+     "floor": "2",
+     "price": "월세 300/46",
+     "postedAt": "2026-12-21",
+     "postedTime": "11:41",
+     "agent": "이영록차장",
+     "phone": "010-7412-1525",
+     "url": "https://realty.daangn.com/articles/5073067",
+     "area": "22.50"
+    },
     {
      "no": "하-0908",
      "ho": "908호",
@@ -404,18 +416,6 @@
      "phone": "010-2601-0110",
      "url": "https://realty.daangn.com/articles/4518867",
      "area": "23.14"
-    },
-    {
-     "no": "가-3030",
-     "ho": "221호",
-     "floor": "2",
-     "price": "월세 300/46",
-     "postedAt": "2026-12-07",
-     "postedTime": "11:39",
-     "agent": "이영록차장",
-     "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5073067",
-     "area": "22.50"
     }
    ]
   },
@@ -799,6 +799,18 @@
    "count": 8,
    "ads": [
     {
+     "no": "가-3027",
+     "ho": "1005호",
+     "floor": "9",
+     "price": "월세 300/54",
+     "postedAt": "2026-12-21",
+     "postedTime": "11:40",
+     "agent": "이영록차장",
+     "phone": "010-7412-1525",
+     "url": "https://realty.daangn.com/articles/5071048",
+     "area": "25.67"
+    },
+    {
      "no": "가-3000",
      "ho": "1508호",
      "floor": "13",
@@ -881,18 +893,6 @@
      "phone": "010-2601-0110",
      "url": "https://realty.daangn.com/articles/4551134",
      "area": "34.07"
-    },
-    {
-     "no": "가-3027",
-     "ho": "1005호",
-     "floor": "9",
-     "price": "월세 300/54",
-     "postedAt": "2026-12-07",
-     "postedTime": "11:38",
-     "agent": "이영록차장",
-     "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5071048",
-     "area": "25.67"
     }
    ]
   },
@@ -969,6 +969,18 @@
    "count": 3,
    "ads": [
     {
+     "no": "",
+     "ho": "",
+     "floor": "18",
+     "price": "전세 10,000",
+     "postedAt": "2026-12-21",
+     "postedTime": "11:41",
+     "agent": "이영록차장",
+     "phone": "010-7412-1525",
+     "url": "https://realty.daangn.com/articles/5090988",
+     "area": "21.72"
+    },
+    {
      "no": "하-1311",
      "ho": "1311호",
      "floor": "12",
@@ -991,18 +1003,6 @@
      "phone": "010-2601-0110",
      "url": "https://realty.daangn.com/articles/5293475",
      "area": "33.00"
-    },
-    {
-     "no": "",
-     "ho": "",
-     "floor": "18",
-     "price": "전세 10,000",
-     "postedAt": "2026-12-07",
-     "postedTime": "11:41",
-     "agent": "이영록차장",
-     "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5090988",
-     "area": "21.72"
     }
    ]
   },
@@ -1247,8 +1247,8 @@
      "ho": "408호",
      "floor": "6",
      "price": "월세 100/38",
-     "postedAt": "2026-12-07",
-     "postedTime": "11:35",
+     "postedAt": "2026-12-21",
+     "postedTime": "11:39",
      "agent": "조미란차장",
      "phone": "010-5898-5042",
      "url": "https://realty.daangn.com/articles/5059109",
@@ -1266,8 +1266,8 @@
      "ho": "",
      "floor": "4",
      "price": "전세 9,000",
-     "postedAt": "2026-12-07",
-     "postedTime": "11:40",
+     "postedAt": "2026-12-21",
+     "postedTime": "11:41",
      "agent": "이영록차장",
      "phone": "010-7412-1525",
      "url": "https://realty.daangn.com/articles/5090456",
@@ -1285,8 +1285,8 @@
      "ho": "",
      "floor": "12",
      "price": "월세 400/75",
-     "postedAt": "2026-12-07",
-     "postedTime": "15:27",
+     "postedAt": "2026-12-21",
+     "postedTime": "15:30",
      "agent": "이영록차장",
      "phone": "010-7412-1525",
      "url": "https://realty.daangn.com/articles/5094896",
@@ -1407,7 +1407,26 @@
      "area": "23.67"
     }
    ]
+  },
+  {
+   "name": "이도센트레시티",
+   "addr": "제주특별자치도 제주시 이도일동 1258-13",
+   "count": 1,
+   "ads": [
+    {
+     "no": "가-7072",
+     "ho": "208호",
+     "floor": "2",
+     "price": "전세 9,000",
+     "postedAt": "2026-12-21",
+     "postedTime": "16:52",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5432429",
+     "area": "24.37"
+    }
+   ]
   }
  ],
- "unmatchedCount": 71
+ "unmatchedCount": 74
 }
