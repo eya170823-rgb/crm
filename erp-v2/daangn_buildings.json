@@ -1,13 +1,13 @@
 {
- "updatedAt": "2026-12-24 08:39",
+ "updatedAt": "2026-12-25 08:34",
  "source": "당근부동산 비즈프로필(브리즈부동산중개) 광고 중 목록",
- "totalAds": 172,
- "matchedAds": 99,
+ "totalAds": 170,
+ "matchedAds": 97,
  "buildings": [
   {
    "name": "에코드파리",
    "addr": "제주특별자치도 제주시 연동 260-15",
-   "count": 33,
+   "count": 32,
    "ads": [
     {
      "no": "하-1325",
@@ -68,18 +68,6 @@
      "phone": "010-2601-0110",
      "url": "https://realty.daangn.com/articles/4518867",
      "area": "23.14"
-    },
-    {
-     "no": "가-3030",
-     "ho": "221호",
-     "floor": "2",
-     "price": "월세 300/46",
-     "postedAt": "2026-12-21",
-     "postedTime": "11:41",
-     "agent": "이영록차장",
-     "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5073067",
-     "area": "22.50"
     },
     {
      "no": "하-0908",
@@ -799,6 +787,18 @@
    "count": 8,
    "ads": [
     {
+     "no": "",
+     "ho": "",
+     "floor": "9",
+     "price": "월세 400/75",
+     "postedAt": "2026-12-24",
+     "postedTime": "11:39",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/4551134",
+     "area": "34.07"
+    },
+    {
      "no": "가-3027",
      "ho": "1005호",
      "floor": "9",
@@ -880,18 +880,6 @@
      "agent": "박정희소장",
      "phone": "010-2601-0110",
      "url": "https://realty.daangn.com/articles/4519372",
-     "area": "34.07"
-    },
-    {
-     "no": "",
-     "ho": "",
-     "floor": "9",
-     "price": "월세 400/75",
-     "postedAt": "2026-12-10",
-     "postedTime": "11:38",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/4551134",
      "area": "34.07"
     }
    ]
@@ -1038,37 +1026,6 @@
    ]
   },
   {
-   "name": "에코아이비",
-   "addr": "연동 1486-1",
-   "count": 2,
-   "ads": [
-    {
-     "no": "",
-     "ho": "",
-     "floor": "8",
-     "price": "월세 300/58",
-     "postedAt": "2026-12-22",
-     "postedTime": "15:16",
-     "agent": "조미란차장",
-     "phone": "010-5898-5042",
-     "url": "https://realty.daangn.com/articles/5445564",
-     "area": "77.23"
-    },
-    {
-     "no": "가-2053",
-     "ho": "601A",
-     "floor": "6",
-     "price": "월세 300/57",
-     "postedAt": "2026-12-15",
-     "postedTime": "11:46",
-     "agent": "조미란차장",
-     "phone": "010-5898-5042",
-     "url": "https://realty.daangn.com/articles/5135476",
-     "area": "78.84"
-    }
-   ]
-  },
-  {
    "name": "연동블루아일랜드",
    "addr": "연동 261-31",
    "count": 2,
@@ -1140,8 +1097,8 @@
      "ho": "",
      "floor": "2",
      "price": "월세 300/45",
-     "postedAt": "2026-12-10",
-     "postedTime": "11:38",
+     "postedAt": "2026-12-24",
+     "postedTime": "11:39",
      "agent": "박정희소장",
      "phone": "010-2601-0110",
      "url": "https://realty.daangn.com/articles/4561605",
@@ -1241,6 +1198,25 @@
      "phone": "010-7412-1525",
      "url": "https://realty.daangn.com/articles/5090456",
      "area": "32.20"
+    }
+   ]
+  },
+  {
+   "name": "에코아이비",
+   "addr": "연동 1486-1",
+   "count": 1,
+   "ads": [
+    {
+     "no": "가-2053",
+     "ho": "601A",
+     "floor": "6",
+     "price": "월세 300/57",
+     "postedAt": "2026-12-15",
+     "postedTime": "11:46",
+     "agent": "조미란차장",
+     "phone": "010-5898-5042",
+     "url": "https://realty.daangn.com/articles/5135476",
+     "area": "78.84"
     }
    ]
   },
