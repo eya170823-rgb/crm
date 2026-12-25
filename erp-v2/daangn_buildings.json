@@ -1,13 +1,13 @@
 {
- "updatedAt": "2026-12-25 08:34",
+ "updatedAt": "2026-12-26 08:43",
  "source": "당근부동산 비즈프로필(브리즈부동산중개) 광고 중 목록",
- "totalAds": 170,
- "matchedAds": 97,
+ "totalAds": 169,
+ "matchedAds": 96,
  "buildings": [
   {
    "name": "에코드파리",
    "addr": "제주특별자치도 제주시 연동 260-15",
-   "count": 32,
+   "count": 31,
    "ads": [
     {
      "no": "하-1325",
@@ -152,18 +152,6 @@
      "phone": "010-2601-0110",
      "url": "https://realty.daangn.com/articles/4902585",
      "area": "23.14"
-    },
-    {
-     "no": "하-1204",
-     "ho": "1204호",
-     "floor": "11",
-     "price": "월세 300/49",
-     "postedAt": "2026-12-17",
-     "postedTime": "06:24",
-     "agent": "이영록차장",
-     "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5188792",
-     "area": "22.50"
     },
     {
      "no": "하-0506",
@@ -664,8 +652,8 @@
      "ho": "1329호",
      "floor": "13",
      "price": "매매 7,500",
-     "postedAt": "2026-12-24",
-     "postedTime": "06:16",
+     "postedAt": "2026-12-26",
+     "postedTime": "06:17",
      "agent": "박정희소장",
      "phone": "010-2601-0110",
      "url": "https://realty.daangn.com/articles/5469167",
@@ -1066,8 +1054,8 @@
      "ho": "907호",
      "floor": "8",
      "price": "매매 8,000",
-     "postedAt": "2026-12-20",
-     "postedTime": "19:34",
+     "postedAt": "2026-12-25",
+     "postedTime": "19:37",
      "agent": "박정희소장",
      "phone": "010-2601-0110",
      "url": "https://realty.daangn.com/articles/5404808",
@@ -1287,8 +1275,8 @@
      "ho": "",
      "floor": "18",
      "price": "월세 300/60",
-     "postedAt": "2026-12-19",
-     "postedTime": "06:08",
+     "postedAt": "2026-12-26",
+     "postedTime": "06:11",
      "agent": "이영록차장",
      "phone": "010-7412-1525",
      "url": "https://realty.daangn.com/articles/5323405",
