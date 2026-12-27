@@ -1,7 +1,8 @@
 // 2026-11-27 — 당근부동산 지도 목록(로그인 불필요)을 받아 브리즈 ERP(구글 스크립트 dgnIngest)로 보낸다.
 // 거르기·주소 찾기·중복 합치기·시트 쓰기는 ERP 서버가 한다(같은 규칙). 여기서는 목록만 받는다.
 const GAS = process.env.GAS_URL, KEY = process.env.DGN_INGEST_KEY;
-const HASH = 'fe0d66638e6508da75bd156a54a2f11624fdce3c575b06ff86f4ebfd8c3a31e3';
+// 2026-12-27 당근 프런트엔드(realty-web 2026-12-v500-dab10a5) 배포로 기존 해시가 PERSISTED_QUERY_NOT_IN_LIST → 지도 목록 RegionArticleListPanelQuery 해시로 교체
+const HASH = '5586cd778d13098e8908b50654eb79e77eb37d8bb8476d3bfcbe655622da5c5d';
 const GQL = 'https://realty.kr.karrotmarket.com/graphql';
 // 2026-11-27 대표 지시(당근 공실이 제대로 수집 안 됨) — 원인: 당근 목록은 최신순이 아니고 한 쪽에 20건만 온다.
 //   12쪽(240건)만 받아서 제주 전체 4천여 건 중 대부분을 못 봤다 → 끝까지 다 받는다(최대 400쪽 = 8천 건)
