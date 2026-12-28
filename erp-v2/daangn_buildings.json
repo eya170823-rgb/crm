@@ -1,14 +1,206 @@
 {
- "updatedAt": "2026-12-28 08:36",
+ "updatedAt": "2026-12-29 08:39",
  "source": "당근부동산 비즈프로필(브리즈부동산중개) 광고 중 목록",
- "totalAds": 185,
- "matchedAds": 110,
+ "totalAds": 199,
+ "matchedAds": 120,
  "buildings": [
   {
    "name": "에코드파리",
    "addr": "제주특별자치도 제주시 연동 260-15",
-   "count": 35,
+   "count": 37,
    "ads": [
+    {
+     "no": "매-0003",
+     "ho": "",
+     "floor": "18",
+     "price": "매매 9,000",
+     "postedAt": "2026-12-28",
+     "postedTime": "19:34",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5266714",
+     "area": "22.50"
+    },
+    {
+     "no": "매-0004",
+     "ho": "",
+     "floor": "18",
+     "price": "매매 8,000",
+     "postedAt": "2026-12-28",
+     "postedTime": "19:34",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5266763",
+     "area": "22.50"
+    },
+    {
+     "no": "매-0002",
+     "ho": "",
+     "floor": "18",
+     "price": "매매 9,000",
+     "postedAt": "2026-12-28",
+     "postedTime": "19:33",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5266664",
+     "area": "65.28"
+    },
+    {
+     "no": "매-0001",
+     "ho": "",
+     "floor": "16",
+     "price": "매매 7,600",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:45",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5266534",
+     "area": "22.50"
+    },
+    {
+     "no": "하-0824",
+     "ho": "824호",
+     "floor": "7",
+     "price": "월세 300/47",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:41",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5120203",
+     "area": "21.06"
+    },
+    {
+     "no": "하-0721",
+     "ho": "721호",
+     "floor": "6",
+     "price": "월세 300/47",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:40",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5120125",
+     "area": "22.50"
+    },
+    {
+     "no": "하-0602",
+     "ho": "602호",
+     "floor": "5",
+     "price": "월세 300/47",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:40",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5120176",
+     "area": "22.50"
+    },
+    {
+     "no": "하-0208",
+     "ho": "208호",
+     "floor": "2",
+     "price": "월세 300/43",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:39",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5120050",
+     "area": "22.50"
+    },
+    {
+     "no": "",
+     "ho": "",
+     "floor": "3",
+     "price": "월세 300/46",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:36",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/4518840",
+     "area": "22.50"
+    },
+    {
+     "no": "하-1914",
+     "ho": "1914호",
+     "floor": "17",
+     "price": "월세 300/49",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:34",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5491961",
+     "area": "22.50"
+    },
+    {
+     "no": "하-1101",
+     "ho": "1101호",
+     "floor": "10",
+     "price": "월세 300/48",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:29",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5491893",
+     "area": "22.50"
+    },
+    {
+     "no": "하-1810",
+     "ho": "1810호",
+     "floor": "16",
+     "price": "월세 300/50",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:24",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5491830",
+     "area": "22.50"
+    },
+    {
+     "no": "하-0726",
+     "ho": "726호",
+     "floor": "6",
+     "price": "월세 300/50",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:23",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5491776",
+     "area": "20.97"
+    },
+    {
+     "no": "",
+     "ho": "",
+     "floor": "6",
+     "price": "월세 300/48",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:18",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/4183216",
+     "area": "22.50"
+    },
+    {
+     "no": "하-0218",
+     "ho": "218호",
+     "floor": "2",
+     "price": "월세 300/46",
+     "postedAt": "2026-12-28",
+     "postedTime": "12:03",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5502306",
+     "area": "22.50"
+    },
+    {
+     "no": "하-0213",
+     "ho": "213호",
+     "floor": "2",
+     "price": "월세 300/44",
+     "postedAt": "2026-12-28",
+     "postedTime": "11:59",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5502230",
+     "area": "22.50"
+    },
     {
      "no": "하-0204",
      "ho": "204호",
@@ -20,54 +212,6 @@
      "phone": "010-2601-0110",
      "url": "https://realty.daangn.com/articles/5266303",
      "area": "22.50"
-    },
-    {
-     "no": "하-1914",
-     "ho": "1914호",
-     "floor": "17",
-     "price": "월세 300/49",
-     "postedAt": "2026-12-26",
-     "postedTime": "15:33",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5491961",
-     "area": "22.50"
-    },
-    {
-     "no": "하-1101",
-     "ho": "1101호",
-     "floor": "10",
-     "price": "월세 300/48",
-     "postedAt": "2026-12-26",
-     "postedTime": "15:28",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5491893",
-     "area": "22.50"
-    },
-    {
-     "no": "하-1810",
-     "ho": "1810호",
-     "floor": "16",
-     "price": "월세 300/50",
-     "postedAt": "2026-12-26",
-     "postedTime": "15:23",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5491830",
-     "area": "22.50"
-    },
-    {
-     "no": "하-0726",
-     "ho": "726호",
-     "floor": "6",
-     "price": "월세 300/50",
-     "postedAt": "2026-12-26",
-     "postedTime": "15:19",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5491776",
-     "area": "20.97"
     },
     {
      "no": "하-1325",
@@ -108,18 +252,6 @@
     {
      "no": "",
      "ho": "",
-     "floor": "4",
-     "price": "월세 300/47",
-     "postedAt": "2026-12-23",
-     "postedTime": "06:07",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/4518867",
-     "area": "23.14"
-    },
-    {
-     "no": "",
-     "ho": "",
      "floor": "2",
      "price": "월세 300/47",
      "postedAt": "2026-12-23",
@@ -130,16 +262,16 @@
      "area": "22.00"
     },
     {
-     "no": "하-1906",
-     "ho": "1906호",
-     "floor": "17",
-     "price": "월세 300/50",
-     "postedAt": "2026-12-17",
-     "postedTime": "20:22",
+     "no": "",
+     "ho": "",
+     "floor": "4",
+     "price": "월세 300/47",
+     "postedAt": "2026-12-23",
+     "postedTime": "06:07",
      "agent": "박정희소장",
      "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5211934",
-     "area": "22.50"
+     "url": "https://realty.daangn.com/articles/4518867",
+     "area": "23.14"
     },
     {
      "no": "하-0908",
@@ -151,6 +283,18 @@
      "agent": "박정희소장",
      "phone": "010-2601-0110",
      "url": "https://realty.daangn.com/articles/5211839",
+     "area": "22.50"
+    },
+    {
+     "no": "하-1906",
+     "ho": "1906호",
+     "floor": "17",
+     "price": "월세 300/50",
+     "postedAt": "2026-12-17",
+     "postedTime": "20:22",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5211934",
      "area": "22.50"
     },
     {
@@ -214,18 +358,6 @@
      "area": "23.14"
     },
     {
-     "no": "하-1506",
-     "ho": "1506호",
-     "floor": "13",
-     "price": "월세 300/50",
-     "postedAt": "2026-12-17",
-     "postedTime": "06:23",
-     "agent": "이영록차장",
-     "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5188752",
-     "area": "22.50"
-    },
-    {
      "no": "하-0506",
      "ho": "506호",
      "floor": "4",
@@ -235,6 +367,18 @@
      "agent": "이영록차장",
      "phone": "010-7412-1525",
      "url": "https://realty.daangn.com/articles/5188699",
+     "area": "22.50"
+    },
+    {
+     "no": "하-1506",
+     "ho": "1506호",
+     "floor": "13",
+     "price": "월세 300/50",
+     "postedAt": "2026-12-17",
+     "postedTime": "06:23",
+     "agent": "이영록차장",
+     "phone": "010-7412-1525",
+     "url": "https://realty.daangn.com/articles/5188752",
      "area": "22.50"
     },
     {
@@ -250,18 +394,6 @@
      "area": "29.75"
     },
     {
-     "no": "하-0217",
-     "ho": "217호",
-     "floor": "2",
-     "price": "월세 300/46",
-     "postedAt": "2026-12-15",
-     "postedTime": "11:45",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5120154",
-     "area": "22.50"
-    },
-    {
      "no": "하-0712",
      "ho": "712호",
      "floor": "6",
@@ -274,15 +406,15 @@
      "area": "22.50"
     },
     {
-     "no": "가-1001",
-     "ho": "",
-     "floor": "4",
-     "price": "월세 300/47",
+     "no": "하-0217",
+     "ho": "217호",
+     "floor": "2",
+     "price": "월세 300/46",
      "postedAt": "2026-12-15",
-     "postedTime": "11:44",
+     "postedTime": "11:45",
      "agent": "박정희소장",
      "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/4646616",
+     "url": "https://realty.daangn.com/articles/5120154",
      "area": "22.50"
     },
     {
@@ -298,6 +430,18 @@
      "area": "23.14"
     },
     {
+     "no": "가-1001",
+     "ho": "",
+     "floor": "4",
+     "price": "월세 300/47",
+     "postedAt": "2026-12-15",
+     "postedTime": "11:44",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/4646616",
+     "area": "22.50"
+    },
+    {
      "no": "가-1002",
      "ho": "",
      "floor": "4",
@@ -308,144 +452,96 @@
      "phone": "010-2280-7974",
      "url": "https://realty.daangn.com/articles/4646449",
      "area": "22.50"
-    },
-    {
-     "no": "매-0004",
-     "ho": "",
-     "floor": "18",
-     "price": "매매 8,000",
-     "postedAt": "2026-12-14",
-     "postedTime": "20:58",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5266763",
-     "area": "22.50"
-    },
-    {
-     "no": "매-0003",
-     "ho": "",
-     "floor": "18",
-     "price": "매매 9,000",
-     "postedAt": "2026-12-14",
-     "postedTime": "20:57",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5266714",
-     "area": "22.50"
-    },
-    {
-     "no": "매-0002",
-     "ho": "",
-     "floor": "18",
-     "price": "매매 9,000",
-     "postedAt": "2026-12-14",
-     "postedTime": "20:57",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5266664",
-     "area": "65.28"
-    },
-    {
-     "no": "매-0001",
-     "ho": "",
-     "floor": "16",
-     "price": "매매 7,600",
-     "postedAt": "2026-12-14",
-     "postedTime": "15:44",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5266534",
-     "area": "22.50"
-    },
-    {
-     "no": "하-0824",
-     "ho": "824호",
-     "floor": "7",
-     "price": "월세 300/47",
-     "postedAt": "2026-12-14",
-     "postedTime": "15:38",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5120203",
-     "area": "21.06"
-    },
-    {
-     "no": "하-0602",
-     "ho": "602호",
-     "floor": "5",
-     "price": "월세 300/47",
-     "postedAt": "2026-12-14",
-     "postedTime": "15:37",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5120176",
-     "area": "22.50"
-    },
-    {
-     "no": "하-0721",
-     "ho": "721호",
-     "floor": "6",
-     "price": "월세 300/47",
-     "postedAt": "2026-12-14",
-     "postedTime": "15:37",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5120125",
-     "area": "22.50"
-    },
-    {
-     "no": "하-0208",
-     "ho": "208호",
-     "floor": "2",
-     "price": "월세 300/43",
-     "postedAt": "2026-12-14",
-     "postedTime": "15:37",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5120050",
-     "area": "22.50"
-    },
-    {
-     "no": "",
-     "ho": "",
-     "floor": "3",
-     "price": "월세 300/46",
-     "postedAt": "2026-12-14",
-     "postedTime": "15:27",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/4518840",
-     "area": "22.50"
-    },
-    {
-     "no": "",
-     "ho": "",
-     "floor": "6",
-     "price": "월세 300/48",
-     "postedAt": "2026-12-14",
-     "postedTime": "15:16",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/4183216",
-     "area": "22.50"
     }
    ]
   },
   {
    "name": "모디움 (앱스)",
    "addr": "연동 260-38",
-   "count": 26,
+   "count": 27,
    "ads": [
     {
-     "no": "하-1721",
-     "ho": "1721호",
+     "no": "하-1723",
+     "ho": "1723호",
      "floor": "17",
      "price": "월세 300/49",
-     "postedAt": "2026-12-26",
-     "postedTime": "12:42",
+     "postedAt": "2026-12-28",
+     "postedTime": "19:37",
      "agent": "박정희소장",
      "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5489892",
+     "url": "https://realty.daangn.com/articles/5268144",
+     "area": "22.99"
+    },
+    {
+     "no": "하-1508",
+     "ho": "1508호",
+     "floor": "15",
+     "price": "월세 300/52",
+     "postedAt": "2026-12-28",
+     "postedTime": "19:37",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5268269",
+     "area": "24.10"
+    },
+    {
+     "no": "하-0605",
+     "ho": "605호",
+     "floor": "6",
+     "price": "월세 300/52",
+     "postedAt": "2026-12-28",
+     "postedTime": "19:36",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5267831",
+     "area": "24.71"
+    },
+    {
+     "no": "하-0508",
+     "ho": "508호",
+     "floor": "5",
+     "price": "월세 300/52",
+     "postedAt": "2026-12-28",
+     "postedTime": "19:36",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5267883",
+     "area": "24.10"
+    },
+    {
+     "no": "하-00324",
+     "ho": "",
+     "floor": "3",
+     "price": "월세 300/65",
+     "postedAt": "2026-12-28",
+     "postedTime": "19:36",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5267981",
+     "area": "31.01"
+    },
+    {
+     "no": "하-1122",
+     "ho": "1122호",
+     "floor": "11",
+     "price": "월세 300/49",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:44",
+     "agent": "이영록차장",
+     "phone": "010-7412-1525",
+     "url": "https://realty.daangn.com/articles/5141564",
+     "area": "22.99"
+    },
+    {
+     "no": "가-3089",
+     "ho": "822호",
+     "floor": "8",
+     "price": "매매 7,300",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:20",
+     "agent": "이영록차장",
+     "phone": "010-7412-1525",
+     "url": "https://realty.daangn.com/articles/5151015",
      "area": "22.99"
     },
     {
@@ -453,11 +549,23 @@
      "ho": "920호",
      "floor": "9",
      "price": "월세 300/49",
-     "postedAt": "2026-12-26",
-     "postedTime": "12:38",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:12",
      "agent": "박정희소장",
      "phone": "010-2601-0110",
      "url": "https://realty.daangn.com/articles/5489848",
+     "area": "22.99"
+    },
+    {
+     "no": "하-1721",
+     "ho": "1721호",
+     "floor": "17",
+     "price": "월세 300/49",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:12",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5489892",
      "area": "22.99"
     },
     {
@@ -465,8 +573,8 @@
      "ho": "320호",
      "floor": "3",
      "price": "월세 300/45",
-     "postedAt": "2026-12-26",
-     "postedTime": "12:35",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:11",
      "agent": "박정희소장",
      "phone": "010-2601-0110",
      "url": "https://realty.daangn.com/articles/5489802",
@@ -477,36 +585,48 @@
      "ho": "308호",
      "floor": "3",
      "price": "월세 300/52",
-     "postedAt": "2026-12-26",
-     "postedTime": "12:31",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:10",
      "agent": "박정희소장",
      "phone": "010-2601-0110",
      "url": "https://realty.daangn.com/articles/5489767",
      "area": "24.10"
     },
     {
+     "no": "하-1220",
+     "ho": "1220호",
+     "floor": "12",
+     "price": "월세 300/49",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:09",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5489704",
+     "area": "22.99"
+    },
+    {
      "no": "하-1111",
      "ho": "1111호",
      "floor": "11",
      "price": "월세 300/50",
-     "postedAt": "2026-12-26",
-     "postedTime": "12:28",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:09",
      "agent": "박정희소장",
      "phone": "010-2601-0110",
      "url": "https://realty.daangn.com/articles/5489740",
      "area": "25.81"
     },
     {
-     "no": "하-1220",
-     "ho": "1220호",
-     "floor": "12",
-     "price": "월세 300/49",
-     "postedAt": "2026-12-26",
-     "postedTime": "12:24",
+     "no": "하-1012",
+     "ho": "1012호",
+     "floor": "10",
+     "price": "월세 300/50",
+     "postedAt": "2026-12-28",
+     "postedTime": "12:31",
      "agent": "박정희소장",
      "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5489704",
-     "area": "22.99"
+     "url": "https://realty.daangn.com/articles/5502818",
+     "area": "25.81"
     },
     {
      "no": "",
@@ -533,22 +653,10 @@
      "area": "22.99"
     },
     {
-     "no": "하-0801",
-     "ho": "801호",
-     "floor": "8",
-     "price": "월세 300/49",
-     "postedAt": "2026-12-17",
-     "postedTime": "20:15",
-     "agent": "이영록차장",
-     "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5190131",
-     "area": "22.99"
-    },
-    {
      "no": "하-1304",
      "ho": "1304호",
      "floor": "13",
-     "price": "월세 300/54",
+     "price": "월세 300/52",
      "postedAt": "2026-12-17",
      "postedTime": "20:15",
      "agent": "이영록차장",
@@ -557,16 +665,16 @@
      "area": "24.71"
     },
     {
-     "no": "하-1504",
-     "ho": "1504호",
-     "floor": "15",
-     "price": "월세 300/54",
+     "no": "하-0801",
+     "ho": "801호",
+     "floor": "8",
+     "price": "월세 300/47",
      "postedAt": "2026-12-17",
-     "postedTime": "20:14",
+     "postedTime": "20:15",
      "agent": "이영록차장",
      "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5189996",
-     "area": "24.71"
+     "url": "https://realty.daangn.com/articles/5190131",
+     "area": "22.99"
     },
     {
      "no": "하-0513",
@@ -581,22 +689,34 @@
      "area": "25.81"
     },
     {
-     "no": "하-1208",
-     "ho": "1208호",
-     "floor": "12",
-     "price": "월세 300/54",
+     "no": "하-1504",
+     "ho": "1504호",
+     "floor": "15",
+     "price": "월세 300/52",
+     "postedAt": "2026-12-17",
+     "postedTime": "20:14",
+     "agent": "이영록차장",
+     "phone": "010-7412-1525",
+     "url": "https://realty.daangn.com/articles/5189996",
+     "area": "24.71"
+    },
+    {
+     "no": "하-1710",
+     "ho": "1710호",
+     "floor": "17",
+     "price": "월세 300/50",
      "postedAt": "2026-12-17",
      "postedTime": "20:13",
      "agent": "이영록차장",
      "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5189707",
-     "area": "24.10"
+     "url": "https://realty.daangn.com/articles/5189480",
+     "area": "25.81"
     },
     {
-     "no": "하-1503",
-     "ho": "1503호",
+     "no": "하-1513",
+     "ho": "1513호",
      "floor": "15",
-     "price": "월세 300/54",
+     "price": "월세 300/50",
      "postedAt": "2026-12-17",
      "postedTime": "20:13",
      "agent": "이영록차장",
@@ -605,16 +725,16 @@
      "area": "25.81"
     },
     {
-     "no": "하-1710",
-     "ho": "1710호",
-     "floor": "17",
-     "price": "월세 300/54",
+     "no": "하-1208",
+     "ho": "1208호",
+     "floor": "12",
+     "price": "월세 300/52",
      "postedAt": "2026-12-17",
      "postedTime": "20:13",
      "agent": "이영록차장",
      "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5189480",
-     "area": "25.81"
+     "url": "https://realty.daangn.com/articles/5189707",
+     "area": "24.10"
     },
     {
      "no": "",
@@ -643,18 +763,6 @@
     {
      "no": "",
      "ho": "",
-     "floor": "15",
-     "price": "월세 300/51",
-     "postedAt": "2026-12-17",
-     "postedTime": "06:22",
-     "agent": "이영록차장",
-     "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5186347",
-     "area": "22.99"
-    },
-    {
-     "no": "",
-     "ho": "",
      "floor": "6",
      "price": "월세 300/49",
      "postedAt": "2026-12-17",
@@ -665,87 +773,15 @@
      "area": "22.99"
     },
     {
-     "no": "하-1508",
-     "ho": "1508호",
-     "floor": "15",
-     "price": "월세 300/54",
-     "postedAt": "2026-12-14",
-     "postedTime": "21:01",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5268269",
-     "area": "24.10"
-    },
-    {
-     "no": "하-1723",
-     "ho": "1723호",
-     "floor": "17",
-     "price": "월세 300/51",
-     "postedAt": "2026-12-14",
-     "postedTime": "21:00",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5268144",
-     "area": "22.99"
-    },
-    {
-     "no": "하-00324",
+     "no": "",
      "ho": "",
-     "floor": "3",
-     "price": "월세 300/65",
-     "postedAt": "2026-12-14",
-     "postedTime": "21:00",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5267981",
-     "area": "31.01"
-    },
-    {
-     "no": "하-0508",
-     "ho": "508호",
-     "floor": "5",
-     "price": "월세 300/54",
-     "postedAt": "2026-12-14",
-     "postedTime": "21:00",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5267883",
-     "area": "24.10"
-    },
-    {
-     "no": "하-0605",
-     "ho": "605호",
-     "floor": "6",
-     "price": "월세 300/55",
-     "postedAt": "2026-12-14",
-     "postedTime": "20:59",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5267831",
-     "area": "24.71"
-    },
-    {
-     "no": "하-1122",
-     "ho": "1122호",
-     "floor": "11",
+     "floor": "15",
      "price": "월세 300/51",
-     "postedAt": "2026-12-14",
-     "postedTime": "15:42",
+     "postedAt": "2026-12-17",
+     "postedTime": "06:22",
      "agent": "이영록차장",
      "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5141564",
-     "area": "22.99"
-    },
-    {
-     "no": "가-3089",
-     "ho": "822호",
-     "floor": "8",
-     "price": "매매 7,300",
-     "postedAt": "2026-12-14",
-     "postedTime": "15:19",
-     "agent": "이영록차장",
-     "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5151015",
+     "url": "https://realty.daangn.com/articles/5186347",
      "area": "22.99"
     }
    ]
@@ -756,12 +792,48 @@
    "count": 13,
    "ads": [
     {
+     "no": "하-0918",
+     "ho": "918호",
+     "floor": "8",
+     "price": "월세 300/56",
+     "postedAt": "2026-12-28",
+     "postedTime": "19:34",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5266971",
+     "area": "25.67"
+    },
+    {
+     "no": "",
+     "ho": "",
+     "floor": "6",
+     "price": "월세 300/53",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:45",
+     "agent": "이영록차장",
+     "phone": "010-7412-1525",
+     "url": "https://realty.daangn.com/articles/5155078",
+     "area": "25.67"
+    },
+    {
+     "no": "",
+     "ho": "",
+     "floor": "8",
+     "price": "월세 400/74",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:37",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/4519372",
+     "area": "34.07"
+    },
+    {
      "no": "하-1102",
      "ho": "1102호",
      "floor": "10",
      "price": "월세 400/76",
-     "postedAt": "2026-12-26",
-     "postedTime": "14:05",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:16",
      "agent": "박정희소장",
      "phone": "010-2601-0110",
      "url": "https://realty.daangn.com/articles/5490781",
@@ -772,23 +844,11 @@
      "ho": "910호",
      "floor": "8",
      "price": "월세 400/76",
-     "postedAt": "2026-12-26",
-     "postedTime": "14:02",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:15",
      "agent": "박정희소장",
      "phone": "010-2601-0110",
      "url": "https://realty.daangn.com/articles/5490757",
-     "area": "34.07"
-    },
-    {
-     "no": "하-0715",
-     "ho": "715호",
-     "floor": "6",
-     "price": "월세 400/75",
-     "postedAt": "2026-12-26",
-     "postedTime": "13:59",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5490726",
      "area": "34.07"
     },
     {
@@ -796,11 +856,23 @@
      "ho": "615호",
      "floor": "5",
      "price": "월세 400/75",
-     "postedAt": "2026-12-26",
-     "postedTime": "13:56",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:14",
      "agent": "박정희소장",
      "phone": "010-2601-0110",
      "url": "https://realty.daangn.com/articles/5490690",
+     "area": "34.07"
+    },
+    {
+     "no": "하-0715",
+     "ho": "715호",
+     "floor": "6",
+     "price": "월세 400/75",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:14",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5490726",
      "area": "34.07"
     },
     {
@@ -808,8 +880,8 @@
      "ho": "1020호",
      "floor": "9",
      "price": "월세 300/56",
-     "postedAt": "2026-12-26",
-     "postedTime": "13:53",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:13",
      "agent": "박정희소장",
      "phone": "010-2601-0110",
      "url": "https://realty.daangn.com/articles/5490642",
@@ -874,73 +946,49 @@
      "phone": "010-2601-0110",
      "url": "https://realty.daangn.com/articles/4610484",
      "area": "25.67"
-    },
-    {
-     "no": "하-0918",
-     "ho": "918호",
-     "floor": "8",
-     "price": "월세 300/56",
-     "postedAt": "2026-12-14",
-     "postedTime": "20:58",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5266971",
-     "area": "25.67"
-    },
-    {
-     "no": "",
-     "ho": "",
-     "floor": "6",
-     "price": "월세 300/53",
-     "postedAt": "2026-12-14",
-     "postedTime": "15:42",
-     "agent": "이영록차장",
-     "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5155078",
-     "area": "25.67"
-    },
-    {
-     "no": "",
-     "ho": "",
-     "floor": "8",
-     "price": "월세 400/74",
-     "postedAt": "2026-12-14",
-     "postedTime": "15:28",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/4519372",
-     "area": "34.07"
     }
    ]
   },
   {
    "name": "디오션시티1차",
    "addr": "제주특별자치도 제주시 연동 274-37",
-   "count": 11,
+   "count": 10,
    "ads": [
+    {
+     "no": "하-1522",
+     "ho": "1522호",
+     "floor": "15",
+     "price": "월세 300/53",
+     "postedAt": "2026-12-28",
+     "postedTime": "19:35",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5267590",
+     "area": "25.34"
+    },
+    {
+     "no": "하-1109",
+     "ho": "1109호",
+     "floor": "11",
+     "price": "월세 300/55",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:41",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5120297",
+     "area": "24.13"
+    },
     {
      "no": "하-0811",
      "ho": "811호",
      "floor": "8",
      "price": "월세 300/52",
-     "postedAt": "2026-12-26",
-     "postedTime": "12:19",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:08",
      "agent": "박정희소장",
      "phone": "010-2601-0110",
      "url": "https://realty.daangn.com/articles/5489658",
      "area": "24.13"
-    },
-    {
-     "no": "가-7074",
-     "ho": "1329호",
-     "floor": "13",
-     "price": "매매 7,500",
-     "postedAt": "2026-12-26",
-     "postedTime": "06:17",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5469167",
-     "area": "25.45"
     },
     {
      "no": "하-0719",
@@ -955,22 +1003,10 @@
      "area": "24.13"
     },
     {
-     "no": "하-0919",
-     "ho": "919호",
-     "floor": "9",
-     "price": "월세 300/55",
-     "postedAt": "2026-12-16",
-     "postedTime": "06:14",
-     "agent": "이영록차장",
-     "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5190501",
-     "area": "24.13"
-    },
-    {
      "no": "하-1027",
      "ho": "1027호",
      "floor": "10",
-     "price": "월세 300/55",
+     "price": "월세 300/53",
      "postedAt": "2026-12-16",
      "postedTime": "06:14",
      "agent": "이영록차장",
@@ -979,10 +1015,22 @@
      "area": "25.45"
     },
     {
+     "no": "하-0919",
+     "ho": "919호",
+     "floor": "9",
+     "price": "월세 300/52",
+     "postedAt": "2026-12-16",
+     "postedTime": "06:14",
+     "agent": "이영록차장",
+     "phone": "010-7412-1525",
+     "url": "https://realty.daangn.com/articles/5190501",
+     "area": "24.13"
+    },
+    {
      "no": "하-1405",
      "ho": "1405호",
      "floor": "14",
-     "price": "월세 300/56",
+     "price": "월세 300/53",
      "postedAt": "2026-12-16",
      "postedTime": "06:13",
      "agent": "이영록차장",
@@ -991,22 +1039,10 @@
      "area": "25.34"
     },
     {
-     "no": "하-1510",
-     "ho": "1510호",
-     "floor": "15",
-     "price": "월세 300/55",
-     "postedAt": "2026-12-16",
-     "postedTime": "06:12",
-     "agent": "이영록차장",
-     "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5186702",
-     "area": "24.13"
-    },
-    {
      "no": "하-1506",
      "ho": "1506호",
      "floor": "15",
-     "price": "월세 300/56",
+     "price": "월세 300/53",
      "postedAt": "2026-12-16",
      "postedTime": "06:12",
      "agent": "이영록차장",
@@ -1015,39 +1051,27 @@
      "area": "25.34"
     },
     {
+     "no": "하-1510",
+     "ho": "1510호",
+     "floor": "15",
+     "price": "월세 300/52",
+     "postedAt": "2026-12-16",
+     "postedTime": "06:12",
+     "agent": "이영록차장",
+     "phone": "010-7412-1525",
+     "url": "https://realty.daangn.com/articles/5186702",
+     "area": "24.13"
+    },
+    {
      "no": "하-0820",
      "ho": "820호",
      "floor": "8",
-     "price": "월세 300/55",
+     "price": "월세 300/52",
      "postedAt": "2026-12-16",
      "postedTime": "06:11",
      "agent": "이영록차장",
      "phone": "010-7412-1525",
      "url": "https://realty.daangn.com/articles/5190556",
-     "area": "24.13"
-    },
-    {
-     "no": "하-1522",
-     "ho": "1522호",
-     "floor": "15",
-     "price": "월세 300/56",
-     "postedAt": "2026-12-14",
-     "postedTime": "20:59",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5267590",
-     "area": "25.34"
-    },
-    {
-     "no": "하-1109",
-     "ho": "1109호",
-     "floor": "11",
-     "price": "월세 300/55",
-     "postedAt": "2026-12-14",
-     "postedTime": "15:38",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5120297",
      "area": "24.13"
     }
    ]
@@ -1058,48 +1082,12 @@
    "count": 5,
    "ads": [
     {
-     "no": "하-1129",
-     "ho": "1129호",
-     "floor": "11",
-     "price": "월세 300/55",
-     "postedAt": "2026-12-17",
-     "postedTime": "20:17",
-     "agent": "이영록차장",
-     "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5191077",
-     "area": "24.05"
-    },
-    {
-     "no": "하-0707",
-     "ho": "707호",
-     "floor": "7",
-     "price": "월세 300/55",
-     "postedAt": "2026-12-17",
-     "postedTime": "20:16",
-     "agent": "이영록차장",
-     "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5191013",
-     "area": "24.05"
-    },
-    {
-     "no": "하-0516",
-     "ho": "516호",
-     "floor": "5",
-     "price": "월세 300/55",
-     "postedAt": "2026-12-17",
-     "postedTime": "20:16",
-     "agent": "이영록차장",
-     "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5190958",
-     "area": "24.05"
-    },
-    {
      "no": "하-0908",
      "ho": "908호",
      "floor": "9",
      "price": "월세 300/55",
-     "postedAt": "2026-12-14",
-     "postedTime": "20:59",
+     "postedAt": "2026-12-28",
+     "postedTime": "19:35",
      "agent": "박정희소장",
      "phone": "010-2601-0110",
      "url": "https://realty.daangn.com/articles/5267689",
@@ -1110,25 +1098,140 @@
      "ho": "218호",
      "floor": "2",
      "price": "월세 300/55",
-     "postedAt": "2026-12-14",
-     "postedTime": "15:38",
+     "postedAt": "2026-12-28",
+     "postedTime": "15:41",
      "agent": "박정희소장",
      "phone": "010-2601-0110",
      "url": "https://realty.daangn.com/articles/5120254",
      "area": "24.05"
+    },
+    {
+     "no": "하-1129",
+     "ho": "1129호",
+     "floor": "11",
+     "price": "월세 300/53",
+     "postedAt": "2026-12-17",
+     "postedTime": "20:17",
+     "agent": "이영록차장",
+     "phone": "010-7412-1525",
+     "url": "https://realty.daangn.com/articles/5191077",
+     "area": "24.05"
+    },
+    {
+     "no": "하-0516",
+     "ho": "516호",
+     "floor": "5",
+     "price": "월세 300/52",
+     "postedAt": "2026-12-17",
+     "postedTime": "20:16",
+     "agent": "이영록차장",
+     "phone": "010-7412-1525",
+     "url": "https://realty.daangn.com/articles/5190958",
+     "area": "24.05"
+    },
+    {
+     "no": "하-0707",
+     "ho": "707호",
+     "floor": "7",
+     "price": "월세 300/53",
+     "postedAt": "2026-12-17",
+     "postedTime": "20:16",
+     "agent": "이영록차장",
+     "phone": "010-7412-1525",
+     "url": "https://realty.daangn.com/articles/5191013",
+     "area": "24.05"
+    }
+   ]
+  },
+  {
+   "name": "노브힐",
+   "addr": "연동 263-10",
+   "count": 5,
+   "ads": [
+    {
+     "no": "하-0505",
+     "ho": "505호",
+     "floor": "5",
+     "price": "월세 1,000/100",
+     "postedAt": "2026-12-28",
+     "postedTime": "11:39",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5501831",
+     "area": "50.78"
+    },
+    {
+     "no": "하-0405",
+     "ho": "405호",
+     "floor": "4",
+     "price": "월세 1,000/100",
+     "postedAt": "2026-12-28",
+     "postedTime": "11:31",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5501661",
+     "area": "50.78"
+    },
+    {
+     "no": "하-0802",
+     "ho": "802호",
+     "floor": "8",
+     "price": "월세 400/60",
+     "postedAt": "2026-12-28",
+     "postedTime": "11:21",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5501492",
+     "area": "26.79"
+    },
+    {
+     "no": "하-1002",
+     "ho": "1002호",
+     "floor": "10",
+     "price": "월세 400/60",
+     "postedAt": "2026-12-28",
+     "postedTime": "11:15",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5501393",
+     "area": "26.79"
+    },
+    {
+     "no": "하-0602",
+     "ho": "602호",
+     "floor": "6",
+     "price": "월세 400/60",
+     "postedAt": "2026-12-28",
+     "postedTime": "11:08",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5501296",
+     "area": "26.79"
     }
    ]
   },
   {
    "name": "에코아바",
    "addr": "제주특별자치도 제주시 노형동 904-5",
-   "count": 3,
+   "count": 4,
    "ads": [
     {
-     "no": "",
-     "ho": "",
+     "no": "하-1505",
+     "ho": "1505호",
+     "floor": "13",
+     "price": "월세 300/70",
+     "postedAt": "2026-12-28",
+     "postedTime": "12:40",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5502947",
+     "area": "33.00"
+    },
+    {
+     "no": "하-2010",
+     "ho": "2010호",
      "floor": "18",
-     "price": "전세 10,000",
+     "price": "월세 400/57",
      "postedAt": "2026-12-21",
      "postedTime": "11:41",
      "agent": "이영록차장",
@@ -1140,7 +1243,7 @@
      "no": "하-1311",
      "ho": "1311호",
      "floor": "12",
-     "price": "월세 300/72",
+     "price": "월세 300/70",
      "postedAt": "2026-12-16",
      "postedTime": "15:21",
      "agent": "박정희소장",
@@ -1165,8 +1268,44 @@
   {
    "name": "에코씨엘",
    "addr": "연동 293-16",
-   "count": 2,
+   "count": 4,
    "ads": [
+    {
+     "no": "하-0601",
+     "ho": "601호",
+     "floor": "5",
+     "price": "월세 300/46",
+     "postedAt": "2026-12-28",
+     "postedTime": "19:38",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5268837",
+     "area": "22.41"
+    },
+    {
+     "no": "하-0514",
+     "ho": "514호",
+     "floor": "4",
+     "price": "월세 300/45",
+     "postedAt": "2026-12-28",
+     "postedTime": "12:41",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5502961",
+     "area": "22.41"
+    },
+    {
+     "no": "하-0617",
+     "ho": "617호",
+     "floor": "5",
+     "price": "월세 300/45",
+     "postedAt": "2026-12-28",
+     "postedTime": "12:37",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5502894",
+     "area": "22.41"
+    },
     {
      "no": "가-7069",
      "ho": "907호",
@@ -1177,18 +1316,6 @@
      "agent": "박정희소장",
      "phone": "010-2601-0110",
      "url": "https://realty.daangn.com/articles/5404808",
-     "area": "22.41"
-    },
-    {
-     "no": "하-0601",
-     "ho": "601호",
-     "floor": "5",
-     "price": "월세 300/46",
-     "postedAt": "2026-12-14",
-     "postedTime": "21:02",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5268837",
      "area": "22.41"
     }
    ]
@@ -1232,18 +1359,6 @@
     {
      "no": "가-7029",
      "ho": "613호",
-     "floor": "4",
-     "price": "매매 8,500",
-     "postedAt": "2026-12-17",
-     "postedTime": "20:24",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5215326",
-     "area": "27.55"
-    },
-    {
-     "no": "가-7029",
-     "ho": "613호",
      "floor": "5",
      "price": "매매 8,500",
      "postedAt": "2026-12-17",
@@ -1252,25 +1367,18 @@
      "phone": "010-2601-0110",
      "url": "https://realty.daangn.com/articles/5215266",
      "area": "27.09"
-    }
-   ]
-  },
-  {
-   "name": "에코루벤",
-   "addr": "제주특별자치도 제주시 노형동 917-6",
-   "count": 1,
-   "ads": [
+    },
     {
-     "no": "",
-     "ho": "",
-     "floor": "18",
-     "price": "월세 300/60",
-     "postedAt": "2026-12-26",
-     "postedTime": "06:11",
-     "agent": "이영록차장",
-     "phone": "010-7412-1525",
-     "url": "https://realty.daangn.com/articles/5323405",
-     "area": "25.12"
+     "no": "가-7029",
+     "ho": "613호",
+     "floor": "4",
+     "price": "매매 8,500",
+     "postedAt": "2026-12-17",
+     "postedTime": "20:24",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5215326",
+     "area": "27.55"
     }
    ]
   },
@@ -1294,21 +1402,21 @@
    ]
   },
   {
-   "name": "네오캠퍼스-제주1호점",
-   "addr": "제주특별자치도 제주시 이도이동 1059-14",
+   "name": "스테이 251",
+   "addr": "제주특별자치도 제주시 연동 251-46",
    "count": 1,
    "ads": [
     {
-     "no": "가-3010",
+     "no": "",
      "ho": "",
-     "floor": "6",
-     "price": "월세 100/38",
-     "postedAt": "2026-12-23",
-     "postedTime": "06:12",
+     "floor": "10",
+     "price": "월세 200/50",
+     "postedAt": "2026-12-17",
+     "postedTime": "07:52",
      "agent": "박정희소장",
      "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/4842682",
-     "area": "21.23"
+     "url": "https://realty.daangn.com/articles/4609789",
+     "area": "27.02"
     }
    ]
   },
@@ -1332,6 +1440,25 @@
    ]
   },
   {
+   "name": "네오캠퍼스-제주1호점",
+   "addr": "제주특별자치도 제주시 이도이동 1059-14",
+   "count": 1,
+   "ads": [
+    {
+     "no": "가-3010",
+     "ho": "",
+     "floor": "6",
+     "price": "월세 100/38",
+     "postedAt": "2026-12-23",
+     "postedTime": "06:12",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/4842682",
+     "area": "21.23"
+    }
+   ]
+  },
+  {
    "name": "에코라엘",
    "addr": "연동 273-56",
    "count": 1,
@@ -1347,82 +1474,6 @@
      "phone": "010-5898-5042",
      "url": "https://realty.daangn.com/articles/4932867",
      "area": "28.11"
-    }
-   ]
-  },
-  {
-   "name": "메르헨하우스2",
-   "addr": "제주특별자치도 제주시 노형동 722-3",
-   "count": 1,
-   "ads": [
-    {
-     "no": "가-7049",
-     "ho": "1115호",
-     "floor": "11",
-     "price": "월세 200/45",
-     "postedAt": "2026-12-17",
-     "postedTime": "20:24",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5214962",
-     "area": "20.14"
-    }
-   ]
-  },
-  {
-   "name": "이레하이텔",
-   "addr": "제주특별자치도 제주시 노형동 711-2",
-   "count": 1,
-   "ads": [
-    {
-     "no": "가-7024",
-     "ho": "1202호",
-     "floor": "12",
-     "price": "매매 8,000",
-     "postedAt": "2026-12-17",
-     "postedTime": "20:23",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5214640",
-     "area": "35.20"
-    }
-   ]
-  },
-  {
-   "name": "에코세잔",
-   "addr": "노형동 920-1",
-   "count": 1,
-   "ads": [
-    {
-     "no": "가-7032",
-     "ho": "1102호",
-     "floor": "10",
-     "price": "매매 13,000",
-     "postedAt": "2026-12-17",
-     "postedTime": "15:12",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/5358175",
-     "area": "25.21"
-    }
-   ]
-  },
-  {
-   "name": "스테이 251",
-   "addr": "제주특별자치도 제주시 연동 251-46",
-   "count": 1,
-   "ads": [
-    {
-     "no": "",
-     "ho": "",
-     "floor": "10",
-     "price": "월세 200/50",
-     "postedAt": "2026-12-17",
-     "postedTime": "07:52",
-     "agent": "박정희소장",
-     "phone": "010-2601-0110",
-     "url": "https://realty.daangn.com/articles/4609789",
-     "area": "27.02"
     }
    ]
   },
@@ -1446,6 +1497,44 @@
    ]
   },
   {
+   "name": "이레하이텔",
+   "addr": "제주특별자치도 제주시 노형동 711-2",
+   "count": 1,
+   "ads": [
+    {
+     "no": "가-7024",
+     "ho": "1202호",
+     "floor": "12",
+     "price": "매매 8,000",
+     "postedAt": "2026-12-17",
+     "postedTime": "20:23",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5214640",
+     "area": "35.20"
+    }
+   ]
+  },
+  {
+   "name": "메르헨하우스2",
+   "addr": "제주특별자치도 제주시 노형동 722-3",
+   "count": 1,
+   "ads": [
+    {
+     "no": "가-7049",
+     "ho": "1115호",
+     "floor": "11",
+     "price": "월세 200/45",
+     "postedAt": "2026-12-17",
+     "postedTime": "20:24",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5214962",
+     "area": "20.14"
+    }
+   ]
+  },
+  {
    "name": "에코블루",
    "addr": "연동 1374-2",
    "count": 1,
@@ -1455,15 +1544,53 @@
      "ho": "111호",
      "floor": "1",
      "price": "매매 16,800",
-     "postedAt": "2026-12-14",
-     "postedTime": "21:02",
+     "postedAt": "2026-12-28",
+     "postedTime": "19:38",
      "agent": "박정희소장",
      "phone": "010-2601-0110",
      "url": "https://realty.daangn.com/articles/5269431",
      "area": "36.45"
     }
    ]
+  },
+  {
+   "name": "에코루벤",
+   "addr": "제주특별자치도 제주시 노형동 917-6",
+   "count": 1,
+   "ads": [
+    {
+     "no": "",
+     "ho": "",
+     "floor": "18",
+     "price": "월세 300/60",
+     "postedAt": "2026-12-26",
+     "postedTime": "06:11",
+     "agent": "이영록차장",
+     "phone": "010-7412-1525",
+     "url": "https://realty.daangn.com/articles/5323405",
+     "area": "25.12"
+    }
+   ]
+  },
+  {
+   "name": "에코세잔",
+   "addr": "노형동 920-1",
+   "count": 1,
+   "ads": [
+    {
+     "no": "가-7032",
+     "ho": "1102호",
+     "floor": "10",
+     "price": "매매 13,000",
+     "postedAt": "2026-12-17",
+     "postedTime": "15:12",
+     "agent": "박정희소장",
+     "phone": "010-2601-0110",
+     "url": "https://realty.daangn.com/articles/5358175",
+     "area": "25.21"
+    }
+   ]
   }
  ],
- "unmatchedCount": 75
+ "unmatchedCount": 79
 }
