@@ -106,6 +106,37 @@ button{cursor:pointer}
 .sale-memohead{margin-top:8px}
 .sale-memotext{max-height:none}
 .card-detail .sale-sep{border-top:1px dashed var(--line); margin:6px 0 2px}
+/* 매매 탭: 가격 출처 태그 · 번호별 역할 칩 · 임대인관리/ERP 섹션 */
+.psrc{
+  display:inline-block; margin-left:3px; padding:0 5px; border-radius:6px;
+  font-size:10px; font-weight:800; line-height:1.65; white-space:nowrap;
+  background:#eef1f5; color:#5d6878; border:1px solid #dce1e8; vertical-align:1px;
+}
+.psrc.owner{background:var(--amber-bg); color:var(--amber); border-color:var(--amber-line)}
+.role-chip{
+  display:inline-flex; align-items:center; font-size:10.5px; font-weight:800;
+  line-height:1.5; padding:1px 6px; border-radius:999px; white-space:nowrap; letter-spacing:-.2px;
+}
+.role-chip.owner{background:#e8f0fb; color:#1f4e8c; border:1px solid #c5d7ee}
+.role-chip.family{background:#eaf4ee; color:#2b6a44; border:1px solid #c9e0d2}
+.role-chip.unknown{background:#f0f2f5; color:#59636f; border:1px solid #d9dee5}
+.role-chip.tenant{background:#fff0e4; color:#b4480f; border:1px solid #f2c29f}
+.role-chip .rw{color:#c0361b; font-weight:900}
+.ct.tenant-row{border-color:#f2c29f; border-left:3px solid #d9772b; background:#fffbf6}
+.sale-warn-line{margin:4px 0 0; font-size:11px; font-weight:700; color:#b4480f; line-height:1.4}
+.sale-ledger{margin-top:8px; padding-top:8px; border-top:1px dashed var(--line)}
+.sale-ledger-head{display:flex; flex-wrap:wrap; align-items:center; gap:2px 6px; font-size:11px; font-weight:800; color:var(--navy); margin-top:3px}
+.sale-ledger-head .lmeta{color:var(--muted); font-weight:600}
+.sale-ledger-note{
+  margin-top:3px; background:#fff; border:1px solid var(--line2); border-radius:7px;
+  padding:6px 7px; font-size:11.5px; line-height:1.5; color:var(--text);
+  white-space:pre-wrap; word-break:break-word; overflow-wrap:anywhere;
+}
+.sale-erp-sec{margin-top:8px; padding-top:8px; border-top:1px dashed var(--line); border-radius:8px}
+.sale-erp-sec.flash{animation:erpflash 1.3s ease}
+@keyframes erpflash{0%{background:#fff3cf}100%{background:transparent}}
+.sale-erp-sec .erp-row{margin-top:4px}
+.erp-note{white-space:pre-wrap; overflow-wrap:anywhere}
 .wrap{max-width:480px; margin:0 auto; padding:11px 10px calc(32px + var(--safe-b))}
 
 /* ───── 잠금 화면 ───── */
@@ -884,6 +915,14 @@ button{cursor:pointer}
       var aad = new TextEncoder().encode(enc.aad || AAD_FALLBACK);
       return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(enc.iv), additionalData: aad }, aes, b64ToBytes(enc.ct));
     }).then(function (buf) {
+      if (enc.gz) {
+        if (typeof DecompressionStream === 'undefined') {
+          throw new Error('gzip-unsupported');
+        }
+        var ds = new DecompressionStream('gzip');
+        var stream = new Blob([buf]).stream().pipeThrough(ds);
+        return new Response(stream).text().then(function (t) { return JSON.parse(t); });
+      }
       return JSON.parse(new TextDecoder().decode(buf));
     });
   }
@@ -1786,6 +1825,17 @@ button{cursor:pointer}
     (l.rows || []).forEach(function (r) {
       parts.push(r.memo, r.desc, r.regDate, r.itemNo, r.registrar, r.kindDetail);
     });
+    var lmap = (saleState.payload && saleState.payload.ledgers) || {};
+    l._ledgers = (l.ledgerIds || []).map(function (id) { return lmap[id]; }).filter(function (x) { return !!x; });
+    l._ledgers.forEach(function (it) {
+      parts.push(it.id, it.ownerName, it.name, it.addr, it.road, it.apt, it.room, it.note);
+    });
+    (l.erpRows || []).forEach(function (r) {
+      parts.push(r.id, r.status, r.type, r.amount, r.addr, r.addr2, r.apt, r.note);
+    });
+    (l.contacts || []).forEach(function (c) {
+      parts.push(c.role, c.name);
+    });
     l._q = parts.join(' ').toLowerCase();
     l._ph = (l.contacts || []).map(function (c) { return digits(c.phone); }).join(' ');
   }
@@ -2023,20 +2073,48 @@ button{cursor:pointer}
     updateSaleTplInfo();
   }
 
+  function saleRoleClass(role) {
+    if (role === '임차인' || role === '세입자' || role === '타부동산' || role === '중개사' || role === '타중개사') return 'tenant';
+    if (role === '가족' || role === '배우자' || role === '관리인' || role === '관리' || role === '관리자' || role === '관리사무소') return 'family';
+    if (role === '소유자' || role === '매도인' || role === '임대인' || role === '소유주') return 'owner';
+    return 'unknown';
+  }
+
   function buildSaleCard(l) {
     var card = el('article', 'card');
     card.dataset.k = l.k;
     if (saleIsDone(l)) card.classList.add('done');
 
-    /* 1줄: 대상 + 매매가 + 종류 배지 */
+    /* 1줄: 대상 + 매매가 + 종류 배지 + ERP 배지 */
     var head = el('div', 'card-head');
     var ttl = el('div', 'ttl-row');
     var main = el('div', 'ttl-main');
     main.appendChild(el('h2', 'target', l.target || ''));
-    if (l.price) main.appendChild(el('span', 'price', l.price));
+    if (l.price) {
+      main.appendChild(el('span', 'price', l.price));
+      if (l.priceSource === 'memo') {
+        var pm = el('span', 'psrc', '메모');
+        pm.title = '비공개메모·매물설명에서 복구한 매매가';
+        main.appendChild(pm);
+      } else if (l.priceSource === 'owner') {
+        var po = el('span', 'psrc owner', '확인');
+        po.title = '2026-12-30 소유자 문자·통화 확인 가격';
+        main.appendChild(po);
+      }
+    }
     ttl.appendChild(main);
     var badges = el('div', 'card-badges');
     badges.appendChild(el('span', 'sbadge', l.kindLabel || ''));
+    if (l.erpRows && l.erpRows.length) {
+      var erpDone = l.erpRows.some(function (r) { return r.status === '거래완료' || r.status === '계약완료'; });
+      var eb = el('button', 'badge badge-btn erp-badge', erpDone ? 'ERP 완료' : 'ERP 등록');
+      eb.type = 'button';
+      eb.dataset.serp = '1';
+      eb.setAttribute('aria-expanded', 'false');
+      eb.setAttribute('aria-label', 'ERP 매물 ' + l.erpRows.length + '건 보기');
+      eb.title = 'ERP 매물 ' + l.erpRows.length + '건 보기';
+      badges.appendChild(eb);
+    }
     ttl.appendChild(badges);
     head.appendChild(ttl);
 
@@ -2081,14 +2159,59 @@ button{cursor:pointer}
       if (r.owner) cd.appendChild(detRow('소유자', r.owner));
       if (l.trade) cd.appendChild(detRow('구분', l.trade));
       if (r.memo) {
-        cd.appendChild(el('div', 'det-note-label sale-memohead', '비공개메모 원문'));
+        cd.appendChild(el('div', 'det-note-label sale-memohead', '메모'));
         cd.appendChild(el('div', 'det-note sale-memotext', r.memo));
       }
       if (r.desc) {
-        cd.appendChild(el('div', 'det-note-label sale-memohead', '매물설명 원문'));
+        cd.appendChild(el('div', 'det-note-label sale-memohead', '설명'));
         cd.appendChild(el('div', 'det-note sale-memotext', r.desc));
       }
       if (!r.memo && !r.desc) cd.appendChild(el('div', 'det-empty', '메모 없음'));
+    }
+
+    /* 임대인관리 메모 (매칭 시 · 원문 무축약) */
+    var leds = l._ledgers || [];
+    if (leds.length) {
+      var lsec = el('div', 'sale-ledger');
+      lsec.appendChild(el('div', 'det-note-label sale-memohead', '임대인관리 메모'));
+      leds.forEach(function (it) {
+        var lh = el('div', 'sale-ledger-head');
+        lh.appendChild(el('span', 'lid', it.id || ''));
+        var lbits = [];
+        if (it.ownerName) lbits.push(it.ownerName);
+        if (it.addr) lbits.push(it.addr);
+        else if (it.road) lbits.push(it.road);
+        if (it.apt) lbits.push(it.apt);
+        if (it.room) lbits.push(it.room);
+        if (lbits.length) lh.appendChild(el('span', 'lmeta', lbits.join(' · ')));
+        lsec.appendChild(lh);
+        if (it.note) lsec.appendChild(el('div', 'sale-ledger-note', it.note));
+      });
+      cd.appendChild(lsec);
+    }
+
+    /* ERP 매물 (매칭 시) */
+    if (l.erpRows && l.erpRows.length) {
+      var esec = el('div', 'sale-erp-sec');
+      esec.appendChild(el('div', 'det-note-label sale-memohead', 'ERP 매물'));
+      l.erpRows.forEach(function (r) {
+        var isDone = r.status === '거래완료' || r.status === '계약완료';
+        var rc = el('div', 'erp-row' + (r.match === 'same' ? ' same' : ''));
+        var etop = el('div', 'erp-top');
+        etop.appendChild(el('span', 'erp-id', r.id || ''));
+        etop.appendChild(el('span', 'erp-status' + (isDone ? ' done' : ''), r.status || '상태 없음'));
+        etop.appendChild(el('span', 'erp-match', r.matchLabel || ''));
+        rc.appendChild(etop);
+        var emain = [];
+        emain.push(r.addr2 ? '호실 ' + r.addr2 : '호실 미기재');
+        if (r.apt) emain.push(r.apt);
+        if (r.amount) emain.push(r.amount);
+        rc.appendChild(el('div', 'erp-main', emain.join(' · ')));
+        if (r.addr) rc.appendChild(el('div', 'erp-sub', r.addr));
+        if (r.note) rc.appendChild(el('div', 'erp-note', r.note));
+        esec.appendChild(rc);
+      });
+      cd.appendChild(esec);
     }
     card.appendChild(cd);
 
@@ -2102,12 +2225,20 @@ button{cursor:pointer}
   }
 
   function buildSaleContact(l, c) {
-    var row = el('div', 'ct valid');
+    var row = el('div', 'ct valid' + (c.warn ? ' tenant-row' : ''));
     row.dataset.skey = saleKey(l, c);
     row._l = l; row._c = c;
     var top = el('div', 'ct-top');
     top.appendChild(el('span', 'ph', c.phone));
+    var rcls = saleRoleClass(c.role);
+    var chip = el('span', 'role-chip ' + rcls);
+    var clabel = (c.role || '미확인') + (c.name ? ' · ' + c.name : '');
+    chip.appendChild(el('span', '', clabel));
+    if (c.warn) chip.appendChild(el('span', 'rw', ' · 주의'));
+    if (c.source) chip.title = '출처: ' + c.source;
+    top.appendChild(chip);
     row.appendChild(top);
+    if (c.warn) row.appendChild(el('p', 'sale-warn-line', '임차인·타부동산 번호입니다. 계약 확인 문자에 주의하세요.'));
     var btns = el('div', 'ct-btns');
     var a = el('a', 'btn-send', '문자 보내기');
     a.href = smsHref(c.phone, saleFill(saleState.tplText, l, c));
@@ -2277,6 +2408,28 @@ button{cursor:pointer}
   });
 
   saleCardsEl.addEventListener('click', function (e) {
+    var eb = e.target.closest ? e.target.closest('[data-serp]') : null;
+    if (eb) {
+      var ec0 = eb.closest('.card');
+      var ecd = ec0 ? ec0.querySelector('.card-detail') : null;
+      if (ecd) {
+        if (ecd.hidden) {
+          ecd.hidden = false;
+          var etg = ec0.querySelector('.card-toggle');
+          if (etg) { etg.setAttribute('aria-expanded', 'true'); etg.textContent = '상세 ▴'; }
+        }
+        eb.setAttribute('aria-expanded', 'true');
+        var esec = ec0.querySelector('.sale-erp-sec');
+        if (esec) {
+          try { esec.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) { esec.scrollIntoView(); }
+          esec.classList.remove('flash');
+          void esec.offsetWidth;
+          esec.classList.add('flash');
+          setTimeout(function () { esec.classList.remove('flash'); }, 1400);
+        }
+      }
+      return;
+    }
     var ctg = e.target.closest ? e.target.closest('.card-toggle') : null;
     if (ctg) {
       var card0 = ctg.closest('.card');
