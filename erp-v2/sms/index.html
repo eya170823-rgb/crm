@@ -231,6 +231,18 @@ button{cursor:pointer}
 }
 .ct.ex .ph{color:#7b8491; text-decoration:line-through}
 .ct-info .rl{font-size:12px; color:var(--muted); min-width:0}
+.ct.valid.post:not(.pending):not(.sent){border-left-color:var(--amber-line); background:#fffdf4}
+.ct-src{display:flex; flex-wrap:wrap; align-items:center; gap:3px 6px; margin-top:4px; min-width:0}
+.src-badge{
+  flex:0 0 auto; display:inline-block; font-size:10.5px; font-weight:800; line-height:1.55;
+  padding:1px 7px; border-radius:999px; white-space:nowrap; letter-spacing:-.1px;
+}
+.src-badge.ok{background:var(--ok-bg); color:var(--ok); border:1px solid #a9d9bd}
+.src-badge.warn{background:var(--amber-bg); color:var(--amber); border:1px solid var(--amber-line)}
+.src-badge.ex{background:var(--danger-bg); color:var(--danger); border:1px solid #f0b5b0}
+.src-badge.unk{background:#eef1f5; color:var(--muted); border:1px solid #d9dee6}
+.src-note{font-size:11px; color:#556171; line-height:1.4; white-space:nowrap; min-width:0}
+.ct.ex .src-note{color:#7b8491}
 .ct-state{font-size:11.5px; font-weight:700; color:var(--amber)}
 .ct.sent .ct-state{color:var(--ok)}
 .ct-state:empty{display:none}
@@ -699,6 +711,7 @@ button{cursor:pointer}
     var hay = [l.target, l.addr, l.apt, l.title, l.erp].join(' ').toLowerCase();
     if (hay.indexOf(q) !== -1) return true;
     if (qd && l.contacts.some(function (c) { return digits(c.phone).indexOf(qd) !== -1; })) return true;
+    if (l.contacts.some(function (c) { return ((c.sourceLabel || '') + ' ' + (c.sourceNote || '')).toLowerCase().indexOf(q) !== -1; })) return true;
     return false;
   }
 
@@ -721,7 +734,7 @@ button{cursor:pointer}
         var c = l.contacts[j];
         if (!c.excluded) continue;
         var p = digits(c.phone);
-        if (!map[p]) { map[p] = { phone: c.phone, badge: c.reasonBadge || '제외', reason: c.reason || '', listings: [] }; order.push(p); }
+        if (!map[p]) { map[p] = { phone: c.phone, badge: c.reasonBadge || '제외', reason: c.reason || '', sourceType: c.sourceType || 'excluded', sourceLabel: c.sourceLabel || '', sourceNote: c.sourceNote || '', listings: [] }; order.push(p); }
         map[p].listings.push({ l: l, c: c });
       }
     }
@@ -817,19 +830,35 @@ button{cursor:pointer}
     return card;
   }
 
+  function sourceClass(type) {
+    if (type === 'whitelist') return 'ok';
+    if (type === 'post') return 'warn';
+    if (type === 'excluded') return 'ex';
+    return 'unk';
+  }
+  function buildSourceRow(c) {
+    if (!c.sourceLabel && !c.sourceNote) return null;
+    var box = el('div', 'ct-src');
+    if (c.sourceLabel) box.appendChild(el('span', 'src-badge ' + sourceClass(c.sourceType), c.sourceLabel));
+    if (c.sourceNote) box.appendChild(el('span', 'src-note', c.sourceNote));
+    return box;
+  }
+
   function buildContact(l, c) {
-    var row = el('div', 'ct ' + (c.excluded ? 'ex' : 'valid'));
+    var row = el('div', 'ct ' + (c.excluded ? 'ex' : 'valid') + (!c.excluded && c.sourceType === 'post' ? ' post' : ''));
     row.dataset.key = contactKey(l, c);
     var info = el('div', 'ct-info');
     info.appendChild(el('span', 'ph', c.phone));
     var roleText = [c.role || (c.excluded ? '소유자' : '임대인'), c.hosu].filter(Boolean).join(' · ');
     if (roleText) info.appendChild(el('span', 'rl', roleText));
     if (c.excluded) {
-      info.appendChild(el('span', 'badge ex', c.reasonBadge || '제외'));
+      if (!c.sourceLabel) info.appendChild(el('span', 'badge ex', c.reasonBadge || '제외'));
     } else {
       info.appendChild(el('span', 'ct-state'));
     }
     row.appendChild(info);
+    var srcRow = buildSourceRow(c);
+    if (srcRow) row.appendChild(srcRow);
 
     var btns = el('div', 'ct-btns');
     if (c.excluded) {
@@ -943,8 +972,10 @@ button{cursor:pointer}
     info.appendChild(el('span', 'ph', g.phone));
     var role = g.listings[0].c.role + (g.listings[0].c.hosu ? ' · ' + g.listings[0].c.hosu : '');
     if (role) info.appendChild(el('span', 'rl', role));
-    info.appendChild(el('span', 'badge ex', g.badge));
+    if (!g.sourceLabel) info.appendChild(el('span', 'badge ex', g.badge));
     row.appendChild(info);
+    var srcRow = buildSourceRow(g);
+    if (srcRow) row.appendChild(srcRow);
     var btns = el('div', 'ct-btns');
     var dis = el('button', 'btn-send', '문자 보내기');
     dis.type = 'button'; dis.disabled = true; dis.setAttribute('aria-disabled', 'true');
