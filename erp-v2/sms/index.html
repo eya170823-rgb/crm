@@ -969,7 +969,7 @@ button{cursor:pointer}
       vis.forEach(function (l) { frag.appendChild(buildCard(l)); shown++; });
       emptyEl.hidden = shown > 0;
       emptyEl.textContent = filter === 'done' ? '아직 발송완료한 매물이 없어요.'
-        : filter === 'todo' ? (query ? '검색 결과가 없어요.' : '오늘 보낼 매물을 다 보냈어요! 🎉')
+        : filter === 'todo' ? (query ? '검색 결과가 없어요.' : (listings.length === 0 ? '오늘은 연락처 있는 신규 당근매물이 없어요.' : '오늘 보낼 매물을 다 보냈어요! 🎉'))
         : '검색 결과가 없어요.';
     }
     cardsEl.innerHTML = '';
