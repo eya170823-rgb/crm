@@ -39,10 +39,11 @@ button{cursor:pointer}
 .topbar{
   position:sticky; top:0; z-index:50;
   background:var(--navy); color:#fff;
-  padding:calc(var(--safe-t) + 8px) 14px 8px;
-  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:calc(var(--safe-t) + 8px) 14px 9px;
+  display:block;
   box-shadow:0 2px 8px rgba(15,37,68,.25);
 }
+.topbar-in{display:flex; align-items:center; justify-content:space-between; gap:10px}
 .brand{display:flex; align-items:center; gap:9px; min-width:0}
 .brand .ic{
   width:32px; height:32px; border-radius:9px; flex:0 0 auto;
@@ -67,6 +68,44 @@ button{cursor:pointer}
 }
 .refbtn:active{background:rgba(255,255,255,.2)}
 
+/* ───── 상단 화면 전환 탭 (신규 수집 | 매매) ───── */
+.tabbar{
+  display:flex; gap:5px; margin-top:8px; padding:3px;
+  background:rgba(255,255,255,.12); border-radius:11px;
+}
+.tabbtn{
+  flex:1 1 0; height:34px; border:0; border-radius:9px; background:transparent;
+  color:#c9d8ec; font-size:13.5px; font-weight:800; letter-spacing:-.2px;
+}
+.tabbtn.active{background:#fff; color:var(--navy)}
+.tabbtn:active{opacity:.9}
+.summary.three{grid-template-columns:repeat(3,1fr)}
+.kindchips{display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px}
+.kchip{
+  display:inline-flex; align-items:center; gap:3px; height:32px; padding:0 10px;
+  border-radius:9px; border:1px solid var(--line); background:#fff; color:var(--text);
+  font-size:12.5px; font-weight:700; white-space:nowrap;
+}
+.kchip .kcnt{font-size:11px; font-weight:800; color:var(--muted); font-variant-numeric:tabular-nums}
+.kchip.active{background:var(--blue); border-color:var(--blue); color:#fff}
+.kchip.active .kcnt{color:#dbe7f7}
+.sbadge{
+  flex:0 0 auto; display:inline-block; font-size:10.5px; font-weight:800; line-height:1.55;
+  padding:2px 8px; border-radius:999px; background:var(--blue-l); color:var(--blue);
+  border:1px solid #c9d8ec; white-space:nowrap;
+}
+.search.plain input{padding-left:12px}
+.morebtn{
+  display:block; width:100%; height:46px; margin-top:12px; border-radius:12px;
+  border:1px solid var(--blue); background:#fff; color:var(--blue);
+  font-size:14.5px; font-weight:800; letter-spacing:-.2px;
+}
+.morebtn:active{background:var(--blue-l)}
+.sale-status{margin:8px 0; text-align:center; color:var(--muted); font-size:13px; line-height:1.6}
+.sale-status .linkbtn{display:block; margin:4px auto 0}
+.sale-memohead{margin-top:8px}
+.sale-memotext{max-height:none}
+.card-detail .sale-sep{border-top:1px dashed var(--line); margin:6px 0 2px}
 .wrap{max-width:480px; margin:0 auto; padding:11px 10px calc(32px + var(--safe-b))}
 
 /* ───── 잠금 화면 ───── */
@@ -442,20 +481,26 @@ button{cursor:pointer}
 <!-- 본 화면 -->
 <div id="appView" hidden>
   <header class="topbar">
-    <div class="brand">
-      <div class="ic" aria-hidden="true">✉</div>
-      <div class="bt">
-        <b>브리즈 문자</b>
-        <small id="hdrSub"></small>
+    <div class="topbar-in">
+      <div class="brand">
+        <div class="ic" aria-hidden="true">✉</div>
+        <div class="bt">
+          <b>브리즈 문자</b>
+          <small id="hdrSub"></small>
+        </div>
+      </div>
+      <div class="hdr-actions">
+        <button id="refreshBtn" class="refbtn" type="button" title="새로고침" aria-label="새로고침">↻</button>
+        <button id="lockBtn" class="lockbtn" type="button" title="잠금 / 암호 변경" aria-label="잠금 또는 암호 변경">🔒 잠금</button>
       </div>
     </div>
-    <div class="hdr-actions">
-      <button id="refreshBtn" class="refbtn" type="button" title="새로고침" aria-label="새로고침">↻</button>
-      <button id="lockBtn" class="lockbtn" type="button" title="잠금 / 암호 변경" aria-label="잠금 또는 암호 변경">🔒 잠금</button>
+    <div class="tabbar" role="tablist" aria-label="화면 전환">
+      <button id="tabNew" class="tabbtn active" type="button" role="tab" aria-selected="true" data-view="new">신규 수집</button>
+      <button id="tabSale" class="tabbtn" type="button" role="tab" aria-selected="false" data-view="sale">매매</button>
     </div>
   </header>
 
-  <div class="wrap">
+  <div class="wrap" id="newView">
     <section class="summary" aria-label="요약">
       <div class="stat"><b id="cntAll">0</b><span>전체</span></div>
       <div class="stat todo"><b id="cntTodo">0</b><span>미발송</span></div>
@@ -506,6 +551,66 @@ button{cursor:pointer}
     <p id="empty" class="empty" hidden></p>
     <p class="footnote">브리즈부동산중개 · 신규 당근매물 문자 전용</p>
   </div>
+
+  <!-- 매매 탭 -->
+  <div class="wrap" id="saleView" hidden>
+    <section class="summary three" aria-label="매매 진행 요약">
+      <div class="stat"><b id="saleCntAll">0</b><span>전체</span></div>
+      <div class="stat todo"><b id="saleCntTodo">0</b><span>미발송</span></div>
+      <div class="stat done"><b id="saleCntDone">0</b><span>발송완료</span></div>
+    </section>
+
+    <div class="chips" id="saleStatusChips" role="tablist" aria-label="발송 상태 필터">
+      <button class="chip active" type="button" role="tab" data-sfilter="todo" aria-selected="true">미발송 0</button>
+      <button class="chip" type="button" role="tab" data-sfilter="done" aria-selected="false">발송완료 0</button>
+      <button class="chip" type="button" role="tab" data-sfilter="all" aria-selected="false">전체 0</button>
+    </div>
+
+    <div class="kindchips" id="saleKindChips" role="tablist" aria-label="종류 필터">
+      <button class="kchip active" type="button" role="tab" data-kind="전체" aria-selected="true">전체 <span class="kcnt">0</span></button>
+      <button class="kchip" type="button" role="tab" data-kind="아파트" aria-selected="false">아파트 <span class="kcnt">0</span></button>
+      <button class="kchip" type="button" role="tab" data-kind="오피스텔" aria-selected="false">오피스텔 <span class="kcnt">0</span></button>
+      <button class="kchip" type="button" role="tab" data-kind="연립다세대" aria-selected="false">연립다세대 <span class="kcnt">0</span></button>
+      <button class="kchip" type="button" role="tab" data-kind="단독/다가구" aria-selected="false">단독/다가구 <span class="kcnt">0</span></button>
+      <button class="kchip" type="button" role="tab" data-kind="상가건물" aria-selected="false">상가건물 <span class="kcnt">0</span></button>
+      <button class="kchip" type="button" role="tab" data-kind="상가" aria-selected="false">상가 <span class="kcnt">0</span></button>
+      <button class="kchip" type="button" role="tab" data-kind="공장/창고" aria-selected="false">공장/창고 <span class="kcnt">0</span></button>
+      <button class="kchip" type="button" role="tab" data-kind="토지" aria-selected="false">토지 <span class="kcnt">0</span></button>
+      <button class="kchip" type="button" role="tab" data-kind="기타" aria-selected="false">기타 <span class="kcnt">0</span></button>
+    </div>
+
+    <div class="search plain">
+      <label class="sr" for="saleQ">매매 검색</label>
+      <input id="saleQ" type="search" inputmode="search" enterkeyhint="search" autocomplete="off"
+             placeholder="건물명·동·지번·호실·전화번호·금액 검색">
+      <button id="saleQClear" class="clr" type="button" aria-label="검색어 지우기" hidden>✕</button>
+    </div>
+
+    <details class="tpl" id="saleTplBox">
+      <summary>
+        <span class="tpl-title">매매 문구</span>
+        <span class="tpl-cur" id="saleTplCur"></span>
+        <span class="chev" aria-hidden="true">▾</span>
+      </summary>
+      <div class="tpl-body">
+        <textarea id="saleTplText" spellcheck="false" aria-label="매매 문자 문구 (직접 수정 가능)"></textarea>
+        <div class="tpl-foot">
+          <span class="tpl-info" id="saleTplInfo"></span>
+          <button type="button" class="linkbtn" id="saleTplReset">기본 문구로 복원</button>
+        </div>
+        <details class="tpl-prev">
+          <summary>보낼 문구 미리보기 <span id="saleTplPrevWho"></span></summary>
+          <pre id="saleTplPrev"></pre>
+        </details>
+      </div>
+    </details>
+
+    <p id="saleStatus" class="sale-status" hidden></p>
+    <ul id="saleCards" class="cards" style="list-style:none;margin:0;padding:0"></ul>
+    <button id="saleMore" class="morebtn" type="button" hidden></button>
+    <p id="saleEmpty" class="empty" hidden></p>
+    <p class="footnote">브리즈부동산중개 · 통합매물장 매매 전화 전용</p>
+  </div>
 </div>
 
 <!-- 토스트 -->
@@ -527,6 +632,14 @@ button{cursor:pointer}
   var LS_TPLOPEN = 'breezeSmsTplOpen.v1';
   var AAD_FALLBACK = 'breeze-sms-v1';
   var DEFAULT_TEMPLATE_ID = 1;
+
+  /* ── 매매 탭 상수 ──────────────────────────────────────── */
+  var SALE_DATA_URL = '../data/sale_sms.enc.json';
+  var LS_SALE_SENT = 'breezeSmsSaleSent.v1';
+  var LS_SALE_PEND = 'breezeSmsSalePending.v1';
+  var LS_SALE_TPL = 'breezeSmsSaleTpl.v1';
+  var SALE_PAGE_SIZE = 50;
+  var SALE_TPL_DEFAULT = '안녕하세요. 브리즈부동산중개입니다.\n{대상} 매매 계약 됐는지 궁금해서 연락드렸습니다.\n매매 금액도 {기존금액}에서 변동이 있을까요?\n감사합니다.\n브리즈부동산중개 대표 박정희 / 제주시 삼무로1길13, 1층';
 
   var TEMPLATES = {
     1: {
@@ -557,6 +670,16 @@ button{cursor:pointer}
   var tplPrev = $('tplPrev'), tplPrevWho = $('tplPrevWho');
   var cardsEl = $('cards'), emptyEl = $('empty');
   var toastEl = $('toast'), toastMsg = $('toastMsg'), toastUndo = $('toastUndo');
+
+  /* ── 매매 탭 DOM ───────────────────────────────────────── */
+  var newView = $('newView'), saleView = $('saleView');
+  var tabNew = $('tabNew'), tabSale = $('tabSale');
+  var saleCntAll = $('saleCntAll'), saleCntTodo = $('saleCntTodo'), saleCntDone = $('saleCntDone');
+  var saleStatusChipsEl = $('saleStatusChips'), saleKindChipsEl = $('saleKindChips');
+  var saleQInput = $('saleQ'), saleQClear = $('saleQClear');
+  var saleTplBox = $('saleTplBox'), saleTplTextEl = $('saleTplText'), saleTplInfo = $('saleTplInfo'), saleTplReset = $('saleTplReset');
+  var saleTplCur = $('saleTplCur'), saleTplPrev = $('saleTplPrev'), saleTplPrevWho = $('saleTplPrevWho');
+  var saleStatusEl = $('saleStatus'), saleCardsEl = $('saleCards'), saleMore = $('saleMore'), saleEmpty = $('saleEmpty');
 
   /* ── 상태 ─────────────────────────────────────────────── */
   var payload = null;     // 복호화된 데이터
@@ -795,7 +918,7 @@ button{cursor:pointer}
       lsSet(LS_KEY, key);
       payload = data;
       listings = Array.isArray(data.listings) ? data.listings : [];
-      enterApp();
+      enterApp(key);
     }).catch(function (err) {
       unlockBusy = false;
       unlockBtn.disabled = false;
@@ -814,7 +937,7 @@ button{cursor:pointer}
     });
   }
 
-  function enterApp() {
+  function enterApp(key) {
     lockView.hidden = true;
     appView.hidden = false;
     todayStr = String(payload.date || '').slice(0, 10);
@@ -830,6 +953,7 @@ button{cursor:pointer}
     updateCounts();
     renderTplUI();
     renderList();
+    initSaleOnEnter(key);
   }
 
   unlockForm.addEventListener('submit', function (e) {
@@ -841,6 +965,7 @@ button{cursor:pointer}
     lsDel(LS_KEY);
     payload = null; listings = []; encCache = null;
     cardsEl.innerHTML = '';
+    resetSaleOnLock();
     closeToast();
     showLock('잠갔어요. 다른 코드로 열려면 새 코드를 입력해 주세요.', true);
     setTimeout(function () { keyInput.focus(); }, 60);
@@ -1604,6 +1729,600 @@ button{cursor:pointer}
   toastUndo.addEventListener('click', function () {
     if (undoAction) undoAction();
     closeToast();
+  });
+
+  /* ── 매매 탭 ───────────────────────────────────────────── */
+  var saleEncCache = null;
+  var saleState = {
+    view: 'new', loaded: false, loading: false, error: '', key: '',
+    payload: null, listings: [],
+    status: 'todo', kind: '전체', query: '', shown: SALE_PAGE_SIZE,
+    tplText: SALE_TPL_DEFAULT, tplCustom: false,
+    sent: loadObj(LS_SALE_SENT), pending: loadObj(LS_SALE_PEND),
+    newHdr: ''
+  };
+
+  function saleKey(l, c) { return l.k + '|' + digits(c.phone); }
+  function saleSentAt(l, c) { return saleState.sent[saleKey(l, c)] || null; }
+  function salePendAt(l, c) { return saleState.pending[saleKey(l, c)] || null; }
+  function saleIsDone(l) {
+    var cs = l.contacts || [];
+    for (var i = 0; i < cs.length; i++) if (saleSentAt(l, cs[i])) return true;
+    return false;
+  }
+  function saleMarkPending(l, c, iso) {
+    saleState.pending[saleKey(l, c)] = iso;
+    saveObj(LS_SALE_PEND, saleState.pending);
+  }
+  function saleMarkSent(l, c, iso) {
+    var k = saleKey(l, c);
+    saleState.sent[k] = iso;
+    delete saleState.pending[k];
+    saveObj(LS_SALE_SENT, saleState.sent);
+    saveObj(LS_SALE_PEND, saleState.pending);
+  }
+  function saleUnmarkSent(l, c) {
+    delete saleState.sent[saleKey(l, c)];
+    saveObj(LS_SALE_SENT, saleState.sent);
+  }
+
+  function saleFill(tpl, l, c) {
+    if (!c) c = (l.contacts && l.contacts[0]) || null;
+    var t = String(tpl == null ? saleState.tplText : tpl);
+    t = t.replace(/\{대상\}/g, l.target || '');
+    if (l.price) {
+      t = t.replace(/\{기존금액\}/g, l.price);
+    } else {
+      t = t.replace(/\{기존금액\}에서[ \t]?/g, '').replace(/\{기존금액\}/g, '');
+    }
+    t = t.replace(/\{금액\}/g, l.price || '')
+         .replace(/\{건물명\}/g, l.bld || '')
+         .replace(/\{주소\}/g, l.addr || '');
+    return t.replace(/[ \t]{2,}/g, ' ').replace(/[ \t]+\n/g, '\n');
+  }
+
+  function prepSaleListing(l) {
+    var parts = [l.target, l.bld, l.dong, l.ho, l.jibun, l.addr, l.addrShort, l.price, l.trade, l.kindLabel, l.owner, l.floor, l.area];
+    (l.rows || []).forEach(function (r) {
+      parts.push(r.memo, r.desc, r.regDate, r.itemNo, r.registrar, r.kindDetail);
+    });
+    l._q = parts.join(' ').toLowerCase();
+    l._ph = (l.contacts || []).map(function (c) { return digits(c.phone); }).join(' ');
+  }
+
+  function loadSaleTpl() {
+    saleState.tplText = SALE_TPL_DEFAULT;
+    saleState.tplCustom = false;
+    try {
+      var j = JSON.parse(localStorage.getItem(LS_SALE_TPL) || 'null');
+      if (j && typeof j.text === 'string' && j.text.trim()) {
+        saleState.tplText = j.text;
+        saleState.tplCustom = j.text.trim() !== SALE_TPL_DEFAULT.trim();
+      }
+    } catch (e) {}
+    saleTplTextEl.value = saleState.tplText;
+    saleTplCur.textContent = '기본 문구' + (saleState.tplCustom ? ' (수정됨)' : '');
+  }
+  function saveSaleTpl() {
+    lsSet(LS_SALE_TPL, JSON.stringify({ text: saleState.tplText }));
+  }
+
+  function loadSaleData(key, force) {
+    if (!key || saleState.loading) return;
+    if (saleState.loaded && !force) return;
+    saleState.loading = true; saleState.error = '';
+    if (saleState.view === 'sale') renderSaleState();
+    var myKey = key;
+    var p = (saleEncCache && !force)
+      ? Promise.resolve(saleEncCache)
+      : fetch(SALE_DATA_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        }).then(function (j) {
+          if (!j || !j.ct || !j.salt || !j.iv) throw new Error('bad format');
+          saleEncCache = j;
+          return j;
+        });
+    p.then(function (enc) {
+      return decryptPayload(enc, myKey);
+    }).then(function (data) {
+      if (saleState.key !== myKey) return;
+      saleState.loading = false;
+      saleState.loaded = true;
+      saleState.payload = data;
+      saleState.listings = Array.isArray(data.listings) ? data.listings : [];
+      for (var i = 0; i < saleState.listings.length; i++) prepSaleListing(saleState.listings[i]);
+      saleState.shown = SALE_PAGE_SIZE;
+      if (saleState.view === 'sale') {
+        hdrSub.textContent = saleHdrText();
+        renderSaleList();
+      } else {
+        updateSaleCounts();
+      }
+    }).catch(function (err) {
+      if (saleState.key !== myKey) return;
+      saleState.loading = false;
+      saleState.error = '매매 데이터를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.';
+      if (saleState.view === 'sale') renderSaleState();
+    });
+  }
+
+  function saleHdrText() {
+    if (!saleState.loaded || !saleState.payload) return '매매 목록 불러오는 중…';
+    return '매매 ' + saleState.listings.length + '건 · ' + (saleState.payload.source || '통합매물장 매매');
+  }
+
+  function initSaleOnEnter(key) {
+    saleState.key = key || '';
+    saleState.loaded = false; saleState.loading = false; saleState.error = '';
+    saleEncCache = null;
+    saleState.payload = null; saleState.listings = [];
+    saleState.sent = loadObj(LS_SALE_SENT);
+    saleState.pending = loadObj(LS_SALE_PEND);
+    saleState.status = 'todo'; saleState.kind = '전체'; saleState.query = '';
+    saleState.shown = SALE_PAGE_SIZE;
+    saleQInput.value = ''; saleQClear.hidden = true;
+    loadSaleTpl();
+    saleState.newHdr = hdrSub.textContent;
+    saleState.view = 'new';
+    newView.hidden = false; saleView.hidden = true;
+    tabNew.classList.add('active'); tabNew.setAttribute('aria-selected', 'true');
+    tabSale.classList.remove('active'); tabSale.setAttribute('aria-selected', 'false');
+    Array.prototype.forEach.call(saleStatusChipsEl.querySelectorAll('.chip'), function (x) {
+      var on = x.dataset.sfilter === 'todo';
+      x.classList.toggle('active', on);
+      x.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(saleKindChipsEl.querySelectorAll('.kchip'), function (x) {
+      var on = x.dataset.kind === '전체';
+      x.classList.toggle('active', on);
+      x.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    saleStatusEl.hidden = true;
+    saleCardsEl.innerHTML = '';
+    saleMore.hidden = true; saleEmpty.hidden = true;
+    if (saleState.key) loadSaleData(saleState.key, false);
+  }
+
+  function resetSaleOnLock() {
+    saleState.view = 'new'; saleState.key = ''; saleState.loaded = false; saleState.loading = false; saleState.error = '';
+    saleState.payload = null; saleState.listings = []; saleState.shown = SALE_PAGE_SIZE;
+    saleEncCache = null;
+    saleCardsEl.innerHTML = ''; saleMore.hidden = true; saleEmpty.hidden = true; saleStatusEl.hidden = true;
+    newView.hidden = false; saleView.hidden = true;
+    tabNew.classList.add('active'); tabNew.setAttribute('aria-selected', 'true');
+    tabSale.classList.remove('active'); tabSale.setAttribute('aria-selected', 'false');
+  }
+
+  function setView(v) {
+    saleState.view = v;
+    var isSale = v === 'sale';
+    newView.hidden = isSale;
+    saleView.hidden = !isSale;
+    tabNew.classList.toggle('active', !isSale);
+    tabNew.setAttribute('aria-selected', !isSale ? 'true' : 'false');
+    tabSale.classList.toggle('active', isSale);
+    tabSale.setAttribute('aria-selected', isSale ? 'true' : 'false');
+    if (isSale) {
+      hdrSub.textContent = saleHdrText();
+      if (saleState.loaded) {
+        renderSaleList();
+      } else {
+        renderSaleState();
+        if (!saleState.loading && saleState.key) loadSaleData(saleState.key, false);
+      }
+    } else {
+      hdrSub.textContent = saleState.newHdr;
+    }
+    try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {}
+  }
+
+  function saleCounts() {
+    var done = 0, list = saleState.listings;
+    for (var i = 0; i < list.length; i++) if (saleIsDone(list[i])) done++;
+    return { all: list.length, done: done, todo: list.length - done };
+  }
+
+  function updateSaleCounts() {
+    var c = saleCounts();
+    saleCntAll.textContent = c.all;
+    saleCntTodo.textContent = c.todo;
+    saleCntDone.textContent = c.done;
+    var map = { todo: '미발송 ' + c.todo, done: '발송완료 ' + c.done, all: '전체 ' + c.all };
+    Array.prototype.forEach.call(saleStatusChipsEl.querySelectorAll('.chip'), function (x) {
+      x.textContent = map[x.dataset.sfilter];
+      var on = x.dataset.sfilter === saleState.status;
+      x.classList.toggle('active', on);
+      x.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var kc = {};
+    var list = saleState.listings;
+    for (var i = 0; i < list.length; i++) kc[list[i].kind] = (kc[list[i].kind] || 0) + 1;
+    Array.prototype.forEach.call(saleKindChipsEl.querySelectorAll('.kchip'), function (x) {
+      var k = x.dataset.kind;
+      var n = k === '전체' ? list.length : (kc[k] || 0);
+      var cntEl = x.querySelector('.kcnt');
+      if (cntEl) cntEl.textContent = n;
+      var on = k === saleState.kind;
+      x.classList.toggle('active', on);
+      x.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+
+  function matchesSaleQuery(l) {
+    var q = String(saleState.query || '').trim().toLowerCase();
+    if (!q) return true;
+    if (l._q == null) prepSaleListing(l);
+    if (l._q.indexOf(q) !== -1) return true;
+    var qd = q.replace(/[\s\-]/g, '');
+    if (qd && l._ph.indexOf(qd) !== -1) return true;
+    return false;
+  }
+
+  function saleVisible() {
+    return saleState.listings.filter(function (l) {
+      var d = saleIsDone(l);
+      if (saleState.status === 'todo' && d) return false;
+      if (saleState.status === 'done' && !d) return false;
+      if (saleState.kind !== '전체' && l.kind !== saleState.kind) return false;
+      return matchesSaleQuery(l);
+    });
+  }
+
+  function updateSaleMore(total, shown) {
+    if (total > shown) {
+      saleMore.hidden = false;
+      saleMore.textContent = '더 보기 · 남은 ' + (total - shown) + '건';
+    } else {
+      saleMore.hidden = true;
+    }
+  }
+
+  function renderSaleState() {
+    saleCardsEl.innerHTML = '';
+    saleMore.hidden = true;
+    saleEmpty.hidden = true;
+    saleStatusEl.hidden = false;
+    saleStatusEl.textContent = '';
+    if (saleState.error) {
+      saleStatusEl.appendChild(document.createTextNode(saleState.error));
+      var b = el('button', 'linkbtn', '다시 불러오기');
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        if (saleState.key) {
+          saleState.loaded = false;
+          loadSaleData(saleState.key, true);
+        }
+      });
+      saleStatusEl.appendChild(b);
+    } else {
+      saleStatusEl.textContent = '매매 목록 불러오는 중…';
+    }
+    updateSaleCounts();
+  }
+
+  function renderSaleList() {
+    if (!saleState.loaded) { renderSaleState(); return; }
+    saleStatusEl.hidden = true;
+    var vis = saleVisible();
+    var n = Math.min(vis.length, saleState.shown);
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < n; i++) frag.appendChild(buildSaleCard(vis[i]));
+    saleCardsEl.innerHTML = '';
+    saleCardsEl.appendChild(frag);
+    saleEmpty.hidden = vis.length > 0;
+    if (vis.length === 0) {
+      saleEmpty.textContent = saleState.listings.length === 0 ? '매매 매물이 없어요.'
+        : saleState.query ? '검색 결과가 없어요.'
+        : saleState.status === 'done' ? '아직 발송완료한 매매 매물이 없어요.'
+        : (saleState.status === 'todo' && saleState.kind === '전체') ? '남은 매매 매물이 없어요.'
+        : '해당 조건의 매매 매물이 없어요.';
+    }
+    updateSaleMore(vis.length, n);
+    updateSaleCounts();
+    updateSaleTplInfo();
+  }
+
+  function buildSaleCard(l) {
+    var card = el('article', 'card');
+    card.dataset.k = l.k;
+    if (saleIsDone(l)) card.classList.add('done');
+
+    /* 1줄: 대상 + 매매가 + 종류 배지 */
+    var head = el('div', 'card-head');
+    var ttl = el('div', 'ttl-row');
+    var main = el('div', 'ttl-main');
+    main.appendChild(el('h2', 'target', l.target || ''));
+    if (l.price) main.appendChild(el('span', 'price', l.price));
+    ttl.appendChild(main);
+    var badges = el('div', 'card-badges');
+    badges.appendChild(el('span', 'sbadge', l.kindLabel || ''));
+    ttl.appendChild(badges);
+    head.appendChild(ttl);
+
+    /* 2줄: 동/지번 + 층 + 상세 토글 */
+    var sub = el('div', 'card-sub');
+    if (l.addrShort) sub.appendChild(el('span', 'addr', l.addrShort));
+    if (l.floor) sub.appendChild(el('span', 'floor', l.floor));
+    var st = el('span', 'card-state');
+    st.hidden = true;
+    sub.appendChild(st);
+    var tg = el('button', 'card-toggle', '상세 ▾');
+    tg.type = 'button';
+    tg.setAttribute('aria-expanded', 'false');
+    tg.setAttribute('aria-label', '매물 상세 펼치기');
+    sub.appendChild(tg);
+    head.appendChild(sub);
+    card.appendChild(head);
+
+    /* 상세(기본 접힘): 주소 원문·등록일·등록자·메모/비고 원문 전체 */
+    var cd = el('div', 'card-detail');
+    cd.hidden = true;
+    var rows = l.rows || [];
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      if (i > 0) cd.appendChild(el('div', 'sale-sep'));
+      if (rows.length > 1) {
+        var hd = el('div', 'det-head');
+        hd.appendChild(el('span', '', '원본 ' + (i + 1) + ' · ' + (r.kindLabel || '')));
+        if (r.price) hd.appendChild(el('span', 'det-rowno', r.price));
+        cd.appendChild(hd);
+      }
+      var metaBits = [];
+      if (r.regDate) metaBits.push('등록일 ' + r.regDate);
+      if (r.registrar) metaBits.push('등록자 ' + r.registrar);
+      if (r.itemNo) metaBits.push('매물번호 ' + r.itemNo);
+      if (metaBits.length) cd.appendChild(el('div', 'card-meta', metaBits.join(' · ')));
+      if (l.addr) cd.appendChild(detRow('소재지', l.addr));
+      if (l.ho) cd.appendChild(detRow('동/호실', l.ho));
+      if (r.floor) cd.appendChild(detRow('층', r.floor));
+      if (r.area) cd.appendChild(detRow('면적', r.area));
+      if (r.kindDetail) cd.appendChild(detRow('종류', r.kindDetail));
+      if (r.owner) cd.appendChild(detRow('소유자', r.owner));
+      if (l.trade) cd.appendChild(detRow('구분', l.trade));
+      if (r.memo) {
+        cd.appendChild(el('div', 'det-note-label sale-memohead', '비공개메모 원문'));
+        cd.appendChild(el('div', 'det-note sale-memotext', r.memo));
+      }
+      if (r.desc) {
+        cd.appendChild(el('div', 'det-note-label sale-memohead', '매물설명 원문'));
+        cd.appendChild(el('div', 'det-note sale-memotext', r.desc));
+      }
+      if (!r.memo && !r.desc) cd.appendChild(el('div', 'det-empty', '메모 없음'));
+    }
+    card.appendChild(cd);
+
+    /* 번호 행: 1줄 번호 / 2줄 버튼 */
+    var box = el('div', 'contacts');
+    var cs = l.contacts || [];
+    for (var j = 0; j < cs.length; j++) box.appendChild(buildSaleContact(l, cs[j]));
+    card.appendChild(box);
+    refreshSaleCard(card, l);
+    return card;
+  }
+
+  function buildSaleContact(l, c) {
+    var row = el('div', 'ct valid');
+    row.dataset.skey = saleKey(l, c);
+    row._l = l; row._c = c;
+    var top = el('div', 'ct-top');
+    top.appendChild(el('span', 'ph', c.phone));
+    row.appendChild(top);
+    var btns = el('div', 'ct-btns');
+    var a = el('a', 'btn-send', '문자 보내기');
+    a.href = smsHref(c.phone, saleFill(saleState.tplText, l, c));
+    a.dataset.sact = 'send';
+    a.dataset.skey = row.dataset.skey;
+    a.setAttribute('aria-label', c.phone + ' 번호로 문자 보내기');
+    var d = el('button', 'btn-done', '발송완료');
+    d.type = 'button';
+    d.dataset.sact = 'done';
+    d.dataset.skey = row.dataset.skey;
+    d.setAttribute('aria-pressed', 'false');
+    btns.appendChild(a); btns.appendChild(d);
+    row.appendChild(btns);
+    row.appendChild(el('span', 'ct-state'));
+    applySaleContactState(row);
+    return row;
+  }
+
+  function applySaleContactState(row) {
+    var l = row._l, c = row._c;
+    if (!l || !c) return;
+    var s = saleSentAt(l, c);
+    var p = salePendAt(l, c);
+    var stEl = row.querySelector('.ct-state');
+    var doneBtn = row.querySelector('.btn-done');
+    var sendA = row.querySelector('.btn-send');
+    row.classList.toggle('pending', !!p && !s);
+    row.classList.toggle('sent', !!s);
+    if (s) {
+      if (stEl) stEl.textContent = '✓ ' + hhmm(s) + ' 발송완료';
+      doneBtn.textContent = '발송완료 ✓';
+      doneBtn.classList.remove('glow'); doneBtn.classList.add('on');
+      doneBtn.setAttribute('aria-pressed', 'true');
+      sendA.textContent = '↻ 문자 다시';
+      sendA.classList.add('again');
+    } else if (p) {
+      if (stEl) stEl.textContent = '문자 앱 열림 · 발송완료를 눌러 주세요';
+      doneBtn.textContent = '✓ 발송완료 체크';
+      doneBtn.classList.add('glow'); doneBtn.classList.remove('on');
+      doneBtn.setAttribute('aria-pressed', 'false');
+      sendA.textContent = '↻ 문자 다시';
+      sendA.classList.add('again');
+    } else {
+      if (stEl) stEl.textContent = '';
+      doneBtn.textContent = '발송완료';
+      doneBtn.classList.remove('glow', 'on');
+      doneBtn.setAttribute('aria-pressed', 'false');
+      sendA.textContent = '문자 보내기';
+      sendA.classList.remove('again');
+    }
+    sendA.href = smsHref(c.phone, saleFill(saleState.tplText, l, c));
+  }
+
+  function refreshSaleCard(card, l) {
+    var cs = l.contacts || [];
+    var nSent = 0, nPend = 0;
+    for (var i = 0; i < cs.length; i++) {
+      if (saleSentAt(l, cs[i])) nSent++;
+      else if (salePendAt(l, cs[i])) nPend++;
+    }
+    var st = card.querySelector('.card-state');
+    var done = nSent > 0;
+    card.classList.toggle('done', done);
+    if (st) {
+      st.hidden = !(done || nPend > 0);
+      if (done) {
+        st.className = 'card-state';
+        st.textContent = '✓ 발송완료 ' + nSent + '/' + cs.length;
+      } else if (nPend > 0) {
+        st.className = 'card-state pend';
+        st.textContent = '보냄 대기 ' + nPend;
+      }
+    }
+  }
+
+  function showSaleToast(msg, l, c, row, cardEl) {
+    if (toastTimer) clearTimeout(toastTimer);
+    toastMsg.textContent = msg;
+    toastUndo.hidden = !(l && c);
+    undoAction = l && c ? function () {
+      if (saleSentAt(l, c)) {
+        saleUnmarkSent(l, c);
+        applySaleContactState(row);
+        refreshSaleCard(cardEl, l);
+        updateSaleCounts();
+      }
+    } : null;
+    toastEl.hidden = false;
+    toastTimer = setTimeout(closeToast, 4200);
+  }
+
+  function updateSaleTplInfo() {
+    var vis = saleVisible();
+    var ref = vis[0] || saleState.listings[0] || null;
+    if (!ref) { saleTplInfo.textContent = ''; saleTplPrev.textContent = ''; saleTplPrevWho.textContent = ''; return; }
+    var maxBytes = 0;
+    for (var i = 0; i < saleState.listings.length; i++) {
+      var l = saleState.listings[i];
+      var b = byteLen(saleFill(saleState.tplText, l, (l.contacts && l.contacts[0]) || null));
+      if (b > maxBytes) maxBytes = b;
+    }
+    saleTplInfo.textContent = '최대 ' + maxBytes + '바이트 · ' + (maxBytes > 90 ? '장문(LMS)' : '단문(SMS)');
+    saleTplPrev.textContent = saleFill(saleState.tplText, ref, (ref.contacts && ref.contacts[0]) || null);
+    saleTplPrevWho.textContent = '· ' + (ref.target || '');
+  }
+
+  tabNew.addEventListener('click', function () { if (saleState.view !== 'new') setView('new'); });
+  tabSale.addEventListener('click', function () { if (saleState.view !== 'sale') setView('sale'); });
+
+  saleStatusChipsEl.addEventListener('click', function (e) {
+    var b = e.target.closest('.chip');
+    if (!b) return;
+    saleState.status = b.dataset.sfilter;
+    saleState.shown = SALE_PAGE_SIZE;
+    if (saleState.loaded) renderSaleList(); else updateSaleCounts();
+    try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (err) {}
+  });
+
+  saleKindChipsEl.addEventListener('click', function (e) {
+    var b = e.target.closest('.kchip');
+    if (!b) return;
+    saleState.kind = b.dataset.kind;
+    saleState.shown = SALE_PAGE_SIZE;
+    if (saleState.loaded) renderSaleList(); else updateSaleCounts();
+    try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (err) {}
+  });
+
+  saleQInput.addEventListener('input', function () {
+    saleState.query = saleQInput.value;
+    saleQClear.hidden = !saleState.query;
+    saleState.shown = SALE_PAGE_SIZE;
+    if (saleState.loaded) renderSaleList();
+  });
+  saleQClear.addEventListener('click', function () {
+    saleState.query = ''; saleQInput.value = ''; saleQClear.hidden = true;
+    saleState.shown = SALE_PAGE_SIZE;
+    if (saleState.loaded) renderSaleList();
+    saleQInput.focus();
+  });
+
+  saleMore.addEventListener('click', function () {
+    if (!saleState.loaded) return;
+    var vis = saleVisible();
+    var from = saleState.shown;
+    var to = Math.min(vis.length, from + SALE_PAGE_SIZE);
+    var frag = document.createDocumentFragment();
+    for (var i = from; i < to; i++) frag.appendChild(buildSaleCard(vis[i]));
+    saleCardsEl.appendChild(frag);
+    saleState.shown = to;
+    updateSaleMore(vis.length, to);
+  });
+
+  saleTplTextEl.addEventListener('input', function () {
+    saleState.tplText = saleTplTextEl.value;
+    saleState.tplCustom = saleState.tplText.trim() !== SALE_TPL_DEFAULT.trim();
+    saveSaleTpl();
+    saleTplCur.textContent = '기본 문구' + (saleState.tplCustom ? ' (수정됨)' : '');
+    if (saleState.loaded) renderSaleList();
+  });
+  saleTplReset.addEventListener('click', function () {
+    saleState.tplText = SALE_TPL_DEFAULT;
+    saleState.tplCustom = false;
+    saveSaleTpl();
+    saleTplTextEl.value = SALE_TPL_DEFAULT;
+    saleTplCur.textContent = '기본 문구';
+    if (saleState.loaded) renderSaleList();
+  });
+
+  saleCardsEl.addEventListener('click', function (e) {
+    var ctg = e.target.closest ? e.target.closest('.card-toggle') : null;
+    if (ctg) {
+      var card0 = ctg.closest('.card');
+      var cd = card0 ? card0.querySelector('.card-detail') : null;
+      if (cd) {
+        var open = cd.hidden;
+        cd.hidden = !open;
+        ctg.setAttribute('aria-expanded', open ? 'true' : 'false');
+        ctg.textContent = open ? '상세 ▴' : '상세 ▾';
+      }
+      return;
+    }
+    var t = e.target.closest ? e.target.closest('[data-sact]') : null;
+    if (!t) return;
+    var act = t.dataset.sact;
+    var row = t.closest('.ct');
+    var cardEl = t.closest('.card');
+    if (!row || !cardEl) return;
+    var l = row._l, c = row._c;
+    if (!l || !c) return;
+
+    if (act === 'send') {
+      saleMarkPending(l, c, nowIso());
+      applySaleContactState(row);
+      refreshSaleCard(cardEl, l);
+      updateSaleCounts();
+      showSaleToast('문자 앱 열림 · 보내셨으면 발송완료 체크를 눌러 주세요', null, null, null, null);
+      return;
+    }
+    if (act === 'done') {
+      e.preventDefault();
+      if (saleSentAt(l, c)) {
+        saleUnmarkSent(l, c);
+        applySaleContactState(row);
+        refreshSaleCard(cardEl, l);
+        updateSaleCounts();
+        closeToast();
+        return;
+      }
+      saleMarkSent(l, c, nowIso());
+      applySaleContactState(row);
+      refreshSaleCard(cardEl, l);
+      updateSaleCounts();
+      var cc = saleCounts();
+      showSaleToast('✓ 발송완료 저장 · 매매 미발송 ' + cc.todo + '건', l, c, row, cardEl);
+    }
   });
 
   /* ── 시작 ───────────────────────────────────────────────── */
