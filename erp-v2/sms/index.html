@@ -59,6 +59,13 @@ button{cursor:pointer}
   font-size:13px; font-weight:600;
 }
 .lockbtn:active{background:rgba(255,255,255,.2)}
+.hdr-actions{display:flex; align-items:center; gap:6px; flex:0 0 auto}
+.refbtn{
+  flex:0 0 auto; width:34px; height:34px; padding:0; border-radius:9px;
+  border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.08); color:#fff;
+  font-size:17px; font-weight:700; line-height:1; display:inline-flex; align-items:center; justify-content:center;
+}
+.refbtn:active{background:rgba(255,255,255,.2)}
 
 .wrap{max-width:480px; margin:0 auto; padding:10px 10px calc(28px + var(--safe-b))}
 
@@ -243,6 +250,57 @@ button{cursor:pointer}
 .src-badge.unk{background:#eef1f5; color:var(--muted); border:1px solid #d9dee6}
 .src-note{font-size:11px; color:#556171; line-height:1.4; white-space:nowrap; min-width:0}
 .ct.ex .src-note{color:#7b8491}
+.src-toggle{
+  flex:0 0 auto; margin-left:auto; height:34px; padding:0 11px; border-radius:999px;
+  border:1px solid var(--line); background:#fff; color:var(--blue);
+  font-size:11.5px; font-weight:800; line-height:1; white-space:nowrap;
+  display:inline-flex; align-items:center; gap:3px;
+}
+.src-toggle:active{background:var(--blue-l)}
+.src-toggle[aria-expanded="true"]{background:var(--blue); border-color:var(--blue); color:#fff}
+.ct-rooms{display:flex; flex-wrap:wrap; gap:4px; margin-top:5px}
+.room-badge{
+  display:inline-block; background:var(--navy); color:#fff; font-size:11.5px; font-weight:800;
+  line-height:1.5; padding:1px 7px; border-radius:6px; white-space:nowrap; letter-spacing:-.1px;
+}
+.ct.ex .room-badge{background:#6b7280}
+.ct-detail{
+  margin-top:7px; padding-top:7px; border-top:1px dashed var(--line);
+  display:flex; flex-direction:column; gap:6px; font-size:12px; color:var(--text);
+}
+.det-card{
+  background:#fff; border:1px solid var(--line2); border-radius:9px; padding:7px 9px 8px; min-width:0;
+}
+.ct.ex .det-card{background:#fbfcfd}
+.det-head{
+  display:flex; align-items:center; flex-wrap:wrap; gap:4px 6px;
+  font-size:11px; font-weight:800; color:var(--navy); margin-bottom:4px;
+}
+.det-head .det-rowno{color:var(--dim); font-weight:600}
+.det-head .wl-grade{
+  background:var(--ok-bg); color:var(--ok); border:1px solid #a9d9bd;
+  border-radius:999px; padding:0 6px; font-size:10.5px; font-weight:800;
+}
+.det-head .wl-grade.mid{background:var(--amber-bg); color:var(--amber); border-color:var(--amber-line)}
+.det-row{display:flex; align-items:flex-start; gap:6px; line-height:1.5; padding:1px 0}
+.det-k{flex:0 0 70px; font-size:10.5px; font-weight:700; color:var(--muted); padding-top:1px; word-break:break-word}
+.det-v{flex:1; min-width:0; font-size:12px; white-space:pre-wrap; word-break:break-word; overflow-wrap:anywhere}
+.det-note-label{font-size:10.5px; font-weight:700; color:var(--muted); margin-top:4px}
+.det-note{
+  margin-top:2px; background:#f6f8fc; border:1px solid var(--line2); border-radius:7px;
+  padding:6px 7px; font-size:11.5px; line-height:1.5; color:var(--text);
+  white-space:pre-wrap; word-break:break-word; overflow-wrap:anywhere;
+}
+.det-empty{font-size:11.5px; color:var(--muted); padding:2px 0}
+.post-chips{display:flex; flex-wrap:wrap; gap:5px; margin-top:6px}
+.post-chip{
+  display:inline-flex; align-items:center; gap:4px; height:32px; padding:0 8px;
+  border:1px solid var(--line); border-radius:8px; background:#f4f7fb; color:var(--navy);
+  font-size:11.5px; font-weight:700; text-decoration:none; white-space:nowrap;
+}
+.post-chip b{font-weight:800}
+.post-chip span{color:var(--muted); font-weight:600}
+.post-chip:active{background:var(--blue-l)}
 .ct-state{font-size:11.5px; font-weight:700; color:var(--amber)}
 .ct.sent .ct-state{color:var(--ok)}
 .ct-state:empty{display:none}
@@ -320,7 +378,10 @@ button{cursor:pointer}
         <small id="hdrSub"></small>
       </div>
     </div>
-    <button id="lockBtn" class="lockbtn" type="button" title="잠금 / 암호 변경" aria-label="잠금 또는 암호 변경">🔒 잠금</button>
+    <div class="hdr-actions">
+      <button id="refreshBtn" class="refbtn" type="button" title="새로고침" aria-label="새로고침">↻</button>
+      <button id="lockBtn" class="lockbtn" type="button" title="잠금 / 암호 변경" aria-label="잠금 또는 암호 변경">🔒 잠금</button>
+    </div>
   </header>
 
   <div class="wrap">
@@ -416,6 +477,7 @@ button{cursor:pointer}
   var lockView = $('lockView'), appView = $('appView');
   var unlockForm = $('unlockForm'), keyInput = $('keyInput'), unlockBtn = $('unlockBtn'), lockMsg = $('lockMsg');
   var lockBtn = $('lockBtn'), hdrSub = $('hdrSub');
+  var refreshBtn = $('refreshBtn');
   var cntAll = $('cntAll'), cntTodo = $('cntTodo'), cntDone = $('cntDone'), cntEx = $('cntEx');
   var chipsEl = document.querySelector('.chips');
   var qInput = $('q'), qClear = $('qClear');
@@ -588,7 +650,9 @@ button{cursor:pointer}
     loadTplState();
     tplBox.open = lsGet(LS_TPLOPEN) === '1';
     var ts = payload.collectedAt || payload.date || '';
-    hdrSub.textContent = ts + ' 수집 · ' + listings.length + '건';
+    var srcN = payload.stats && payload.stats.sourceListings;
+    hdrSub.textContent = ts + ' · ' + listings.length + '건' +
+      (srcN && srcN > listings.length ? ' (글 ' + srcN + '건 병합)' : '');
     updateCounts();
     renderTplUI();
     renderList();
@@ -606,6 +670,16 @@ button{cursor:pointer}
     closeToast();
     showLock('잠갔어요. 다른 코드로 열려면 새 코드를 입력해 주세요.', true);
     setTimeout(function () { keyInput.focus(); }, 60);
+  });
+
+  // 헤더 새로고침: 캐시된 HTML·암호화 데이터를 모두 건너뛰고 다시 여는 (PWA라 새로고침 버튼이 없어서)
+  refreshBtn.addEventListener('click', function () {
+    encCache = null;
+    try {
+      location.replace(location.pathname + '?r=' + Date.now());
+    } catch (e) {
+      location.reload();
+    }
   });
 
   /* ── 문구 상태 ─────────────────────────────────────────── */
@@ -704,6 +778,21 @@ button{cursor:pointer}
     query = ''; qInput.value = ''; qClear.hidden = true; renderList(); qInput.focus();
   });
 
+  function contactDetailText(c) {
+    if (c._dt != null) return c._dt;
+    var parts = [c.sourceLabel || '', c.sourceNote || '', (c.rooms || []).join(' ')];
+    (c.ledgerRows || []).forEach(function (r) {
+      ['apt', 'addr', 'roadAddr', 'addrRoad', 'addr2', 'detail', 'name', 'role', 'roleEvidence', 'source', 'updatedAt', 'note', 'phone'].forEach(function (k) {
+        if (r[k]) parts.push(r[k]);
+      });
+    });
+    (c.whitelistRows || []).forEach(function (w) {
+      parts.push(w.addr || '', w.grade || '', w.reason || '');
+    });
+    c._dt = parts.join(' ').toLowerCase();
+    return c._dt;
+  }
+
   function matchesQuery(l) {
     var q = String(query || '').trim().toLowerCase();
     if (!q) return true;
@@ -711,7 +800,7 @@ button{cursor:pointer}
     var hay = [l.target, l.addr, l.apt, l.title, l.erp].join(' ').toLowerCase();
     if (hay.indexOf(q) !== -1) return true;
     if (qd && l.contacts.some(function (c) { return digits(c.phone).indexOf(qd) !== -1; })) return true;
-    if (l.contacts.some(function (c) { return ((c.sourceLabel || '') + ' ' + (c.sourceNote || '')).toLowerCase().indexOf(q) !== -1; })) return true;
+    if (l.contacts.some(function (c) { return contactDetailText(c).indexOf(q) !== -1; })) return true;
     return false;
   }
 
@@ -743,6 +832,7 @@ button{cursor:pointer}
     return order.map(function (p) { return map[p]; }).filter(function (g) {
       if (!q) return true;
       if (digits(g.phone).indexOf(qd) !== -1) return true;
+      if (g.listings[0].c && contactDetailText(g.listings[0].c).indexOf(q) !== -1) return true;
       return g.listings.some(function (x) { return matchesQueryTextOnly(x.l, q); });
     });
   }
@@ -781,11 +871,42 @@ button{cursor:pointer}
     return 'badge erp-none';
   }
 
+  function priceSummary(l) {
+    if (l.posts && l.posts.length > 1) {
+      var combos = [];
+      l.posts.forEach(function (p) {
+        var s = [p.trade, p.price].filter(Boolean).join(' ');
+        if (s && combos.indexOf(s) === -1) combos.push(s);
+      });
+      if (combos.length > 1) return combos.join(' / ');
+    }
+    return [l.trade, l.price].filter(Boolean).join(' ');
+  }
+
+  function buildPostChips(posts) {
+    var box = el('div', 'post-chips');
+    posts.forEach(function (p) {
+      var a = el('a', 'post-chip');
+      if (p.url) { a.href = p.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+      a.appendChild(el('b', '', p.k || p.id || ''));
+      var bits = [];
+      if (p.floor) bits.push(p.floor + '층');
+      var pp = [p.trade, p.price].filter(Boolean).join(' ');
+      if (pp) bits.push(pp);
+      if (bits.length) a.appendChild(el('span', '', bits.join(' · ')));
+      a.appendChild(el('span', '', '↗'));
+      a.title = [p.title, p.trade, p.price, p.floor ? p.floor + '층' : ''].filter(Boolean).join(' · ');
+      box.appendChild(a);
+    });
+    return box;
+  }
+
   function buildCard(l) {
     var card = el('article', 'card');
     card.dataset.k = l.k;
     var done = isDone(l);
     if (done) card.classList.add('done');
+    var multi = !!(l.posts && l.posts.length > 1);
 
     var head = el('div', 'card-head');
     var ttl = el('div', 'ttl-row');
@@ -801,7 +922,7 @@ button{cursor:pointer}
     head.appendChild(ttl);
 
     var sub = el('div', 'card-sub');
-    var price = el('span', 'price', [l.trade, l.price].filter(Boolean).join(' '));
+    var price = el('span', 'price', priceSummary(l));
     var addr = el('span', 'addr', l.addr || '');
     sub.appendChild(price); sub.appendChild(addr);
     head.appendChild(sub);
@@ -809,15 +930,20 @@ button{cursor:pointer}
     var meta = el('div', 'card-meta');
     meta.appendChild(el('span', '', '수집 ' + shortDate(l.seen || l.pub)));
     if (l.kind) meta.appendChild(el('span', '', l.kind));
-    if (l.floor) meta.appendChild(el('span', '', l.floor + '층'));
-    if (l.url) {
-      var a = el('a', '', '당근 글 보기 ↗');
-      a.href = l.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-      meta.appendChild(a);
-    } else if (l.k) {
-      meta.appendChild(el('span', '', '글 ' + l.k));
+    if (multi) {
+      meta.appendChild(el('span', '', '당근 글 ' + l.posts.length + '건 병합'));
+    } else {
+      if (l.floor) meta.appendChild(el('span', '', l.floor + '층'));
+      if (l.url) {
+        var a = el('a', '', '당근 글 보기 ↗');
+        a.href = l.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        meta.appendChild(a);
+      } else if (l.k) {
+        meta.appendChild(el('span', '', '글 ' + l.k));
+      }
     }
     head.appendChild(meta);
+    if (multi) head.appendChild(buildPostChips(l.posts));
 
     if (l.erpNote) head.appendChild(el('div', 'card-erpnote', l.erpNote));
     if (l.title) head.appendChild(el('p', 'card-title', l.title));
@@ -841,6 +967,87 @@ button{cursor:pointer}
     var box = el('div', 'ct-src');
     if (c.sourceLabel) box.appendChild(el('span', 'src-badge ' + sourceClass(c.sourceType), c.sourceLabel));
     if (c.sourceNote) box.appendChild(el('span', 'src-note', c.sourceNote));
+    var tg = el('button', 'src-toggle', '출처 상세 ▾');
+    tg.type = 'button';
+    tg.setAttribute('aria-expanded', 'false');
+    tg.setAttribute('aria-label', '출처 상세 원문 펼치기');
+    box.appendChild(tg);
+    return box;
+  }
+
+  function detRow(k, v) {
+    var r = el('div', 'det-row');
+    r.appendChild(el('span', 'det-k', k));
+    r.appendChild(el('span', 'det-v', v));
+    return r;
+  }
+
+  var LEDGER_LABELS = [
+    ['apt', '건물명'], ['addr', '지번(addr)'], ['roadAddr', '도로(roadAddr)'], ['addrRoad', '신주소(addrRoad)'],
+    ['addr2', '호실(addr2)'], ['detail', '상세주소'], ['name', '이름(name)'], ['role', '역할(role)'],
+    ['roleEvidence', '역할근거(roleEvidence)'], ['source', '출처(source)'], ['updatedAt', '수정일(updatedAt)']
+  ];
+
+  function buildWlCard(c) {
+    var card = el('div', 'det-card');
+    var rows = c.whitelistRows || [];
+    var head = el('div', 'det-head');
+    head.appendChild(el('span', '', '화이트리스트'));
+    if (!rows.length) {
+      card.appendChild(head);
+      card.appendChild(el('div', 'det-empty', '화이트리스트 원문 행 없음'));
+      return card;
+    }
+    rows.forEach(function (w, i) {
+      var h = i === 0 ? head : el('div', 'det-head');
+      if (i > 0) h.style.marginTop = '4px';
+      if (w.grade) h.appendChild(el('span', 'wl-grade' + (w.grade === '강' ? '' : ' mid'), '근거등급 ' + w.grade));
+      if (w.addr) h.appendChild(el('span', '', w.addr));
+      card.appendChild(h);
+      if (w.reason) card.appendChild(detRow('판정사유', w.reason));
+    });
+    return card;
+  }
+
+  function buildLedgerCard(lr) {
+    var card = el('div', 'det-card');
+    var head = el('div', 'det-head');
+    head.appendChild(el('span', '', '임대인관리 원문'));
+    if (lr.row) head.appendChild(el('span', 'det-rowno', '#' + lr.row + '행'));
+    if (lr.id) head.appendChild(el('span', 'det-rowno', lr.id));
+    card.appendChild(head);
+    LEDGER_LABELS.forEach(function (pair) {
+      var v = lr[pair[0]];
+      if (v != null && v !== '') card.appendChild(detRow(pair[1], String(v)));
+    });
+    if (lr.phone) card.appendChild(detRow('전화칸(' + (lr.phoneField || 'phone') + ')', lr.phone));
+    if (lr.note) {
+      card.appendChild(el('div', 'det-note-label', '메모(note) 원문'));
+      card.appendChild(el('div', 'det-note', lr.note));
+    }
+    return card;
+  }
+
+  function buildDetail(c) {
+    var det = el('div', 'ct-detail');
+    det.hidden = true;
+    det.appendChild(buildWlCard(c));
+    var lrs = c.ledgerRows || [];
+    if (!lrs.length) {
+      var ec = el('div', 'det-card');
+      ec.appendChild(el('div', 'det-empty', '임대인관리 원문 행 없음'));
+      det.appendChild(ec);
+    } else {
+      lrs.forEach(function (lr) { det.appendChild(buildLedgerCard(lr)); });
+    }
+    return det;
+  }
+
+  function buildRoomBadges(c) {
+    var rooms = c.rooms || [];
+    if (!rooms.length) return null;
+    var box = el('div', 'ct-rooms');
+    rooms.forEach(function (h) { box.appendChild(el('span', 'room-badge', h)); });
     return box;
   }
 
@@ -857,9 +1064,11 @@ button{cursor:pointer}
       info.appendChild(el('span', 'ct-state'));
     }
     row.appendChild(info);
+    var roomBox = buildRoomBadges(c);
+    if (roomBox) row.appendChild(roomBox);
     var srcRow = buildSourceRow(c);
     if (srcRow) row.appendChild(srcRow);
-
+    row.appendChild(buildDetail(c));
     var btns = el('div', 'ct-btns');
     if (c.excluded) {
       var dis = el('button', 'btn-send', '문자 보내기');
@@ -974,8 +1183,14 @@ button{cursor:pointer}
     if (role) info.appendChild(el('span', 'rl', role));
     if (!g.sourceLabel) info.appendChild(el('span', 'badge ex', g.badge));
     row.appendChild(info);
+    var gc = g.listings[0].c;
+    if (gc) {
+      var roomBox = buildRoomBadges(gc);
+      if (roomBox) row.appendChild(roomBox);
+    }
     var srcRow = buildSourceRow(g);
     if (srcRow) row.appendChild(srcRow);
+    if (gc) row.appendChild(buildDetail(gc));
     var btns = el('div', 'ct-btns');
     var dis = el('button', 'btn-send', '문자 보내기');
     dis.type = 'button'; dis.disabled = true; dis.setAttribute('aria-disabled', 'true');
@@ -1016,6 +1231,19 @@ button{cursor:pointer}
   }
 
   cardsEl.addEventListener('click', function (e) {
+    var tg = e.target.closest ? e.target.closest('.src-toggle') : null;
+    if (tg) {
+      var ct = tg.closest('.ct');
+      var det = ct ? ct.querySelector('.ct-detail') : null;
+      if (det) {
+        var opening = det.hidden;
+        det.hidden = !opening;
+        tg.setAttribute('aria-expanded', opening ? 'true' : 'false');
+        tg.textContent = opening ? '출처 상세 ▴' : '출처 상세 ▾';
+        ct.classList.toggle('detail-open', opening);
+      }
+      return;
+    }
     var t = e.target.closest ? e.target.closest('[data-act]') : null;
     if (!t) return;
     var act = t.dataset.act;
