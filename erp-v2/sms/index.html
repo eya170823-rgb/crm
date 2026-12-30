@@ -210,6 +210,55 @@ button{cursor:pointer}
 .badge.erp-chk{background:var(--amber-bg); color:var(--amber); border:1px solid var(--amber-line)}
 .badge.ex{background:var(--danger-bg); color:var(--danger)}
 .badge.card-done{background:var(--ok-bg); color:var(--ok)}
+.badge-btn{flex:0 0 auto; display:inline-flex; align-items:center; gap:3px; border:0; cursor:pointer; font-family:inherit}
+.badge-btn .caret{font-size:9px; line-height:1}
+.badge-btn[aria-expanded="true"]{box-shadow:0 0 0 2px rgba(31,78,140,.22)}
+.badge-btn:active{opacity:.85}
+/* 건물 유형 배지 — 통건물(파랑) · 호실별 구분(보라) · 유형 미확인(회색) */
+.own-badge{
+  display:inline-block; font-size:10.5px; font-weight:800; line-height:1.55;
+  padding:1px 7px; border-radius:999px; white-space:nowrap; letter-spacing:-.1px;
+}
+.own-badge.unit{background:#f1eafb; color:#6b3fa0; border:1px solid #d4c3ee}
+.own-badge.whole{background:#e8f1fb; color:#1f4e8c; border:1px solid #b9cfe8}
+.own-badge.unknown{background:#eef1f5; color:var(--muted); border:1px solid #d9dee6}
+/* 층·호실 불일치(빨강) · 통건물 참고(차분한 회색) */
+.ct-warn{display:flex; flex-wrap:wrap; gap:4px; margin-top:5px}
+.mm-badge{
+  display:inline-block; font-size:11px; font-weight:800; line-height:1.5; letter-spacing:-.1px;
+  padding:1px 7px; border-radius:6px; background:var(--danger-bg); color:var(--danger);
+  border:1px solid #f0b5b0; white-space:normal; word-break:keep-all;
+}
+.calm-badge{
+  display:inline-block; font-size:10.5px; font-weight:700; line-height:1.5;
+  padding:1px 7px; border-radius:6px; background:#eef1f5; color:#556171;
+  border:1px solid #d9dee6; white-space:nowrap;
+}
+/* ERP 배지 탭 → 펼침 패널 */
+.erp-panel{margin-top:7px; display:flex; flex-direction:column; gap:6px}
+.erp-row{
+  border:1px solid #e5e8ee; border-radius:10px; background:#f8fafd;
+  padding:7px 9px 8px; min-width:0;
+}
+.erp-row.same{background:#fffaf0; border-color:var(--amber-line)}
+.erp-top{display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px}
+.erp-id{font-size:12.5px; font-weight:800; color:var(--navy)}
+.erp-status{
+  font-size:10.5px; font-weight:800; line-height:1.55; padding:0 6px; border-radius:999px;
+  background:#e8eef7; color:var(--blue); white-space:nowrap;
+}
+.erp-status.done{background:var(--ok-bg); color:var(--ok)}
+.erp-match{
+  margin-left:auto; font-size:10.5px; font-weight:800; line-height:1.55; padding:0 6px;
+  border-radius:999px; background:#eef1f5; color:var(--muted); white-space:nowrap; border:1px solid #d9dee6;
+}
+.erp-row.same .erp-match{background:var(--amber-bg); color:var(--amber); border-color:var(--amber-line)}
+.erp-main{margin-top:3px; font-size:12.5px; font-weight:700; color:var(--text); word-break:break-word}
+.erp-sub{margin-top:1px; font-size:11.5px; color:var(--muted); line-height:1.45; word-break:break-word}
+.erp-note{
+  margin-top:3px; font-size:11px; color:#556171; background:#fff; border:1px solid var(--line2);
+  border-radius:7px; padding:4px 6px; line-height:1.45; word-break:break-word;
+}
 .card-sub{display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; margin-top:3px; font-size:13px; color:var(--text)}
 .card-sub .price{font-weight:700; color:var(--navy)}
 .card-sub .addr{color:var(--muted)}
@@ -539,9 +588,21 @@ button{cursor:pointer}
   }
 
   /* ── 메시지 치환 ───────────────────────────────────────── */
-  function fill(tpl, l) {
+  // 문자 {대상}: 호실별 구분 건물이면 '{동} {건물명} {호실}'(대표 호실)까지 자동 포함, 통건물·호실 없음은 기존 그대로
+  function targetFor(l, c) {
+    var base = l.target || '';
+    if (l && l.ownershipType === 'unit' && c && c.targetRoom) return base + ' ' + c.targetRoom;
+    return base;
+  }
+  function repContact(l) {
+    var cs = (l && l.contacts) || [];
+    for (var i = 0; i < cs.length; i++) if (!cs[i].excluded) return cs[i];
+    return cs[0] || null;
+  }
+  function fill(tpl, l, c) {
+    if (!c) c = repContact(l);
     return String(tpl || '')
-      .replace(/\{대상\}/g, l.target || '')
+      .replace(/\{대상\}/g, targetFor(l, c))
       .replace(/\{거래유형\}/g, l.trade || '')
       .replace(/\{금액\}/g, l.price || '')
       .replace(/\{건물명\}/g, l.apt || '')
@@ -722,8 +783,8 @@ button{cursor:pointer}
       if (b > maxBytes) maxBytes = b;
     }
     tplInfo.textContent = '최대 ' + maxBytes + '바이트 · ' + (maxBytes > 90 ? '장문(LMS)' : '단문(SMS)');
-    tplPrev.textContent = fill(tplText, ref);
-    tplPrevWho.textContent = '· ' + (ref.target || '');
+    tplPrev.textContent = fill(tplText, ref, repContact(ref));
+    tplPrevWho.textContent = '· ' + targetFor(ref, repContact(ref));
   }
 
   tplChipsEl.addEventListener('click', function (e) {
@@ -870,6 +931,36 @@ button{cursor:pointer}
     if (v && v.indexOf('동일지번') !== -1) return 'badge erp-chk';
     return 'badge erp-none';
   }
+  function erpCanToggle(l) {
+    var rows = l.erpRows || [];
+    if (!rows.length) return false;
+    return l.erp === 'ERP 등록' || (l.erp && l.erp.indexOf('동일지번') !== -1);
+  }
+  function buildErpPanel(l) {
+    var box = el('div', 'erp-panel');
+    box.hidden = true;
+    (l.erpRows || []).forEach(function (r) {
+      var rc = el('div', 'erp-row' + (r.match === 'same' ? ' same' : ''));
+      var top = el('div', 'erp-top');
+      top.appendChild(el('span', 'erp-id', r.id || ''));
+      top.appendChild(el('span', 'erp-status' + (r.status === '거래완료' ? ' done' : ''), r.status || '상태 없음'));
+      top.appendChild(el('span', 'erp-match', r.matchLabel || '같은 지번'));
+      rc.appendChild(top);
+      var mainBits = [r.addr2 ? '호실 ' + r.addr2 : '호실 미기재'];
+      if (r.amount) mainBits.push(r.amount);
+      rc.appendChild(el('div', 'erp-main', mainBits.join(' · ')));
+      var sub = [];
+      var fl = [r.floorNow, r.floorTotal].filter(Boolean).join(' / ');
+      if (fl) sub.push('층 ' + fl);
+      if (r.area) sub.push('전용 ' + r.area);
+      if (r.agentName) sub.push('담당 ' + r.agentName);
+      if (r.recvDate) sub.push('접수 ' + r.recvDate);
+      if (sub.length) rc.appendChild(el('div', 'erp-sub', sub.join(' · ')));
+      if (r.noteBrief) rc.appendChild(el('div', 'erp-note', '메모: ' + r.noteBrief));
+      box.appendChild(rc);
+    });
+    return box;
+  }
 
   function priceSummary(l) {
     if (l.posts && l.posts.length > 1) {
@@ -913,7 +1004,19 @@ button{cursor:pointer}
     var h2 = el('h2', 'target', l.target || l.addr || '');
     var badges = el('div');
     badges.style.display = 'flex'; badges.style.gap = '4px'; badges.style.flexWrap = 'wrap'; badges.style.justifyContent = 'flex-end';
-    var eb = el('span', erpBadgeClass(l.erp), l.erp || 'ERP 미등록');
+    var toggleErp = erpCanToggle(l);
+    var eb;
+    if (toggleErp) {
+      eb = el('button', erpBadgeClass(l.erp) + ' badge-btn');
+      eb.type = 'button';
+      eb.dataset.erpToggle = '1';
+      eb.setAttribute('aria-expanded', 'false');
+      eb.setAttribute('aria-label', (l.erp || 'ERP') + ' 배지 탭해서 ERP 매물 ' + (l.erpRows || []).length + '건 보기');
+      eb.appendChild(el('span', '', l.erp || 'ERP 미등록'));
+      eb.appendChild(el('span', 'caret', '▾'));
+    } else {
+      eb = el('span', erpBadgeClass(l.erp), l.erp || 'ERP 미등록');
+    }
     badges.appendChild(eb);
     var st = el('span', 'badge card-done card-state');
     st.hidden = true;
@@ -928,6 +1031,11 @@ button{cursor:pointer}
     head.appendChild(sub);
 
     var meta = el('div', 'card-meta');
+    var ownType = l.ownershipType || 'unknown';
+    var own = el('span', 'own-badge ' + ownType,
+      (l.ownershipLabel || '유형 미확인') + (l.validCount != null ? ' · 명부 ' + l.validCount + '명' : ''));
+    if (l.ownershipBasis) own.title = l.ownershipBasis;
+    meta.appendChild(own);
     meta.appendChild(el('span', '', '수집 ' + shortDate(l.seen || l.pub)));
     if (l.kind) meta.appendChild(el('span', '', l.kind));
     if (multi) {
@@ -948,6 +1056,7 @@ button{cursor:pointer}
     if (l.erpNote) head.appendChild(el('div', 'card-erpnote', l.erpNote));
     if (l.title) head.appendChild(el('p', 'card-title', l.title));
     card.appendChild(head);
+    if (toggleErp) card.appendChild(buildErpPanel(l));
 
     var box = el('div', 'contacts');
     for (var i = 0; i < l.contacts.length; i++) box.appendChild(buildContact(l, l.contacts[i]));
@@ -1064,6 +1173,12 @@ button{cursor:pointer}
       info.appendChild(el('span', 'ct-state'));
     }
     row.appendChild(info);
+    if (!c.excluded) {
+      var warn = el('div', 'ct-warn');
+      if (c.floorMismatch && c.floorMismatchLabel) warn.appendChild(el('span', 'mm-badge', c.floorMismatchLabel));
+      else if (c.wholeRef) warn.appendChild(el('span', 'calm-badge', '통건물 참고'));
+      if (warn.childNodes.length) row.appendChild(warn);
+    }
     var roomBox = buildRoomBadges(c);
     if (roomBox) row.appendChild(roomBox);
     var srcRow = buildSourceRow(c);
@@ -1078,7 +1193,7 @@ button{cursor:pointer}
       if (c.reason) row.appendChild(el('p', 'why', '제외 사유: ' + c.reason));
     } else {
       var a = el('a', 'btn-send', '문자 보내기');
-      a.href = smsHref(c.phone, fill(tplText, l));
+      a.href = smsHref(c.phone, fill(tplText, l, c));
       a.dataset.act = 'send';
       a.dataset.key = row.dataset.key;
       a.setAttribute('aria-label', c.phone + ' 번호로 문자 보내기');
@@ -1231,6 +1346,19 @@ button{cursor:pointer}
   }
 
   cardsEl.addEventListener('click', function (e) {
+    var et = e.target.closest ? e.target.closest('[data-erp-toggle]') : null;
+    if (et) {
+      var ec = et.closest('.card');
+      var pen = ec ? ec.querySelector('.erp-panel') : null;
+      if (pen) {
+        var eOpen = pen.hidden;
+        pen.hidden = !eOpen;
+        et.setAttribute('aria-expanded', eOpen ? 'true' : 'false');
+        var caret = et.querySelector('.caret');
+        if (caret) caret.textContent = eOpen ? '▴' : '▾';
+      }
+      return;
+    }
     var tg = e.target.closest ? e.target.closest('.src-toggle') : null;
     if (tg) {
       var ct = tg.closest('.ct');
