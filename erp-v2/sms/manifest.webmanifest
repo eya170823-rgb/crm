@@ -1,0 +1,16 @@
+{
+  "name": "브리즈 문자",
+  "short_name": "브리즈 문자",
+  "description": "브리즈부동산중개 신규 당근매물 문자 보내기",
+  "start_url": "/crm/erp-v2/sms/",
+  "scope": "/crm/erp-v2/sms/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eaf0f9",
+  "theme_color": "#0f2544",
+  "lang": "ko",
+  "icons": [
+    { "src": "/crm/erp-v2/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/crm/erp-v2/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
