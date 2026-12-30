@@ -67,7 +67,7 @@ button{cursor:pointer}
 }
 .refbtn:active{background:rgba(255,255,255,.2)}
 
-.wrap{max-width:480px; margin:0 auto; padding:10px 10px calc(28px + var(--safe-b))}
+.wrap{max-width:480px; margin:0 auto; padding:11px 10px calc(32px + var(--safe-b))}
 
 /* ───── 잠금 화면 ───── */
 #lockView{
@@ -192,15 +192,18 @@ button{cursor:pointer}
 }
 
 /* ───── 카드 ───── */
-.cards{display:flex; flex-direction:column; gap:9px}
+.cards{display:flex; flex-direction:column; gap:12px}
 .card{
-  background:var(--card); border:1px solid var(--line2); border-radius:14px;
-  padding:11px 12px 10px; box-shadow:0 1px 3px rgba(15,37,68,.05);
+  background:var(--card); border:1px solid #e5e9ef; border-radius:16px;
+  padding:14px 13px 13px; box-shadow:0 1px 2px rgba(15,37,68,.04);
 }
 .card.done{border-color:#bfe3cf; background:#fbfefc}
 .card-head{min-width:0}
-.ttl-row{display:flex; align-items:flex-start; justify-content:space-between; gap:8px}
-.target{margin:0; font-size:17px; line-height:1.3; color:var(--navy); letter-spacing:-.3px; word-break:keep-all}
+.ttl-row{display:flex; align-items:flex-start; justify-content:space-between; gap:6px}
+.ttl-main{flex:1 1 auto; min-width:0; display:flex; flex-wrap:wrap; align-items:baseline; gap:1px 4px}
+.target{margin:0; font-size:15px; font-weight:800; line-height:1.3; color:var(--navy); letter-spacing:-.5px; word-break:keep-all}
+.card-badges{display:flex; align-items:center; gap:2px; flex:0 0 auto; padding-top:2px}
+.ttl-main .price{font-size:12.5px; font-weight:700; color:var(--navy); white-space:nowrap}
 .badge{
   flex:0 0 auto; display:inline-block; font-size:10.5px; font-weight:700; line-height:1.5;
   padding:2px 7px; border-radius:999px; white-space:nowrap;
@@ -208,6 +211,7 @@ button{cursor:pointer}
 .badge.erp-none{background:#eef1f5; color:var(--muted)}
 .badge.erp-yes{background:var(--navy); color:#fff}
 .badge.erp-chk{background:var(--amber-bg); color:var(--amber); border:1px solid var(--amber-line)}
+.badge-btn.erp-badge{background:var(--amber-bg); color:var(--amber); border:1px solid var(--amber-line); padding:2px 5px; gap:2px}
 .badge.ex{background:var(--danger-bg); color:var(--danger)}
 .badge.card-done{background:var(--ok-bg); color:var(--ok)}
 .badge-btn{flex:0 0 auto; display:inline-flex; align-items:center; gap:3px; border:0; cursor:pointer; font-family:inherit}
@@ -216,8 +220,8 @@ button{cursor:pointer}
 .badge-btn:active{opacity:.85}
 /* 건물 유형 배지 — 통건물(파랑) · 호실별 구분(보라) · 유형 미확인(회색) */
 .own-badge{
-  display:inline-block; font-size:10.5px; font-weight:800; line-height:1.55;
-  padding:1px 7px; border-radius:999px; white-space:nowrap; letter-spacing:-.1px;
+  display:inline-block; font-size:10px; font-weight:800; line-height:1.6;
+  padding:1px 5px; border-radius:999px; white-space:nowrap; letter-spacing:-.1px;
 }
 .own-badge.unit{background:#f1eafb; color:#6b3fa0; border:1px solid #d4c3ee}
 .own-badge.whole{background:#e8f1fb; color:#1f4e8c; border:1px solid #b9cfe8}
@@ -259,35 +263,50 @@ button{cursor:pointer}
   margin-top:3px; font-size:11px; color:#556171; background:#fff; border:1px solid var(--line2);
   border-radius:7px; padding:4px 6px; line-height:1.45; word-break:break-word;
 }
-.card-sub{display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; margin-top:3px; font-size:13px; color:var(--text)}
-.card-sub .price{font-weight:700; color:var(--navy)}
-.card-sub .addr{color:var(--muted)}
-.card-meta{display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; margin-top:2px; font-size:11.5px; color:var(--muted)}
+.card-sub{display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-top:7px; font-size:13px; color:var(--muted)}
+.card-sub .addr{color:var(--muted); font-size:13px}
+.card-sub .floor{color:var(--muted); font-size:12.5px}
+.card-sub .merge-note{font-size:11.5px; color:var(--dim)}
+.card-toggle{
+  margin-left:auto; border:0; background:transparent; color:var(--blue);
+  font-size:12px; font-weight:700; padding:5px 2px; white-space:nowrap; line-height:1.2;
+}
+.card-toggle[aria-expanded="true"]{color:var(--navy)}
+.card-detail{
+  margin-top:10px; padding:10px 12px; background:#f7f9fc; border:1px solid #edf0f4;
+  border-radius:12px; display:flex; flex-direction:column; gap:6px;
+}
+.card-detail .post-chips{margin-top:0}
+.card-meta{display:flex; flex-wrap:wrap; align-items:center; gap:3px 8px; font-size:11.5px; color:var(--muted)}
 .card-meta a{color:var(--blue); text-decoration:none; font-weight:600}
-.card-title{margin:4px 0 0; font-size:12.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.card-erpnote{margin-top:1px; font-size:11.5px; color:var(--amber)}
-.card-state{font-size:11.5px; font-weight:700; color:var(--ok)}
+.card-title{margin:0; font-size:12.5px; color:var(--muted); line-height:1.45}
+.card-erpnote{margin:0; font-size:11.5px; color:var(--amber)}
+.card-state{font-size:11.5px; font-weight:700; color:var(--ok); white-space:nowrap}
 .card-state.pend{color:var(--amber)}
 
-.contacts{margin-top:8px; display:flex; flex-direction:column; gap:6px}
+.contacts{margin-top:13px; display:flex; flex-direction:column; gap:10px}
 
-/* 연락처 한 줄 */
+/* 연락처 한 줄: 1줄 번호·호실 · 2줄 버튼, 나머지는 상세·출처 안에 접힘 */
 .ct{
-  border:1px solid var(--line2); border-radius:11px; padding:8px 9px 8px 11px;
-  background:#fbfcfe; position:relative;
+  border:1px solid var(--line2); border-radius:13px; padding:12px 12px 12px 14px;
+  background:#fff; position:relative;
 }
-.ct.valid{border-left:4px solid var(--blue); padding-left:8px}
-.ct.pending{border-color:var(--amber-line); background:#fffaf0; border-left-color:var(--amber-line)}
-.ct.sent{border-color:#bfe3cf; background:var(--ok-bg); border-left-color:var(--ok)}
-.ct.ex{background:#f1f3f6; border-color:#e1e5ea; border-left:4px solid #b9bfc7; opacity:.92}
-.ct-info{display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; min-width:0}
-.ct-info .ph{
-  font-size:16.5px; font-weight:800; color:var(--navy); letter-spacing:.1px;
+.ct.valid{border-left:1px solid var(--line2)}
+.ct.pending{border-color:var(--amber-line); background:#fffaf0}
+.ct.sent{border-color:#bfe3cf; background:#f4fbf7}
+.ct.ex{background:#f1f3f6; border-color:#e1e5ea; opacity:.95}
+.ct-top{display:flex; align-items:center; flex-wrap:wrap; gap:4px; min-width:0}
+.ct-top .ph{
+  font-size:17px; font-weight:800; color:var(--navy); letter-spacing:.1px;
   font-variant-numeric:tabular-nums; white-space:nowrap;
 }
 .ct.ex .ph{color:#7b8491; text-decoration:line-through}
-.ct-info .rl{font-size:12px; color:var(--muted); min-width:0}
-.ct.valid.post:not(.pending):not(.sent){border-left-color:var(--amber-line); background:#fffdf4}
+.mm-short{
+  display:inline-block; font-size:10px; font-weight:800; line-height:1.6; letter-spacing:-.2px;
+  padding:1px 4px; border-radius:5px; background:var(--danger-bg); color:var(--danger);
+  border:1px solid #f0b5b0; white-space:nowrap;
+}
+.ct.valid.post:not(.pending):not(.sent){background:#fffdf7}
 .ct-src{display:flex; flex-wrap:wrap; align-items:center; gap:3px 6px; margin-top:4px; min-width:0}
 .src-badge{
   flex:0 0 auto; display:inline-block; font-size:10.5px; font-weight:800; line-height:1.55;
@@ -297,26 +316,29 @@ button{cursor:pointer}
 .src-badge.warn{background:var(--amber-bg); color:var(--amber); border:1px solid var(--amber-line)}
 .src-badge.ex{background:var(--danger-bg); color:var(--danger); border:1px solid #f0b5b0}
 .src-badge.unk{background:#eef1f5; color:var(--muted); border:1px solid #d9dee6}
-.src-note{font-size:11px; color:#556171; line-height:1.4; white-space:nowrap; min-width:0}
+.src-note{font-size:11px; color:#556171; line-height:1.4; white-space:normal; min-width:0}
 .ct.ex .src-note{color:#7b8491}
 .src-toggle{
-  flex:0 0 auto; margin-left:auto; height:34px; padding:0 11px; border-radius:999px;
-  border:1px solid var(--line); background:#fff; color:var(--blue);
-  font-size:11.5px; font-weight:800; line-height:1; white-space:nowrap;
-  display:inline-flex; align-items:center; gap:3px;
+  flex:0 0 auto; margin-left:auto; height:auto; padding:4px 0; border:0; border-radius:0;
+  background:transparent; color:var(--blue);
+  font-size:11.5px; font-weight:700; line-height:1.2; white-space:nowrap; letter-spacing:-.2px;
+  display:inline-flex; align-items:center; gap:2px;
 }
-.src-toggle:active{background:var(--blue-l)}
-.src-toggle[aria-expanded="true"]{background:var(--blue); border-color:var(--blue); color:#fff}
-.ct-rooms{display:flex; flex-wrap:wrap; gap:4px; margin-top:5px}
+.src-toggle[aria-expanded="true"]{color:var(--navy)}
+.ct-rooms{display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-top:5px}
+.ct-top .ct-rooms{margin-top:0; gap:3px}
 .room-badge{
-  display:inline-block; background:var(--navy); color:#fff; font-size:11.5px; font-weight:800;
-  line-height:1.5; padding:1px 7px; border-radius:6px; white-space:nowrap; letter-spacing:-.1px;
+  display:inline-block; background:var(--blue-l); color:var(--blue); font-size:10.5px; font-weight:800;
+  line-height:1.6; padding:1px 5px; border-radius:6px; white-space:nowrap; letter-spacing:-.1px;
+  border:1px solid #c9d8ec;
 }
-.ct.ex .room-badge{background:#6b7280}
+.ct.ex .room-badge{background:#e5e8ec; color:#5b6470; border-color:#d5dae0}
+.room-more{font-size:11px; font-weight:700; color:var(--muted); padding:0 1px; white-space:nowrap}
 .ct-detail{
-  margin-top:7px; padding-top:7px; border-top:1px dashed var(--line);
+  margin-top:10px; padding-top:10px; border-top:1px solid var(--line2);
   display:flex; flex-direction:column; gap:6px; font-size:12px; color:var(--text);
 }
+.det-sum .det-src{display:flex; flex-wrap:wrap; align-items:center; gap:3px 6px; margin:2px 0 4px}
 .det-card{
   background:#fff; border:1px solid var(--line2); border-radius:9px; padding:7px 9px 8px; min-width:0;
 }
@@ -350,12 +372,12 @@ button{cursor:pointer}
 .post-chip b{font-weight:800}
 .post-chip span{color:var(--muted); font-weight:600}
 .post-chip:active{background:var(--blue-l)}
-.ct-state{font-size:11.5px; font-weight:700; color:var(--amber)}
+.ct-state{display:block; margin-top:5px; font-size:11.5px; font-weight:700; color:var(--amber)}
 .ct.sent .ct-state{color:var(--ok)}
 .ct-state:empty{display:none}
-.ct-btns{display:flex; gap:6px; margin-top:6px}
+.ct-btns{display:flex; gap:8px; margin-top:11px}
 .btn-send{
-  flex:1 1 auto; height:46px; border-radius:10px; border:0; background:var(--blue); color:#fff;
+  flex:1 1 auto; height:48px; border-radius:11px; border:0; background:var(--blue); color:#fff;
   font-size:16px; font-weight:800; text-decoration:none; letter-spacing:-.2px;
   display:flex; align-items:center; justify-content:center; gap:5px; padding:0 8px;
 }
@@ -363,7 +385,7 @@ button{cursor:pointer}
 .btn-send.again{background:#e7edf6; color:var(--blue); font-size:14px; font-weight:700; flex:0 1 96px}
 .btn-send:disabled{background:#dfe3e9; color:#8d95a1}
 .btn-done{
-  flex:0 0 112px; height:46px; border-radius:10px; border:1.5px solid var(--blue);
+  flex:0 0 110px; height:48px; border-radius:11px; border:1.5px solid var(--blue);
   background:#fff; color:var(--blue); font-size:14px; font-weight:800; padding:0 4px;
   white-space:nowrap;
 }
@@ -545,6 +567,7 @@ button{cursor:pointer}
   var tplText = TEMPLATES[DEFAULT_TEMPLATE_ID].text;
   var sent = loadObj(LS_SENT);
   var pending = loadObj(LS_PEND);
+  var todayStr = '';     // payload.date (YYYY-MM-DD) — 같은 날짜 판정 기준
   var toastTimer = null, undoAction = null;
   var unlockBusy = false;
 
@@ -577,9 +600,97 @@ button{cursor:pointer}
   }
   function nowIso() { return new Date().toISOString(); }
   function contactKey(l, c) { return l.k + '|' + digits(c.phone); }
+  /* 발송완료 저장 키: 병합 카드 대표 글번호(l.k)뿐 아니라 posts[] 전체 글번호로도 기록·판정 */
+  function postIdsOf(l) {
+    var out = [];
+    function add(v) {
+      if (v == null || v === '') return;
+      var s = String(v);
+      if (out.indexOf(s) === -1) out.push(s);
+    }
+    if (l) {
+      add(l.k);
+      if (Array.isArray(l.posts)) l.posts.forEach(function (p) { if (p) { add(p.id); add(p.k); } });
+    }
+    return out;
+  }
+  function sentKeysFor(l, c) {
+    var d = digits(c && c.phone);
+    if (!d) return [];
+    return postIdsOf(l).map(function (pid) { return pid + '|' + d; });
+  }
+  function valueDateStr(v) {
+    var s = String(v || '');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return '';
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function isTodayValue(v) { return !!todayStr && valueDateStr(v) === todayStr; }
+  function digitsKeysIn(store, d, todayOnly) {
+    var out = [];
+    if (!d) return out;
+    var tail = '|' + d;
+    for (var k in store) {
+      if (!Object.prototype.hasOwnProperty.call(store, k)) continue;
+      if (k.length > tail.length && k.slice(-tail.length) === tail && (!todayOnly || isTodayValue(store[k]))) out.push(k);
+    }
+    return out;
+  }
+  function lookupState(store, l, c) {
+    if (!c || c.excluded) return null;
+    var d = digits(c.phone);
+    if (!d) return null;
+    var ids = postIdsOf(l);
+    for (var i = 0; i < ids.length; i++) {
+      var v = store[ids[i] + '|' + d];
+      if (v) return v;
+    }
+    // 병합 전 다른 글번호로 체크해 둔 오늘 같은 번호 (과거 날짜 값은 새 매물을 숨기지 않도록 제외)
+    var aliases = digitsKeysIn(store, d, true);
+    for (var j = 0; j < aliases.length; j++) if (store[aliases[j]]) return store[aliases[j]];
+    return null;
+  }
+  function sentState(l, c) { return lookupState(sent, l, c); }
+  function pendingState(l, c) { return lookupState(pending, l, c); }
   function validContacts(l) { return l.contacts.filter(function (c) { return !c.excluded; }); }
   function isDone(l) {
-    return validContacts(l).some(function (c) { return !!sent[contactKey(l, c)]; });
+    return validContacts(l).some(function (c) { return !!sentState(l, c); });
+  }
+  /* 구 포맷 키(posts[].id|번호)를 카드 글번호 전체 키로 마이그레이션해 새로고침 후에도 유지 */
+  function migrateContactState() {
+    var chS = false, chP = false;
+    for (var i = 0; i < listings.length; i++) {
+      var l = listings[i];
+      var cs = l.contacts || [];
+      for (var j = 0; j < cs.length; j++) {
+        var c = cs[j];
+        if (!c || c.excluded) continue;
+        var ks = sentKeysFor(l, c);
+        var sv = sentState(l, c);
+        if (sv) ks.forEach(function (kk) { if (!sent[kk]) { sent[kk] = sv; chS = true; } });
+        var pv = pendingState(l, c);
+        if (pv && !sv) ks.forEach(function (kk) { if (!pending[kk]) { pending[kk] = pv; chP = true; } });
+      }
+    }
+    if (chS) saveObj(LS_SENT, sent);
+    if (chP) saveObj(LS_PEND, pending);
+  }
+  function markPending(l, c, iso) {
+    sentKeysFor(l, c).forEach(function (kk) { pending[kk] = iso; });
+    saveObj(LS_PEND, pending);
+  }
+  function markSent(l, c, iso) {
+    sentKeysFor(l, c).forEach(function (kk) { sent[kk] = iso; });
+    digitsKeysIn(pending, digits(c.phone), false).forEach(function (kk) { delete pending[kk]; });
+    saveObj(LS_SENT, sent);
+    saveObj(LS_PEND, pending);
+  }
+  function unmarkSent(l, c) {
+    var d = digits(c.phone);
+    var ks = sentKeysFor(l, c).concat(digitsKeysIn(sent, d, true));
+    ks.forEach(function (kk) { delete sent[kk]; });
+    saveObj(LS_SENT, sent);
   }
   function byteLen(s) {
     var n = 0;
@@ -706,8 +817,10 @@ button{cursor:pointer}
   function enterApp() {
     lockView.hidden = true;
     appView.hidden = false;
+    todayStr = String(payload.date || '').slice(0, 10);
     sent = loadObj(LS_SENT);
     pending = loadObj(LS_PEND);
+    migrateContactState();
     loadTplState();
     tplBox.open = lsGet(LS_TPLOPEN) === '1';
     var ts = payload.collectedAt || payload.date || '';
@@ -974,6 +1087,18 @@ button{cursor:pointer}
     return [l.trade, l.price].filter(Boolean).join(' ');
   }
 
+  function priceBrief(l) {
+    if (l.posts && l.posts.length > 1) {
+      var combos = [];
+      l.posts.forEach(function (p) {
+        var s = [p.trade, p.price].filter(Boolean).join(' ');
+        if (s && combos.indexOf(s) === -1) combos.push(s);
+      });
+      if (combos.length > 1) return combos[0] + ' 외 ' + (combos.length - 1);
+    }
+    return [l.trade, l.price].filter(Boolean).join(' ');
+  }
+
   function buildPostChips(posts) {
     var box = el('div', 'post-chips');
     posts.forEach(function (p) {
@@ -999,49 +1124,59 @@ button{cursor:pointer}
     if (done) card.classList.add('done');
     var multi = !!(l.posts && l.posts.length > 1);
 
+    /* 1줄: 건물명 + 거래/가격 + 오른쪽 배지 최대 2개(유형 · ERP 있을 때만) */
     var head = el('div', 'card-head');
     var ttl = el('div', 'ttl-row');
-    var h2 = el('h2', 'target', l.target || l.addr || '');
-    var badges = el('div');
-    badges.style.display = 'flex'; badges.style.gap = '4px'; badges.style.flexWrap = 'wrap'; badges.style.justifyContent = 'flex-end';
+    var main = el('div', 'ttl-main');
+    main.appendChild(el('h2', 'target', l.target || l.addr || ''));
+    main.appendChild(el('span', 'price', priceBrief(l)));
+    ttl.appendChild(main);
+
+    var badges = el('div', 'card-badges');
+    var ownType = l.ownershipType || 'unknown';
+    var own = el('span', 'own-badge ' + ownType, l.ownershipLabel || '유형 미확인');
+    if (l.ownershipBasis) own.title = l.ownershipBasis;
+    badges.appendChild(own);
     var toggleErp = erpCanToggle(l);
-    var eb;
     if (toggleErp) {
-      eb = el('button', erpBadgeClass(l.erp) + ' badge-btn');
+      var eb = el('button', 'badge badge-btn erp-badge ' + (l.erp === 'ERP 등록' ? 'erp-yes' : 'erp-chk'));
       eb.type = 'button';
       eb.dataset.erpToggle = '1';
       eb.setAttribute('aria-expanded', 'false');
-      eb.setAttribute('aria-label', (l.erp || 'ERP') + ' 배지 탭해서 ERP 매물 ' + (l.erpRows || []).length + '건 보기');
-      eb.appendChild(el('span', '', l.erp || 'ERP 미등록'));
+      eb.setAttribute('aria-label', 'ERP 매물 ' + (l.erpRows || []).length + '건 보기');
+      eb.appendChild(el('span', '', 'ERP'));
       eb.appendChild(el('span', 'caret', '▾'));
-    } else {
-      eb = el('span', erpBadgeClass(l.erp), l.erp || 'ERP 미등록');
+      badges.appendChild(eb);
     }
-    badges.appendChild(eb);
-    var st = el('span', 'badge card-done card-state');
-    st.hidden = true;
-    badges.appendChild(st);
-    ttl.appendChild(h2); ttl.appendChild(badges);
+    ttl.appendChild(badges);
     head.appendChild(ttl);
 
+    /* 2줄: 주소 + 층 + 병합 글 N건 · 카드 상세 토글 */
     var sub = el('div', 'card-sub');
-    var price = el('span', 'price', priceSummary(l));
-    var addr = el('span', 'addr', l.addr || '');
-    sub.appendChild(price); sub.appendChild(addr);
+    sub.appendChild(el('span', 'addr', l.addr || ''));
+    if (l.floor) sub.appendChild(el('span', 'floor', l.floor + '층'));
+    if (multi) sub.appendChild(el('span', 'merge-note', '글 ' + l.posts.length + '건'));
+    var st = el('span', 'card-state');
+    st.hidden = true;
+    sub.appendChild(st);
+    var ctg = el('button', 'card-toggle', '상세 ▾');
+    ctg.type = 'button';
+    ctg.setAttribute('aria-expanded', 'false');
+    ctg.setAttribute('aria-label', '매물 상세 펼치기');
+    sub.appendChild(ctg);
     head.appendChild(sub);
+    card.appendChild(head);
+    if (toggleErp) card.appendChild(buildErpPanel(l));
 
+    /* 매물 상세(기본 접힘): 수집일·유형·명부·ERP 상태·제목·당근 글 링크·병합 글 칩 */
+    var cd = el('div', 'card-detail');
+    cd.hidden = true;
     var meta = el('div', 'card-meta');
-    var ownType = l.ownershipType || 'unknown';
-    var own = el('span', 'own-badge ' + ownType,
-      (l.ownershipLabel || '유형 미확인') + (l.validCount != null ? ' · 명부 ' + l.validCount + '명' : ''));
-    if (l.ownershipBasis) own.title = l.ownershipBasis;
-    meta.appendChild(own);
     meta.appendChild(el('span', '', '수집 ' + shortDate(l.seen || l.pub)));
     if (l.kind) meta.appendChild(el('span', '', l.kind));
-    if (multi) {
-      meta.appendChild(el('span', '', '당근 글 ' + l.posts.length + '건 병합'));
-    } else {
-      if (l.floor) meta.appendChild(el('span', '', l.floor + '층'));
+    if (l.validCount != null) meta.appendChild(el('span', '', '명부 ' + l.validCount + '명'));
+    if (l.erp) meta.appendChild(el('span', '', l.erp));
+    if (!multi) {
       if (l.url) {
         var a = el('a', '', '당근 글 보기 ↗');
         a.href = l.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
@@ -1050,13 +1185,11 @@ button{cursor:pointer}
         meta.appendChild(el('span', '', '글 ' + l.k));
       }
     }
-    head.appendChild(meta);
-    if (multi) head.appendChild(buildPostChips(l.posts));
-
-    if (l.erpNote) head.appendChild(el('div', 'card-erpnote', l.erpNote));
-    if (l.title) head.appendChild(el('p', 'card-title', l.title));
-    card.appendChild(head);
-    if (toggleErp) card.appendChild(buildErpPanel(l));
+    cd.appendChild(meta);
+    if (multi) cd.appendChild(buildPostChips(l.posts));
+    if (l.title) cd.appendChild(el('p', 'card-title', l.title));
+    if (l.erpNote) cd.appendChild(el('div', 'card-erpnote', l.erpNote));
+    card.appendChild(cd);
 
     var box = el('div', 'contacts');
     for (var i = 0; i < l.contacts.length; i++) box.appendChild(buildContact(l, l.contacts[i]));
@@ -1140,6 +1273,24 @@ button{cursor:pointer}
   function buildDetail(c) {
     var det = el('div', 'ct-detail');
     det.hidden = true;
+    c = c || {};
+    var sum = el('div', 'det-card det-sum');
+    var shead = el('div', 'det-head');
+    shead.appendChild(el('span', '', '출처·상세'));
+    sum.appendChild(shead);
+    var roleText = [c.role || (c.excluded ? '소유자' : '임대인'), c.hosu].filter(Boolean).join(' · ');
+    if (roleText) sum.appendChild(detRow('구분', roleText));
+    if (c.sourceLabel || c.sourceNote) {
+      var srow = el('div', 'det-src');
+      if (c.sourceLabel) srow.appendChild(el('span', 'src-badge ' + sourceClass(c.sourceType), c.sourceLabel));
+      if (c.sourceNote) srow.appendChild(el('span', 'src-note', c.sourceNote));
+      sum.appendChild(srow);
+    }
+    if (c.rooms && c.rooms.length) sum.appendChild(detRow('호실', c.rooms.join(', ')));
+    if (c.floorMismatch && c.floorMismatchLabel) sum.appendChild(detRow('층·호실', c.floorMismatchLabel));
+    if (c.wholeRef) sum.appendChild(detRow('참고', '통건물 참고'));
+    sum.appendChild(el('span', 'ct-state'));
+    det.appendChild(sum);
     det.appendChild(buildWlCard(c));
     var lrs = c.ledgerRows || [];
     if (!lrs.length) {
@@ -1152,37 +1303,43 @@ button{cursor:pointer}
     return det;
   }
 
-  function buildRoomBadges(c) {
-    var rooms = c.rooms || [];
+  function buildRoomBadges(c, limit) {
+    var rooms = (c && c.rooms) || [];
     if (!rooms.length) return null;
     var box = el('div', 'ct-rooms');
-    rooms.forEach(function (h) { box.appendChild(el('span', 'room-badge', h)); });
+    var show = limit ? Math.min(limit, rooms.length) : rooms.length;
+    for (var i = 0; i < show; i++) box.appendChild(el('span', 'room-badge', rooms[i]));
+    if (rooms.length > show) {
+      var more = el('span', 'room-more', '+' + (rooms.length - show));
+      more.title = rooms.slice(show).join(', ');
+      box.appendChild(more);
+    }
     return box;
+  }
+
+  function buildDetailToggle() {
+    var tg = el('button', 'src-toggle', '상세·출처 ▾');
+    tg.type = 'button';
+    tg.setAttribute('aria-expanded', 'false');
+    tg.setAttribute('aria-label', '상세·출처 펼치기');
+    return tg;
   }
 
   function buildContact(l, c) {
     var row = el('div', 'ct ' + (c.excluded ? 'ex' : 'valid') + (!c.excluded && c.sourceType === 'post' ? ' post' : ''));
     row.dataset.key = contactKey(l, c);
-    var info = el('div', 'ct-info');
-    info.appendChild(el('span', 'ph', c.phone));
-    var roleText = [c.role || (c.excluded ? '소유자' : '임대인'), c.hosu].filter(Boolean).join(' · ');
-    if (roleText) info.appendChild(el('span', 'rl', roleText));
+    row._l = l; row._c = c;
+    var top = el('div', 'ct-top');
+    top.appendChild(el('span', 'ph', c.phone));
     if (c.excluded) {
-      if (!c.sourceLabel) info.appendChild(el('span', 'badge ex', c.reasonBadge || '제외'));
+      top.appendChild(el('span', 'badge ex', c.reasonBadge || '제외'));
     } else {
-      info.appendChild(el('span', 'ct-state'));
+      var roomBox = buildRoomBadges(c, 1);
+      if (roomBox) top.appendChild(roomBox);
+      if (c.floorMismatch) top.appendChild(el('span', 'mm-short', '층·호실 불일치'));
     }
-    row.appendChild(info);
-    if (!c.excluded) {
-      var warn = el('div', 'ct-warn');
-      if (c.floorMismatch && c.floorMismatchLabel) warn.appendChild(el('span', 'mm-badge', c.floorMismatchLabel));
-      else if (c.wholeRef) warn.appendChild(el('span', 'calm-badge', '통건물 참고'));
-      if (warn.childNodes.length) row.appendChild(warn);
-    }
-    var roomBox = buildRoomBadges(c);
-    if (roomBox) row.appendChild(roomBox);
-    var srcRow = buildSourceRow(c);
-    if (srcRow) row.appendChild(srcRow);
+    top.appendChild(buildDetailToggle());
+    row.appendChild(top);
     row.appendChild(buildDetail(c));
     var btns = el('div', 'ct-btns');
     if (c.excluded) {
@@ -1208,8 +1365,10 @@ button{cursor:pointer}
   }
 
   function applyContactState(row) {
+    var l = row._l, c = row._c;
     var key = row.dataset.key;
-    var s = sent[key], p = pending[key];
+    var s = l && c ? sentState(l, c) : sent[key];
+    var p = l && c ? pendingState(l, c) : pending[key];
     var stEl = row.querySelector('.ct-state');
     var doneBtn = row.querySelector('.btn-done');
     var sendA = row.querySelector('.btn-send');
@@ -1223,7 +1382,7 @@ button{cursor:pointer}
       sendA.textContent = '↻ 문자 다시';
       sendA.classList.add('again');
     } else if (p) {
-      if (stEl) stEl.textContent = '📨 문자 앱 열림 · 발송완료를 눌러 주세요';
+      if (stEl) stEl.textContent = '문자 앱 열림 · 발송완료를 눌러 주세요';
       doneBtn.textContent = '✓ 발송완료 체크';
       doneBtn.classList.add('glow'); doneBtn.classList.remove('on');
       doneBtn.setAttribute('aria-pressed', 'false');
@@ -1243,9 +1402,8 @@ button{cursor:pointer}
     var vc = validContacts(l);
     var nSent = 0, nPend = 0, bad = 0;
     for (var i = 0; i < vc.length; i++) {
-      var k = contactKey(l, vc[i]);
-      if (sent[k]) nSent++;
-      else if (pending[k]) nPend++;
+      if (sentState(l, vc[i])) nSent++;
+      else if (pendingState(l, vc[i])) nPend++;
     }
     for (var j = 0; j < l.contacts.length; j++) if (l.contacts[j].excluded) bad++;
     var st = card.querySelector('.card-state');
@@ -1255,26 +1413,29 @@ button{cursor:pointer}
       st.hidden = !(done || nPend > 0);
       st.classList.toggle('pend', done || nPend === 0);
       if (done) {
-        st.className = 'badge card-done card-state';
+        st.className = 'card-state';
         st.textContent = '✓ 발송완료 ' + nSent + '/' + vc.length;
       } else if (nPend > 0) {
-        st.className = 'badge card-done card-state pend';
-        st.style.background = '#fff3d6'; st.style.color = '#8a5a00';
+        st.className = 'card-state pend';
         st.textContent = '보냄 대기 ' + nPend;
       }
-      if (done) { st.style.background = ''; st.style.color = ''; }
     }
   }
 
   function buildExCard(g) {
     var card = el('article', 'card');
-    card.style.background = '#f4f6f9';
-    card.style.borderColor = '#e1e5ea';
+    card.style.background = '#f8f9fb';
+    card.style.borderColor = '#e3e7ec';
     var l0 = g.listings[0].l;
     var head = el('div', 'card-head');
     var ttl = el('div', 'ttl-row');
-    ttl.appendChild(el('h2', 'target', l0.target || l0.addr));
-    ttl.appendChild(el('span', 'badge ex', '제외 · ' + g.badge));
+    var main = el('div', 'ttl-main');
+    main.appendChild(el('h2', 'target', l0.target || l0.addr));
+    if (l0.trade || l0.price) main.appendChild(el('span', 'price', [l0.trade, l0.price].filter(Boolean).join(' ')));
+    ttl.appendChild(main);
+    var badges = el('div', 'card-badges');
+    badges.appendChild(el('span', 'badge ex', '제외 · ' + g.badge));
+    ttl.appendChild(badges);
     head.appendChild(ttl);
     var names = [];
     g.listings.forEach(function (x) {
@@ -1283,28 +1444,21 @@ button{cursor:pointer}
     });
     var sub = el('div', 'card-sub');
     sub.appendChild(el('span', 'addr', names.join(' / ') + (g.listings.length > 1 ? ' · 글 ' + g.listings.length + '건' : '')));
+    if (l0.seen || l0.pub) sub.appendChild(el('span', 'merge-note', '수집 ' + shortDate(l0.seen || l0.pub)));
     head.appendChild(sub);
-    if (l0.trade || l0.price) {
-      var meta = el('div', 'card-meta');
-      meta.appendChild(el('span', '', [l0.trade, l0.price].filter(Boolean).join(' ') + ' · 수집 ' + shortDate(l0.seen || l0.pub)));
-      head.appendChild(meta);
-    }
     card.appendChild(head);
 
-    var row = el('div', 'ct ex');
-    var info = el('div', 'ct-info');
-    info.appendChild(el('span', 'ph', g.phone));
-    var role = g.listings[0].c.role + (g.listings[0].c.hosu ? ' · ' + g.listings[0].c.hosu : '');
-    if (role) info.appendChild(el('span', 'rl', role));
-    if (!g.sourceLabel) info.appendChild(el('span', 'badge ex', g.badge));
-    row.appendChild(info);
     var gc = g.listings[0].c;
+    var row = el('div', 'ct ex');
+    row._l = l0; row._c = gc;
+    var top = el('div', 'ct-top');
+    top.appendChild(el('span', 'ph', g.phone));
     if (gc) {
-      var roomBox = buildRoomBadges(gc);
-      if (roomBox) row.appendChild(roomBox);
+      var roomBox = buildRoomBadges(gc, 1);
+      if (roomBox) top.appendChild(roomBox);
     }
-    var srcRow = buildSourceRow(g);
-    if (srcRow) row.appendChild(srcRow);
+    top.appendChild(buildDetailToggle());
+    row.appendChild(top);
     if (gc) row.appendChild(buildDetail(gc));
     var btns = el('div', 'ct-btns');
     var dis = el('button', 'btn-send', '문자 보내기');
@@ -1359,6 +1513,18 @@ button{cursor:pointer}
       }
       return;
     }
+    var ctg = e.target.closest ? e.target.closest('.card-toggle') : null;
+    if (ctg) {
+      var card0 = ctg.closest('.card');
+      var cd = card0 ? card0.querySelector('.card-detail') : null;
+      if (cd) {
+        var cdOpen = cd.hidden;
+        cd.hidden = !cdOpen;
+        ctg.setAttribute('aria-expanded', cdOpen ? 'true' : 'false');
+        ctg.textContent = cdOpen ? '상세 ▴' : '상세 ▾';
+      }
+      return;
+    }
     var tg = e.target.closest ? e.target.closest('.src-toggle') : null;
     if (tg) {
       var ct = tg.closest('.ct');
@@ -1367,7 +1533,7 @@ button{cursor:pointer}
         var opening = det.hidden;
         det.hidden = !opening;
         tg.setAttribute('aria-expanded', opening ? 'true' : 'false');
-        tg.textContent = opening ? '출처 상세 ▴' : '출처 상세 ▾';
+        tg.textContent = opening ? '상세·출처 ▴' : '상세·출처 ▾';
         ct.classList.toggle('detail-open', opening);
       }
       return;
@@ -1382,11 +1548,12 @@ button{cursor:pointer}
     var k = row.dataset.key.split('|')[0];
     var l = findListing(k);
     if (!l) return;
+    var cc = row._c;
+    if (!cc) return;
 
     if (act === 'send') {
       // sms: 링크는 그대로 열리게 두고, '보냄(대기)' 상태만 바로 표시
-      pending[key] = nowIso();
-      saveObj(LS_PEND, pending);
+      markPending(l, cc, nowIso());
       applyContactState(row);
       refreshCardCard(cardEl, l);
       updateCounts();
@@ -1395,9 +1562,8 @@ button{cursor:pointer}
 
     if (act === 'done') {
       e.preventDefault();
-      if (sent[key]) {
-        delete sent[key];
-        saveObj(LS_SENT, sent);
+      if (sentState(l, cc)) {
+        unmarkSent(l, cc);
         // 되돌리기: 발송완료 취소 → 보냄(대기) 유지
         applyContactState(row);
         refreshCardCard(cardEl, l);
@@ -1405,27 +1571,23 @@ button{cursor:pointer}
         closeToast();
         return;
       }
-      sent[key] = nowIso();
-      delete pending[key];
-      saveObj(LS_SENT, sent);
-      saveObj(LS_PEND, pending);
+      markSent(l, cc, nowIso());
       applyContactState(row);
       refreshCardCard(cardEl, l);
       updateCounts();
       var c = counts();
-      showToast('✓ 발송완료 저장 · 미발송 ' + c.todo + '건', key, row, cardEl, l);
+      showToast('✓ 발송완료 저장 · 미발송 ' + c.todo + '건', l, cc, row, cardEl);
     }
   });
 
   /* ── 토스트 ─────────────────────────────────────────────── */
-  function showToast(msg, undoKey, row, cardEl, l) {
+  function showToast(msg, l, c, row, cardEl) {
     if (toastTimer) clearTimeout(toastTimer);
     toastMsg.textContent = msg;
-    toastUndo.hidden = !undoKey;
-    undoAction = undoKey ? function () {
-      if (undoKey && sent[undoKey]) {
-        delete sent[undoKey];
-        saveObj(LS_SENT, sent);
+    toastUndo.hidden = !(l && c);
+    undoAction = l && c ? function () {
+      if (sentState(l, c)) {
+        unmarkSent(l, c);
         applyContactState(row);
         refreshCardCard(cardEl, l);
         updateCounts();
