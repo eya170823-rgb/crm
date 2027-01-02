@@ -200,6 +200,22 @@ button{cursor:pointer}
 .chip.active{background:var(--navy); border-color:var(--navy); color:#fff}
 .chip.active[data-filter="ex"]{background:var(--danger); border-color:var(--danger)}
 
+/* ───── 날짜 필터 칩 바 (최근 7일 누적) ───── */
+.datechips{
+  display:flex; gap:5px; margin-bottom:7px; padding:1px 0;
+  overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none;
+}
+.datechips::-webkit-scrollbar{display:none}
+.dchip{
+  flex:0 0 auto; display:inline-flex; align-items:center; gap:4px; height:30px; padding:0 9px;
+  border-radius:999px; border:1px solid var(--line); background:#fff; color:var(--text);
+  font-size:12px; font-weight:700; white-space:nowrap; letter-spacing:-.2px;
+}
+.dchip .dcnt{font-size:10.5px; font-weight:800; color:var(--muted); font-variant-numeric:tabular-nums}
+.dchip.is-today{border-color:#c9d8ec}
+.dchip.active{background:var(--blue); border-color:var(--blue); color:#fff}
+.dchip.active .dcnt{color:#dbe7f7}
+
 /* ───── 검색 ───── */
 .search{position:relative; margin-bottom:8px}
 .search input{
@@ -338,6 +354,12 @@ button{cursor:pointer}
 .card-sub .addr{color:var(--muted); font-size:13px}
 .card-sub .floor{color:var(--muted); font-size:12.5px}
 .card-sub .merge-note{font-size:11.5px; color:var(--dim)}
+.date-tag{
+  display:inline-block; font-size:10.5px; font-weight:800; line-height:1.6; padding:0 6px;
+  border-radius:6px; background:#eef2f8; color:var(--blue); border:1px solid #d5e0ef;
+  white-space:nowrap; font-variant-numeric:tabular-nums;
+}
+.cards:not(.multiday) .date-tag{display:none}
 .card-toggle{
   margin-left:auto; border:0; background:transparent; color:var(--blue);
   font-size:12px; font-weight:700; padding:5px 2px; white-space:nowrap; line-height:1.2;
@@ -372,6 +394,11 @@ button{cursor:pointer}
   font-variant-numeric:tabular-nums; white-space:nowrap;
 }
 .ct.ex .ph{color:#7b8491; text-decoration:line-through}
+.prev-sent{
+  display:inline-block; margin-left:2px; font-size:10px; font-weight:800; line-height:1.6;
+  padding:1px 6px; border-radius:999px; background:#f3f6fa; color:#556171;
+  border:1px solid #dce2ea; white-space:nowrap; letter-spacing:-.2px;
+}
 .mm-short{
   display:inline-block; font-size:10px; font-weight:800; line-height:1.6; letter-spacing:-.2px;
   padding:1px 4px; border-radius:5px; background:var(--danger-bg); color:var(--danger);
@@ -497,7 +524,7 @@ button{cursor:pointer}
   <div class="lock-card">
     <div class="lock-badge" aria-hidden="true">🔒</div>
     <h1>브리즈 문자</h1>
-    <p class="lock-desc">오늘 수집한 신규 당근매물<br><b>문자 보내기</b> 전용 화면이에요.</p>
+    <p class="lock-desc">최근 7일 수집한 신규 당근매물<br><b>문자 보내기</b> 전용 화면이에요.</p>
     <form id="unlockForm" novalidate>
       <label class="sr" for="keyInput">잠금해제 코드</label>
       <input id="keyInput" name="key" type="password" inputmode="text" autocomplete="off"
@@ -539,6 +566,8 @@ button{cursor:pointer}
       <div class="stat done"><b id="cntDone">0</b><span>발송완료</span></div>
       <div class="stat ex"><b id="cntEx">0</b><span>제외</span></div>
     </section>
+
+    <div class="datechips" id="dateChips" role="tablist" aria-label="수집 날짜 필터"></div>
 
     <div class="chips" role="tablist" aria-label="목록 필터">
       <button class="chip active" type="button" role="tab" data-filter="todo" aria-selected="true">미발송</button>
@@ -695,6 +724,7 @@ button{cursor:pointer}
   var lockBtn = $('lockBtn'), hdrSub = $('hdrSub');
   var refreshBtn = $('refreshBtn');
   var cntAll = $('cntAll'), cntTodo = $('cntTodo'), cntDone = $('cntDone'), cntEx = $('cntEx');
+  var dateChipsEl = $('dateChips');
   var chipsEl = document.querySelector('.chips');
   var qInput = $('q'), qClear = $('qClear');
   var tplBox = $('tplBox'), tplCur = $('tplCur'), tplChipsEl = document.querySelector('.tpl-chips');
@@ -717,6 +747,8 @@ button{cursor:pointer}
   var payload = null;     // 복호화된 데이터
   var listings = [];
   var filter = 'todo';
+  var dateFilter = 'all'; // 'all' = 최근 7일 전체 | 'YYYY-MM-DD' = 그날 수집만
+  var dateSig = '';
   var query = '';
   var tplId = DEFAULT_TEMPLATE_ID;
   var tplText = TEMPLATES[DEFAULT_TEMPLATE_ID].text;
@@ -753,6 +785,39 @@ button{cursor:pointer}
     var m = String(s || '').match(/^\d{4}-(\d{2}-\d{2})[ T](\d{2}:\d{2})/);
     return m ? m[1] + ' ' + m[2] : String(s || '');
   }
+  function ymdOf(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function shortMd(ymd) { // "2027-01-02" → "1/2"
+    var m = String(ymd || '').match(/^\d{4}-(\d{2})-(\d{2})/);
+    return m ? parseInt(m[1], 10) + '/' + parseInt(m[2], 10) : '';
+  }
+  // 발송완료 시각 표시: 오늘이면 "14:20", 다른 날이면 "1/1 14:20"
+  function whenLabel(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    var ymd = ymdOf(d);
+    return ymd === ymdOf(new Date()) ? hm : shortMd(ymd) + ' ' + hm;
+  }
+  function listingDate(l) {
+    var s = String((l && l.date) || (payload && payload.date) || '').slice(0, 10);
+    return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
+  }
+  function todayKey() { return String((payload && payload.date) || '').slice(0, 10); }
+  function allDates() {
+    if (!payload) return [];
+    if (Array.isArray(payload.dates) && payload.dates.length) return payload.dates.slice();
+    var out = [];
+    for (var i = 0; i < listings.length; i++) {
+      var d = listingDate(listings[i]);
+      if (d && out.indexOf(d) === -1) out.push(d);
+    }
+    out.sort().reverse();
+    return out;
+  }
+  function scopedListings() {
+    if (dateFilter === 'all') return listings;
+    return listings.filter(function (l) { return listingDate(l) === dateFilter; });
+  }
   function nowIso() { return new Date().toISOString(); }
   function contactKey(l, c) { return l.k + '|' + digits(c.phone); }
   /* 발송완료 저장 키: 병합 카드 대표 글번호(l.k)뿐 아니라 posts[] 전체 글번호로도 기록·판정 */
@@ -781,17 +846,17 @@ button{cursor:pointer}
     if (isNaN(d.getTime())) return '';
     return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
   }
-  function isTodayValue(v) { return !!todayStr && valueDateStr(v) === todayStr; }
-  function digitsKeysIn(store, d, todayOnly) {
+  function digitsKeysIn(store, d, day) {
     var out = [];
     if (!d) return out;
     var tail = '|' + d;
     for (var k in store) {
       if (!Object.prototype.hasOwnProperty.call(store, k)) continue;
-      if (k.length > tail.length && k.slice(-tail.length) === tail && (!todayOnly || isTodayValue(store[k]))) out.push(k);
+      if (k.length > tail.length && k.slice(-tail.length) === tail && (!day || valueDateStr(store[k]) === day)) out.push(k);
     }
     return out;
   }
+  /* 이 카드(글번호들)의 키로만 발송완료/보냄대기 판정 — 같은 번호를 쓰는 다른 매물을 발송완료로 가리지 않는다 */
   function lookupState(store, l, c) {
     if (!c || c.excluded) return null;
     var d = digits(c.phone);
@@ -801,13 +866,43 @@ button{cursor:pointer}
       var v = store[ids[i] + '|' + d];
       if (v) return v;
     }
-    // 병합 전 다른 글번호로 체크해 둔 오늘 같은 번호 (과거 날짜 값은 새 매물을 숨기지 않도록 제외)
-    var aliases = digitsKeysIn(store, d, true);
-    for (var j = 0; j < aliases.length; j++) if (store[aliases[j]]) return store[aliases[j]];
     return null;
   }
   function sentState(l, c) { return lookupState(sent, l, c); }
   function pendingState(l, c) { return lookupState(pending, l, c); }
+  /* 같은 임대인 번호를 공유하는 '다른 매물'이 예전에 발송완료된 기록(있으면 이전 발송 배지로만 보여준다) */
+  function otherSentFor(l, c) {
+    if (!c || c.excluded) return null;
+    var d = digits(c.phone);
+    if (!d) return null;
+    var own = {};
+    sentKeysFor(l, c).forEach(function (kk) { own[kk] = 1; });
+    var best = null;
+    digitsKeysIn(sent, d, '').forEach(function (kk) {
+      if (own[kk]) return;
+      var v = sent[kk];
+      if (v && (!best || String(v) > String(best))) best = v;
+    });
+    return best;
+  }
+  function prevSentText(l, c) {
+    var v = otherSentFor(l, c);
+    if (!v) return '';
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return '';
+    return '이전 발송: ' + shortMd(ymdOf(d));
+  }
+  /* 키의 글번호가 '다른' 카드의 글번호인지 (같은 번호 공유 매물의 상태를 건드리지 않기 위함) */
+  function keyOwnedByOtherListing(kk, d, l) {
+    var pid = kk.slice(0, kk.length - (d.length + 1));
+    for (var i = 0; i < listings.length; i++) {
+      var x = listings[i];
+      if (x === l) continue;
+      var ids = postIdsOf(x);
+      for (var j = 0; j < ids.length; j++) if (ids[j] === pid) return true;
+    }
+    return false;
+  }
   function validContacts(l) { return l.contacts.filter(function (c) { return !c.excluded; }); }
   function isDone(l) {
     return validContacts(l).some(function (c) { return !!sentState(l, c); });
@@ -836,15 +931,22 @@ button{cursor:pointer}
     saveObj(LS_PEND, pending);
   }
   function markSent(l, c, iso) {
-    sentKeysFor(l, c).forEach(function (kk) { sent[kk] = iso; });
-    digitsKeysIn(pending, digits(c.phone), false).forEach(function (kk) { delete pending[kk]; });
+    var d = digits(c.phone);
+    var keys = sentKeysFor(l, c);
+    var own = {};
+    keys.forEach(function (kk) { sent[kk] = iso; own[kk] = 1; });
+    digitsKeysIn(pending, d, '').forEach(function (kk) {
+      if (own[kk] || (!keyOwnedByOtherListing(kk, d, l) && valueDateStr(pending[kk]) === listingDate(l))) delete pending[kk];
+    });
     saveObj(LS_SENT, sent);
     saveObj(LS_PEND, pending);
   }
   function unmarkSent(l, c) {
     var d = digits(c.phone);
-    var ks = sentKeysFor(l, c).concat(digitsKeysIn(sent, d, true));
-    ks.forEach(function (kk) { delete sent[kk]; });
+    sentKeysFor(l, c).forEach(function (kk) { delete sent[kk]; });
+    digitsKeysIn(sent, d, '').forEach(function (kk) {
+      if (!keyOwnedByOtherListing(kk, d, l) && valueDateStr(sent[kk]) === listingDate(l)) delete sent[kk];
+    });
     saveObj(LS_SENT, sent);
   }
   function byteLen(s) {
@@ -983,13 +1085,16 @@ button{cursor:pointer}
     todayStr = String(payload.date || '').slice(0, 10);
     sent = loadObj(LS_SENT);
     pending = loadObj(LS_PEND);
+    dateFilter = 'all';
+    dateSig = '';
     migrateContactState();
     loadTplState();
     tplBox.open = lsGet(LS_TPLOPEN) === '1';
     var ts = payload.collectedAt || payload.date || '';
     var srcN = payload.stats && payload.stats.sourceListings;
-    hdrSub.textContent = ts + ' · ' + listings.length + '건' +
-      (srcN && srcN > listings.length ? ' (글 ' + srcN + '건 병합)' : '');
+    var ds = allDates();
+    hdrSub.textContent = ts + ' · ' + (ds.length > 1 ? ds.length + '일 누적 ' : '') + listings.length + '건' +
+      (ds.length <= 1 && srcN && srcN > listings.length ? ' (글 ' + srcN + '건 병합)' : '');
     updateCounts();
     renderTplUI();
     renderList();
@@ -1108,6 +1213,14 @@ button{cursor:pointer}
     window.scrollTo({ top: 0, behavior: 'auto' });
   });
 
+  if (dateChipsEl) dateChipsEl.addEventListener('click', function (e) {
+    var b = e.target.closest('.dchip');
+    if (!b) return;
+    dateFilter = b.dataset.date || 'all';
+    renderList();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  });
+
   qInput.addEventListener('input', function () {
     query = qInput.value;
     qClear.hidden = !query;
@@ -1146,7 +1259,7 @@ button{cursor:pointer}
   function visibleListings() {
     if (!payload) return [];
     if (filter === 'ex') return [];
-    return listings.filter(function (l) {
+    return scopedListings().filter(function (l) {
       var d = isDone(l);
       if (filter === 'todo' && d) return false;
       if (filter === 'done' && !d) return false;
@@ -1156,8 +1269,9 @@ button{cursor:pointer}
 
   function excludedGroups() {
     var map = {}, order = [];
-    for (var i = 0; i < listings.length; i++) {
-      var l = listings[i];
+    var sc = scopedListings();
+    for (var i = 0; i < sc.length; i++) {
+      var l = sc[i];
       for (var j = 0; j < l.contacts.length; j++) {
         var c = l.contacts[j];
         if (!c.excluded) continue;
@@ -1182,14 +1296,52 @@ button{cursor:pointer}
 
   /* ── 카운트 ─────────────────────────────────────────────── */
   function counts() {
+    var sc = scopedListings();
     var done = 0;
-    for (var i = 0; i < listings.length; i++) if (isDone(listings[i])) done++;
+    for (var i = 0; i < sc.length; i++) if (isDone(sc[i])) done++;
     var exSet = {};
-    for (var k = 0; k < listings.length; k++) {
-      var cs = listings[k].contacts;
+    for (var k = 0; k < sc.length; k++) {
+      var cs = sc[k].contacts;
       for (var j = 0; j < cs.length; j++) if (cs[j].excluded) exSet[digits(cs[j].phone)] = 1;
     }
-    return { all: listings.length, done: done, todo: listings.length - done, ex: Object.keys(exSet).length };
+    return { all: sc.length, done: done, todo: sc.length - done, ex: Object.keys(exSet).length };
+  }
+  function addDateChip(val, label) {
+    var b = el('button', 'dchip' + (val !== 'all' && val === todayKey() ? ' is-today' : ''));
+    b.type = 'button';
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', 'false');
+    b.dataset.date = val;
+    b.appendChild(el('span', 'dlab', label));
+    b.appendChild(el('span', 'dcnt', '0'));
+    dateChipsEl.appendChild(b);
+  }
+  function renderDateChips() {
+    if (!dateChipsEl) return;
+    var ds = allDates();
+    if (dateFilter !== 'all' && ds.indexOf(dateFilter) === -1) dateFilter = 'all';
+    var sig = ds.join(',') + '|' + todayKey();
+    if (sig !== dateSig) {
+      dateSig = sig;
+      dateChipsEl.innerHTML = '';
+      addDateChip('all', '전체 ' + Math.max(ds.length, 1) + '일');
+      var tk = todayKey();
+      ds.forEach(function (d) { addDateChip(d, (d === tk ? '오늘 ' : '') + shortMd(d)); });
+    }
+    var countsBy = {};
+    for (var i = 0; i < listings.length; i++) {
+      var ld = listingDate(listings[i]);
+      countsBy[ld] = (countsBy[ld] || 0) + 1;
+    }
+    Array.prototype.forEach.call(dateChipsEl.querySelectorAll('.dchip'), function (b) {
+      var v = b.dataset.date;
+      var n = v === 'all' ? listings.length : (countsBy[v] || 0);
+      var ce = b.querySelector('.dcnt');
+      if (ce) ce.textContent = n;
+      var on = v === dateFilter;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
   }
   function updateCounts() {
     var c = counts();
@@ -1201,6 +1353,7 @@ button{cursor:pointer}
     Array.prototype.forEach.call(chipsEl.querySelectorAll('.chip'), function (x) {
       x.textContent = map[x.dataset.filter];
     });
+    renderDateChips();
   }
 
   /* ── 카드 렌더 ─────────────────────────────────────────── */
@@ -1316,8 +1469,14 @@ button{cursor:pointer}
     ttl.appendChild(badges);
     head.appendChild(ttl);
 
-    /* 2줄: 주소 + 층 + 병합 글 N건 · 카드 상세 토글 */
+    /* 2줄: 수집 날짜 태그 + 주소 + 층 + 병합 글 N건 · 카드 상세 토글 */
     var sub = el('div', 'card-sub');
+    var dstr = listingDate(l);
+    if (dstr) {
+      var dtag = el('span', 'date-tag', shortMd(dstr));
+      dtag.title = dstr + ' 수집';
+      sub.appendChild(dtag);
+    }
     sub.appendChild(el('span', 'addr', l.addr || ''));
     if (l.floor) sub.appendChild(el('span', 'floor', l.floor + '층'));
     if (multi) sub.appendChild(el('span', 'merge-note', '글 ' + l.posts.length + '건'));
@@ -1499,6 +1658,9 @@ button{cursor:pointer}
     if (c.excluded) {
       top.appendChild(el('span', 'badge ex', c.reasonBadge || '제외'));
     } else {
+      var pvEl = el('span', 'prev-sent');
+      pvEl.hidden = true;
+      top.appendChild(pvEl);
       var roomBox = buildRoomBadges(c, 1);
       if (roomBox) top.appendChild(roomBox);
       if (c.floorMismatch) top.appendChild(el('span', 'mm-short', '층·호실 불일치'));
@@ -1537,10 +1699,11 @@ button{cursor:pointer}
     var stEl = row.querySelector('.ct-state');
     var doneBtn = row.querySelector('.btn-done');
     var sendA = row.querySelector('.btn-send');
+    var pvEl = row.querySelector('.prev-sent');
     row.classList.toggle('pending', !!p && !s);
     row.classList.toggle('sent', !!s);
     if (s) {
-      if (stEl) stEl.textContent = '✓ ' + hhmm(s) + ' 발송완료';
+      if (stEl) stEl.textContent = '✓ ' + whenLabel(s) + ' 발송완료';
       doneBtn.textContent = '발송완료 ✓';
       doneBtn.classList.remove('glow'); doneBtn.classList.add('on');
       doneBtn.setAttribute('aria-pressed', 'true');
@@ -1561,13 +1724,23 @@ button{cursor:pointer}
       sendA.textContent = '문자 보내기';
       sendA.classList.remove('again');
     }
+    if (pvEl) {
+      var pvTxt = (!s && l && c) ? prevSentText(l, c) : '';
+      pvEl.hidden = !pvTxt;
+      pvEl.textContent = pvTxt;
+      if (pvTxt) {
+        var ov = new Date(otherSentFor(l, c));
+        pvEl.title = isNaN(ov.getTime()) ? '' : '같은 임대인 번호 다른 매물 발송 이력 · ' + ymdOf(ov) + ' ' + pad2(ov.getHours()) + ':' + pad2(ov.getMinutes());
+      }
+    }
   }
 
   function refreshCardCard(card, l) {
     var vc = validContacts(l);
-    var nSent = 0, nPend = 0, bad = 0;
+    var nSent = 0, nPend = 0, bad = 0, lastSent = null;
     for (var i = 0; i < vc.length; i++) {
-      if (sentState(l, vc[i])) nSent++;
+      var sv = sentState(l, vc[i]);
+      if (sv) { nSent++; if (!lastSent || String(sv) > String(lastSent)) lastSent = sv; }
       else if (pendingState(l, vc[i])) nPend++;
     }
     for (var j = 0; j < l.contacts.length; j++) if (l.contacts[j].excluded) bad++;
@@ -1579,7 +1752,7 @@ button{cursor:pointer}
       st.classList.toggle('pend', done || nPend === 0);
       if (done) {
         st.className = 'card-state';
-        st.textContent = '✓ 발송완료 ' + nSent + '/' + vc.length;
+        st.textContent = '✓ ' + whenLabel(lastSent) + ' 발송완료 ' + nSent + '/' + vc.length;
       } else if (nPend > 0) {
         st.className = 'card-state pend';
         st.textContent = '보냄 대기 ' + nPend;
@@ -1639,6 +1812,12 @@ button{cursor:pointer}
     if (!payload) return;
     var frag = document.createDocumentFragment();
     var shown = 0;
+    var sc = scopedListings();
+    var ds = allDates();
+    cardsEl.classList.toggle('multiday', dateFilter === 'all' && ds.length > 1);
+    var emptyBase = dateFilter === 'all'
+      ? ((ds.length > 1 ? '최근 ' + ds.length + '일간 ' : '') + '연락처 있는 신규 당근매물이 없어요.')
+      : (shortMd(dateFilter) + '에 수집한 연락처 있는 신규 당근매물이 없어요.');
     if (filter === 'ex') {
       var groups = excludedGroups();
       groups.forEach(function (g) { frag.appendChild(buildExCard(g)); shown++; });
@@ -1649,8 +1828,8 @@ button{cursor:pointer}
       vis.forEach(function (l) { frag.appendChild(buildCard(l)); shown++; });
       emptyEl.hidden = shown > 0;
       emptyEl.textContent = filter === 'done' ? '아직 발송완료한 매물이 없어요.'
-        : filter === 'todo' ? (query ? '검색 결과가 없어요.' : (listings.length === 0 ? '오늘은 연락처 있는 신규 당근매물이 없어요.' : '오늘 보낼 매물을 다 보냈어요! 🎉'))
-        : '검색 결과가 없어요.';
+        : filter === 'todo' ? (query ? '검색 결과가 없어요.' : (sc.length === 0 ? emptyBase : '보낼 매물을 다 보냈어요.'))
+        : (sc.length === 0 ? emptyBase : '검색 결과가 없어요.');
     }
     cardsEl.innerHTML = '';
     cardsEl.appendChild(frag);
